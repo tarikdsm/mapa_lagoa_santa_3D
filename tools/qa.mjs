@@ -1,6 +1,6 @@
 /** Real Chromium + WebGL. Exercises the distributed file with HTTP and HTTPS blocked. */
 import { chromium } from 'playwright'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import assert from 'node:assert/strict'
@@ -91,6 +91,36 @@ try{
     await page.setViewportSize({width:1512,height:888})
     await click('home');await ready()
   }
+  if(mode==='surface'||mode==='all'){
+    // Select two different floors at the same coordinates in the real viewer.
+    for(const [level,expected] of [['suite',34.469],['atlantica',39.746]]){
+      await page.evaluate(level=>{
+        const {nav}=window.lsTest
+        nav.go({mode:'walk',level,x:-1574.062,z:-91.015,yaw:0,pitch:-89.92,distance:1.72},false)
+      },level)
+      await ready()
+      await page.mouse.click(756,444)
+      await page.waitForFunction(()=>window.lsTest.panel==='inspect',null,{timeout:6000})
+      const hit=await page.evaluate(()=>window.lsTest.inspector.target)
+      assert.equal(hit.site,'atlantica')
+      assert.ok(Math.abs(hit.y-expected)<.01&&hit.angle<.01)
+      await snap('medida-'+level)
+      const request=page.waitForEvent('download',{timeout:5100})
+      await click('point-file')
+      const file=await request
+      const feature=JSON.parse(await readFile(await file.path(),'utf8'))
+      assert.equal(feature.geometry.type,'Point')
+      assert.equal(feature.properties.nome,'Transamerica Lagoa Santa')
+      assert.ok(Math.abs(feature.properties.cota_modelo_m-738-expected)<.01)
+      assert.deepEqual(feature.properties.xyz_local,[hit.x,hit.y,hit.z])
+      await click('stand')
+      await ready()
+      assert.equal(await page.evaluate(()=>window.lsTest.nav.level),level)
+      assert.ok(Math.abs((await coords())[3]-expected-1.72)<.01)
+      console.log('Face, GeoJSON e retorno a pé',level,feature.properties.cota_modelo_m)
+    }
+    await click('home');await ready()
+  }
   if(mode==='walks'){
     const ride=page.locator('#ride')
     if(!await ride.isVisible())await click('tour')
@@ -123,7 +153,7 @@ try{
     await click('stop')
     await ready()
     assert.equal((await coords())[0],'walk')
-  }else if(mode!=='initial'&&mode!=='lifts'){
+  }else if(mode!=='initial'&&mode!=='lifts'&&mode!=='surface'){
     const check=async (name,expect,test=null)=>{
       await ready()
       const a=await coords()

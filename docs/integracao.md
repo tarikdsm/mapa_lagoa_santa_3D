@@ -57,6 +57,15 @@ A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EP
 
 - `sites(world).models` dá os marcos em lotes separados, cada um com uma chave em `guide`. Os intervalos `landmark` de `collisionTile` pertencem ao setor da origem de cada marco. Use `{ landmarks: false }` para omitir essas malhas. Para caminhar, `survey.floor` e `survey.canStand` reconhecem decks sobre a água e passagens no térreo. `world.building` continua consultando o contorno cadastrado, inclusive nas passagens.
 
+### Coberturas, andares e pontos em 3D
+
+Para voar sobre os marcos, use `survey.surface(x,z)`. Essa função consulta a malha construída, o pavimento e a água. Nos demais prédios, calcula o telhado paramétrico. `world.surface` continua disponível para consultar apenas a base cartográfica. `survey.inspect` traz o contorno de origem em `reference` mesmo quando o modelo especial o substitui e já não há um prédio genérico em `structure`.
+
+- `survey.landmark(x,z,teto)` lança uma vertical descendente a partir de uma cota **local** opcional em metros. Devolve `undefined` fora dos marcos. O resultado contém `key`, `name`, `elevation` local, `degrees` em relação à horizontal, normal voltada para cima, `material`, `layer` e `triangle`. O índice da face corresponde ao lote de origem em `sites(world).models`, `.pool` ou `.glass`. Os lotes do GLB podem ser reordenados ou subdivididos por material.
+- O índice de triângulos é compartilhado por mundo, construído sob demanda e inclui beirais, passarelas, pisos, móveis e piscinas. Folhas, redes e jatos de água não entram nessa consulta. Para escolher uma superfície caminhável, confira também o canal do piso e a colisão lateral.
+- `survey.levelAt(x,y,z)` procura um andar elevado caminhável a menos de 38 cm do ponto e devolve uma chave ou a cadeia vazia para o térreo. Passe a chave a `survey.floor(x,z,andar)` e `survey.canStand(x,z,.285,andar)`. Os pontos de troca de piso estão em `survey.access.lifts`. Use `nav.lift` e `nav.changeFloor()` quando o visitante estiver em uma dessas saídas.
+- O clique no navegador usa a interseção 3D. Em um marco, o GeoJSON exporta o ponto em longitude e latitude e guarda a cota estimada em `cota_modelo_m`, o vetor local em `xyz_local` e a inclinação da face em `inclinacao_face_graus`. A normal da face é orientada para o lado visível. Uma fachada vertical tem inclinação de 90°. Em superfícies horizontais o azimute da normal é indefinido. As alturas do modelo são separadas das coordenadas para evitar confusão com altitudes elipsoidais de GPS.
+
 ## Câmeras e roteiro
 
 A biblioteca expõe `featured`, `itinerary`, `guide` e `nearestStop`. Para posicionar o observador no ponto cadastrado, use `nav.go(itinerary[0].place.view, false)`. Os marcos podem ter várias vistas. A chave `key` liga o marco à descrição, à fonte e às condições de acesso no modelo.

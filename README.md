@@ -75,6 +75,8 @@ Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a
 
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
+Clique em qualquer parte de um marco para consultar a cota, a altura sobre o solo ou sobre a água e o ângulo da face selecionada. Em **GeoJSON** você salva esse ponto 3D com as medidas do modelo. Use **A pé aqui** em um piso livre para explorar o andar clicado. A tecla **G** mede o perfil do terreno.
+
 ## Como o modelo foi feito
 
 Há 30.251 volumes construídos, 14 superfícies de água e 452,42 km de eixos mapeados, incluindo vias de acesso e pistas. O relevo de origem tem cerca de 30 m de resolução, interpolado numa malha de 8 m com ajustes nas margens e vias. As alturas de 25.711 edificações usam estimativas orbitais. Formas de telhados, fachadas, vegetação, mobiliário e elementos sem medições são interpretações visuais. O modelo serve para exploração e desenvolvimento de cenas. Obras e levantamentos cadastrais exigem dados de campo.

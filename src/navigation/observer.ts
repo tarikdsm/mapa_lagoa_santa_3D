@@ -100,6 +100,8 @@ export class Observer {
       pitch:this.pitch/rad,level:this.mode==='walk'?this.level:undefined,distance:this.mode==='orbit'?this.radius:this.altitude,fov:this.camera.fov}
   }
   go(view:View,smooth=true){
+    // A flight arc through the roof has no valid approach into a closed room.
+    if(view.mode==='walk'||this.mode==='walk')smooth=false
     const from=this.eye.clone(),rotation=[this.yaw,this.pitch]
     const fov=this.camera.fov,w=this.world
     this.trip=undefined
@@ -149,11 +151,11 @@ export class Observer {
   complete() {
     if(this.trip)this.animate(this.trip.time)
   }
-  setMode(mode:Mode,at?:XZ){
+  setMode(mode:Mode,at?:XZ & {y?:number}){
     this.complete()
     const {x,z}=at??this.looking
     if(mode==='walk'){
-      const level=at?'':this.level
+      const level=at?.y!==undefined?this.survey.levelAt(x,at.y,z):at?'':this.level
       const target=level?{x,z}:this.survey.standAt(x,z)
       this.go({mode,level,x:target.x,z:target.z,yaw:this.yaw/rad,pitch:clamp(this.pitch/rad,-7,7),distance:1.72})
     }else if(mode==='fly'){
@@ -213,7 +215,7 @@ export class Observer {
     this.pitch=-.263+this.ridePitch
     let y=this.world.floor(x,z)+18.6
     if(!snap)y=mix(this.eye.y,y,1-Math.exp(-dt*2.53))
-    this.eye.set(x,Math.max(y,this.world.surface(x,z)+1.3),z)
+    this.eye.set(x,Math.max(y,this.survey.surface(x,z)+1.3),z)
     this.apply()
   }
   photo(i:number){

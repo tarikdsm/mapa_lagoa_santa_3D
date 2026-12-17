@@ -4,7 +4,8 @@ import { pavingLifts, trunkRadius, type Paving, type World, type Road, type Buil
 import { profile, roofAt, MATRIZ, iconicTop } from './roofs.ts'
 import { measureBuilding } from './metrics.ts'
 import { sites } from '../render/sites/index.ts'
-import { accessible } from './landmark-ids.ts'
+import { accessible, replaced } from './landmark-ids.ts'
+import { below, landmarkIndex } from './overhead.ts'
 
 const mod360=(a:number)=>(a%360+360)%360
 
@@ -91,8 +92,11 @@ function hit(x:number,z:number,patch:Paving,i:number){
 export class Survey {
   private pavement=new Map<number,Patches>()
   readonly access
+  private readonly overhead
   constructor(readonly world:World) {
-    this.access=sites(world).access
+    const city=sites(world)
+    this.access=city.access
+    this.overhead=landmarkIndex(city.models)
     for(const p of world.paving)if(p.kind!==6){
       const key=p.x+p.z*16384
       const a=this.pavement.get(key)
@@ -117,11 +121,27 @@ export class Survey {
     const lift=pavingLifts[this.pavingAt(x,z)]??0
     return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity,this.access.on(level)?.height(x,z)??-Infinity)
   }
+  landmark(x:number,z:number,ceiling=Infinity){
+    return below(this.overhead,x,z,ceiling)
+  }
+  /** Highest modeled surface, in local metres. Flight and orbit queries use the
+   * real roof over the pedestrian, even at a portico with no base footprint. */
   surface(x:number,z:number){
-    const w=this.world,level=this.access.height(x,z)
-    const body=w.building(x,z)
-    if(body&&accessible.has(body.uid)&&Number.isFinite(level))return this.floor(x,z)
-    return Math.max(w.surface(x,z),level)
+    const w=this.world,b=w.building(x,z)
+    const top=this.landmark(x,z)?.elevation??-Infinity
+    let h=this.floor(x,z)
+    if(b&&!replaced.has(b.uid))h=Math.max(h,roofAt(b,x,z))
+    return Math.max(h,top)
+  }
+  /** Select a walkable floor at a picked 3D point, without projecting a
+   * terrace through the roof into a lobby at the same coordinates. */
+  levelAt(x:number,y:number,z:number){
+    let result='',best=.38
+    for(const [key,channel] of this.access.levels){
+      const delta=Math.abs(y-channel.height(x,z))
+      if(delta<best&&this.canStand(x,z,.285,key)){result=key;best=delta}
+    }
+    return result
   }
   canStand(x:number,z:number,r=.285,storey='') {
     const channel=this.access.on(storey)
@@ -168,10 +188,11 @@ export class Survey {
     return {x:-1940.31,z:1026.12}
   }
   inspect(x:number,z:number){
-    const w=this.world, gps=w.coords.gps(x,z), structure=w.building(x,z), water=w.lake(x,z)
+    const w=this.world, gps=w.coords.gps(x,z), reference=w.building(x,z), water=w.lake(x,z)
+    const structure=reference&&!replaced.has(reference.uid)?reference:undefined
     const street=w.road(x,z,70)
     const floor=(water?water.level:w.terrain.y(x,z))+w.meta.origin[2]
-    return {x,z,gps,structure,water,street,floor,ground:grade(w.terrain,x,z),paving:this.pavingAt(x,z),
+    return {x,z,gps,structure,reference,landmark:this.landmark(x,z),water,street,floor,ground:grade(w.terrain,x,z),paving:this.pavingAt(x,z),
       shape:structure&&measureBuilding(w.terrain,structure),
       bend:street&&curvature(street.road,street.at.at),
       road:street&&streetGrade(w,street.road,street.at.at),

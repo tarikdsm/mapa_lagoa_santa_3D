@@ -3,6 +3,7 @@ export { loadWorld, World, styles, sources, origins, roadTypes, pavingLifts, tru
 export type { FileSource, Manifest, Quality, Building, Road, Lake, Panorama, Paving, Feature, Zone, Footprint } from './world/data.ts'
 export { Coordinates, Ground, Spatial, area, contains, inside, closest, along, lengths, rad } from './world/geo.ts'
 export type { XZ, Bounds, Ring } from './world/geo.ts'
+export type { SiteHit } from './world/overhead.ts'
 export { Survey, grade, streetGrade, curvature, roofGrade, section, circuitProfile } from './world/survey.ts'
 export { dimensions, measureBuilding } from './world/metrics.ts'
 export { collisionTile, type CollisionLayer, type CollisionRange, type CollisionOptions, type CollisionTile } from './world/collision.ts'

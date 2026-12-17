@@ -1,7 +1,7 @@
 import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from 'three'
 import { roadTypes, sources, origins, styles } from '../world/data.ts'
 import { guide } from '../navigation/guide.ts'
-import { type XZ } from '../world/geo.ts'
+import { rad, type XZ } from '../world/geo.ts'
 import { section } from '../world/survey.ts'
 import type { Observer } from '../navigation/observer.ts'
 import type { LagoaSanta } from '../render/city.ts'
@@ -31,23 +31,35 @@ export function download(name:string,data:string,type='application/geo+json'){
 const dirs=['N','NE','L','SE','S','SO','O','NO']
 const cardinal=(angle:number)=>dirs[Math.round(angle/45)%8]
 const pavement=['Asfalto','Calçada','Estrada de terra','Passeio','Ciclovia','Pista']
+type Selection=XZ & {site?:string;y?:number;angle?:number;azimuth?:number}
 export class Inspector {
   private ray=new Raycaster()
   private projection=new Vector3()
   private drawing=false
-  target?:XZ
+  target?:Selection
   path:XZ[]=[]
   measure?:ReturnType<typeof section>
   constructor(readonly city:LagoaSanta,readonly nav:Observer,readonly guide:HTMLCanvasElement){}
-  pick(x:number,y:number):(XZ & {site?:string;y?:number})|undefined {
+  pick(x:number,y:number):Selection|undefined {
     const {camera}=this.nav
     this.ray.setFromCamera(new Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
     this.ray.far=14600
-    const scene=this.city.blocks.filter(m=>m.visible&&(m.material===this.city.solids||m===this.city.water))
+    const scene=this.city.blocks.filter(m=>m.visible&&(m.material===this.city.solids||m===this.city.water||m.material===this.city.poolMat))
     const hit=this.ray.intersectObjects(scene,false)[0]
-    return hit&&{x:hit.point.x,z:hit.point.z,y:hit.point.y,site:hit.object.userData.site}
+    if(!hit)return
+    const pos=hit.point,p:Selection={x:pos.x,z:pos.z,y:pos.y,site:hit.object.userData.site}
+    if(hit.face){
+      // Use the geometric normal of the actual triangle, not a smoothed
+      // interpolated shading normal. Orient it towards the visible side.
+      const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld)
+      if(n.dot(this.ray.ray.direction)>0)n.negate()
+      const horizontal=Math.hypot(n.x,n.z)
+      p.angle=Math.atan2(horizontal,Math.abs(n.y))/rad
+      if(horizontal>1e-4)p.azimuth=this.city.world.coords.trueBearing(pos.x,pos.z,Math.atan2(n.x,-n.z)/rad)
+    }
+    return p
   }
-  inspect(p:XZ & {site?:string;y?:number}) {
+  inspect(p:Selection) {
     const {nav}=this
     this.target=p
     const {x,z}=p
@@ -55,7 +67,7 @@ export class Inspector {
     const address=street?.road.name||''
     const w=this.city.world
     const landmark=p.site?guide[p.site]:undefined
-    const tag=landmark?'Patrimônio · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
+    const tag=landmark?'Visita · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
     const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
     const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
     const feature=b&&roof&&shape?[
@@ -90,9 +102,12 @@ export class Inspector {
       ${metrics(water?'Cota da água':'Altitude do solo',num(h)+' m',water?'Superfície':'Inclinação do solo',water?'Plana':num(ground.degrees)+'°')}
       ${water?'':row('Declive do terreno',num(ground.slope)+'%'+score)}
       ${landmark&&p.y!==undefined?`<p>${esc(landmark.summary)}</p>
-        ${row('Cota no ponto clicado',num(w.meta.origin[2]+p.y)+' m')}
+        ${row('Cota no ponto clicado',num(w.meta.origin[2]+p.y,2)+' m')}
+        ${row(water?'Sobre a água':'Sobre o terreno',num(w.meta.origin[2]+p.y-floor,2)+' m')}
+        ${p.angle===undefined?'':row('Inclinação da face',num(p.angle)+'°')}
+        ${p.azimuth===undefined?'':row('Normal visível',num(p.azimuth)+'° · '+cardinal(p.azimuth))}
         ${row('Acesso no modelo',esc(landmark.access))}
-        <a target="_blank" rel="noopener" class="link" href="${landmark.source}">Conhecer a história ${icon('external',14)}</a>`:feature}
+        <a target="_blank" rel="noopener" class="link" href="${landmark.source}">Consultar referência ${icon('external',14)}</a>`:feature}
       <div class="rule"></div>
       <p>${landmark?esc(landmark.description):b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
       ${landmark?`<div class="row action">${button('stop-at:'+landmark.stops[0],'book','Visitar no roteiro','control')}</div>`:''}
@@ -160,6 +175,19 @@ export class Inspector {
       download('perfil-lagoa-santa.geojson',JSON.stringify(feature))
     }else if(this.target){
       const p=this.target,info=this.nav.survey.inspect(p.x,p.z)
+      const landmark=p.site?guide[p.site]:undefined
+      if(landmark&&p.y!==undefined){
+        // Preserve WGS84 longitude/latitude. Model elevations have a local
+        // datum and do not belong in an ellipsoidal GeoJSON altitude.
+        const props={id:p.site,nome:landmark.name,referencia:landmark.source,
+          utm23s:[p.x+w.meta.origin[0],w.meta.origin[1]-p.z],xyz_local:[p.x,p.y,p.z],
+          cota_modelo_m:w.meta.origin[2]+p.y,cota_base_m:info.floor,altura_sobre_base_m:w.meta.origin[2]+p.y-info.floor,
+          inclinacao_face_graus:p.angle,azimute_normal_visivel_graus:p.azimuth,
+          origem:'Reconstrução 3D aproximada. O ponto refere-se à face selecionada no modelo.',
+          atribuicao:'© OpenStreetMap contributors, Overture Maps Foundation, Google Research, Microsoft · ODbL 1.0'}
+        download('lagoa-santa-'+p.site+'.geojson',JSON.stringify({type:'Feature',geometry:{type:'Point',coordinates:gps(p)},properties:props}))
+        return
+      }
       const b=info.structure,a=b||info.water
       const geometry=a?{type:'Polygon',coordinates:[a.xy,...a.holes].map(r=>{
         const coords:number[][]=[]
@@ -185,8 +213,10 @@ export class Inspector {
     if(!show)return
     const w=this.city.world
     const project=(p:XZ)=>{
-      const h=mode==='inspect'&&this.city.layers.buildings&&!this.city.u.uPhotoMix.value?w.surface(p.x,p.z):w.floor(p.x,p.z)
-      const q=this.projection.set(p.x,h+.26,p.z).project(camera)
+      const hit=mode==='inspect'?this.target?.y:undefined
+      const h=hit??(mode==='inspect'&&this.city.layers.buildings&&!this.city.u.uPhotoMix.value?
+        this.nav.survey.surface(p.x,p.z)+.26:w.floor(p.x,p.z)+.26)
+      const q=this.projection.set(p.x,h,p.z).project(camera)
       if(q.z>1||q.z< -1)return
       return {x:width*(q.x+1)*.5,z:height*(1-q.y)*.5}
     }

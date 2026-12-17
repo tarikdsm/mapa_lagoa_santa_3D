@@ -308,6 +308,54 @@ test('o elevador liga somente as saídas do mesmo local e funciona nos dois sent
   }
 })
 
+test('o voo segue a geometria construída, inclusive sobre rotundas, torres e passagens abertas',()=>{
+  const nav=new Observer(w)
+  const center=sites(w).models.find(m=>m.key==='uaiffel')!
+  assert.ok(s.surface(center.x,center.z)>s.floor(center.x,center.z)+29)
+  for(const {key,x,z} of sites(w).models){
+    const hit=s.landmark(x,z)!
+    assert.ok(hit,key)
+    const {normal:n}=hit
+    assert.ok(n.y>0&&Math.abs(Math.hypot(n.x,n.y,n.z)-1)<1e-7)
+    assert.ok(hit.degrees>=0&&hit.degrees<90)
+    assert.ok(s.surface(x,z)>=hit.elevation)
+    nav.go({mode:'fly',x,z,yaw:0,pitch:-13,distance:.2},false)
+    assert.ok(nav.eye.y>hit.elevation+.68)
+  }
+  const [x,y,z]=transPoint(0,-6.1)
+  assert.ok(s.canStand(x,z))
+  assert.ok(Math.abs(s.floor(x,z)-y)<.001)
+  assert.ok(s.surface(x,z)>y+17.6)
+  const info=s.inspect(x,z)
+  assert.equal(info.landmark?.key,'atlantica')
+  assert.equal(info.structure,undefined)
+  assert.equal(info.shape,undefined)
+  assert.ok(info.reference?.uid)
+  const [a,,c]=transPoint(1.48,-12.31)
+  assert.equal(s.landmark(a,c)?.layer,'pool')
+})
+
+test('o mesmo raio distingue a suíte, a laje de cobertura e o teto do terraço',()=>{
+  const [x,y,z]=transPoint(-8.9,-13.3),nav=new Observer(w)
+  const room=s.landmark(x,z,y+10)!,deck=s.landmark(x,z,y+15)!,roof=s.landmark(x,z)!
+  assert.ok(Math.abs(room.elevation-y-9.391)<1.e-5)
+  assert.ok(Math.abs(deck.elevation-y-14.668)<1.e-5)
+  assert.ok(roof.elevation>deck.elevation+2.9)
+  for(const [h,level] of [[room,'suite'],[deck,'atlantica']] as const){
+    assert.equal(s.levelAt(x,h.elevation,z),level)
+    nav.setMode('walk',{x,z,y:h.elevation})
+    assert.equal(nav.level,level)
+    assert.ok(Math.abs(nav.eye.y-h.elevation-1.72)<1e-6)
+  }
+  assert.equal(s.levelAt(x,roof.elevation,z),'')
+  assert.equal(s.landmark(x,z,-Infinity),undefined)
+  const c=s.landmark(-479.1,-1459.25)!
+  assert.ok(c.degrees>15&&c.degrees<45)
+  const step=.001,n=c.normal
+  const predicted=c.elevation-step*(n.x+n.z)/n.y
+  assert.ok(Math.abs(predicted-s.landmark(-479.1+step,-1459.25+step)!.elevation)<1e-5)
+})
+
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{
   const models=sites(w).models,tiles=sectors(w,256)
   assert.equal(new Set(models.map(m=>m.key)).size,models.length)
