@@ -12,6 +12,7 @@ import { felipe, northPier } from './felipe.ts'
 import { horto } from './horto.ts'
 import { uaiffel } from './uaiffel.ts'
 import { ppsma } from './ppsma.ts'
+import { mercadao } from './mercadao.ts'
 
 const cache=new WeakMap<World,{models:Site[],access:Access}>()
 export function sites(w:World){
@@ -35,6 +36,7 @@ export function sites(w:World){
   make('deck','Píer da Praça Felipe Rodrigues',67.2,-1474.67,northPier)
   make('girassol','Parque Girassol e Horto Florestal',209,-1504.3,horto)
   make('uaiffel','Torre UAIffel e terraço da Várzea',264,-113,uaiffel)
+  make('mercadao','Mercadão Internacional de Lagoa Santa',-2580.346,1420.826,mercadao)
   make('ppsma','Boeing 737-200 PP-SMA',-2490.04,1418.0,ppsma)
   const collection={models,access}
   cache.set(w,collection)

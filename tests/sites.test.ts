@@ -11,6 +11,7 @@ import { felipePoint } from '../src/render/sites/felipe.ts'
 import { hortoPoint } from '../src/render/sites/horto.ts'
 import { towerPoint } from '../src/render/sites/uaiffel.ts'
 import { jetPoint } from '../src/render/sites/ppsma.ts'
+import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -146,6 +147,17 @@ test('a base vazada da UAIffel e as duas escadas comunicam orla, pátio e terra�
   }
 })
 
+test('Mercadão permite cruzar o galpão nos dois eixos e alcançar as doze obras',()=>{
+  route([[0,18],[0,-69]].map(([s,t])=>marketPoint(s,t)),.344)
+  route([[-37,-31.22],[58,-31.22]].map(([s,t])=>marketPoint(s,t)),.362)
+  route([[39.072,-15.311],[39.072,-10.937]].map(([s,t])=>marketPoint(s,t)),.352)
+  const g=sites(w).models.find(v=>v.key==='mercadao')!
+  const art=new Set()
+  for(let i=0;i<g.count;i++)if(g.surface[4*i+3]===Mat.Gallery){
+    art.add(Math.floor(g.uv[i*2]*4)+4*Math.floor(g.uv[i*2+1]*3))
+  }
+  assert.equal(art.size,12)
+})
 test('escada, porta e corredor do PP-SMA estão ligados ao pátio a pé nos dois sentidos',()=>{
   const path=[[4.48,-10],[4.48,0],[22.311,0]].map(([s,t])=>jetPoint(s,t))
   route(path,.267)

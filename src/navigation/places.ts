@@ -50,6 +50,11 @@ export const featured:Place[]=[
   {id:'ppsma',name:'Boeing 737-200 · PP-SMA',topic:'Mercadão Internacional · antigo avião da VASP',view:{mode:'walk',x:-2498.879,z:1443.658,yaw:14,pitch:8.57,distance:1.72,fov:50}},
   {id:'escada737',name:'Escada do PP-SMA',topic:'Mercadão · acesso à cabine',view:{mode:'walk',x:-2494.825,z:1430.922,yaw:-29.431,pitch:16.99,distance:1.72,fov:59}},
   {id:'cabine',name:'Cabine do PP-SMA',topic:'Mercadão · interior interpretativo',view:{mode:'walk',x:-2498.706,z:1422.893,yaw:60.57,pitch:-16.2,distance:1.72,fov:86}},
+  {id:'mercadao',name:'Mercadão Internacional',topic:'Rua das Árvores · Jardim Ipê',view:{mode:'walk',x:-2574.081,z:1373.095,yaw:183.8,pitch:6.223,distance:1.72,fov:45}},
+  {id:'vilarejo',name:'Casario do Mercadão',topic:'Fachadas cenográficas · Rua das Árvores',view:{mode:'walk',x:-2600.721,z:1381.318,yaw:128.78,pitch:4.089,distance:1.72,fov:59}},
+  {id:'bancas',name:'Bancas do Mercadão',topic:'Empórios · corredor central',view:{mode:'walk',x:-2577.096,z:1390.771,yaw:186.12,pitch:9.31,distance:1.72,fov:78}},
+  {id:'galeria',name:'Galeria do Mercadão',topic:'Exposição virtual · 12 pinturas',view:{mode:'walk',x:-2580.181,z:1427.092,yaw:203.82,pitch:0.6,distance:1.72,fov:73}},
+  {id:'fumaca',name:'Maria Fumaça',topic:'Réplica · pátio do Mercadão',view:{mode:'walk',x:-2532.275,z:1396.352,yaw:217.15,pitch:2.4,distance:1.72,fov:53}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

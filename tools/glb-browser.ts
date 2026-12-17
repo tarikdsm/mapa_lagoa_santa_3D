@@ -15,6 +15,8 @@ export async function bake() {
   images.solo=canvas.toDataURL('image/jpeg',.88)
   await load('arte/abobada')
   images.abobada=canvas.toDataURL('image/jpeg',.92)
+  await load('arte/galeria')
+  images.galeria=canvas.toDataURL('image/jpeg',.94)
   await load('arte/copas')
   images.vegetation=canvas.toDataURL('image/png')
   for(const name of ['asphalt_02','concrete_pavers','clay_roof_tiles_02','grey_plaster_03',

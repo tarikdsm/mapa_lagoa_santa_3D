@@ -92,6 +92,14 @@ O ajuste usa a imagem CBERS e três polígonos do conjunto de edificações que,
 
 O piso do galpão e o pátio usam patamares locais estimados, definidos em [patrimonio.py](../tools/patrimonio.py). Os dois pontos de referência são 50,42 m e 46,37 m acima da cota adotada para a Lagoa Central. A maior mudança da grade é de aproximadamente 3,3 m nessa área.
 
+## Mercadão Internacional · casario, galpão e Maria Fumaça
+
+[Iniciar pelo casario](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=mercadao) · [Empórios](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bancas) · [Exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=galeria) · [Maria Fumaça](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=fumaca)
+
+O [Mapa Cultural de Lagoa Santa](https://mapacultural.lagoasanta.mg.gov.br/espaco/38/) apresenta o espaço no Jardim Ipê e fotos das exposições. O [relato da construção no Curta Lagoa](https://curtalagoa.com.br/mercadao-2/) identifica Waldney de Araújo Guedes na concepção da fachada e Rodrigo Mourão no projeto dos ambientes. As [fotos do Estado de Minas](https://www.em.com.br/app/noticia/gerais/2021/08/11/interna_gerais%2C1294914/perto-da-inauguracao-mercadao-de-lagoa-santa-aposta-em-mix-de-atracoes.shtml) e o [registro de uma visita em 2023](https://pelasestradasdeminas.com.br/mercadao-internacional-lagoa-santa-mg/) complementam a referência.
+
+A estrutura se alinha com o polígono de cerca de 70 × 66 m do galpão e seus dois recuos. Observe a sequência de fachadas rasas, o Armazém com portas vermelhas, a sequência de palmeiras, os grupos de janelas com venezianas, os telheiros e a relação de escala com o galpão industrial. Por dentro, os empórios, a circulação, as placas, a iluminação em madeira, as pipas e os trilhos de exposição são uma interpretação, sem reproduzir o cadastro de lojas. As 12 ilustrações da exposição foram criadas com OpenAI ImageGen para esta galeria. A locomotiva usa a aparência frontal vista nas referências, com caldeira, rodas, chaminé, farol e grade. As proporções, a lateral, a implantação perto da estação e os degraus para conhecer a cabine são aproximações para a visita virtual.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

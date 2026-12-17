@@ -25,7 +25,7 @@ varying vec3 vPos,vNorm;
 varying vec2 vUv;
 flat varying vec4 vStyle;
 uniform highp sampler2DArray uTiles;
-uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural;
+uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -245,6 +245,7 @@ void main(){
     c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
     gloss=.54;
   }
+  if(m==47.)c=texture2D(uGallery,vUv).rgb;
   if(m==46.){
     vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
     float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;
@@ -266,6 +267,7 @@ void main(){
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
+  if(abs(vPos.x+2580.)<43.&&abs(vPos.z-1422.)<41.)outRgb=marketLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+246.)<13.&&abs(vPos.z+1658.)<17.)outRgb=sanctuaryLight(vPos,n,m,c,outRgb);

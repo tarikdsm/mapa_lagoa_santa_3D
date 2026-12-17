@@ -86,6 +86,13 @@ export const guide:Record<string,Chapter>={
     access:'Pátio e escadas laterais no modelo',
     source:'https://revistacasaejardim.globo.com/curiosidades/noticia/2023/04/clube-mineiro-cria-torre-uaiffel-replica-do-monumento-frances-e-causa-burburinho-na-web.ghtml'
   },
+  mercadao:{
+    name:'Mercadão Internacional',area:'Jardim Ipê · Rua das Árvores',stops:['mercadao','vilarejo','bancas','galeria','fumaca'],
+    summary:'Repare nas portas coloridas do casario. Passe sob o arco e percorra as bancas até a exposição. No cruzamento central, a saída leste leva ao pátio do avião.',
+    description:'O artista Waldney de Araújo Guedes se inspirou nas fazendas e nos casarões de Minas. O galpão do mapa acompanha o contorno aéreo. A disposição das bancas é uma interpretação e as doze pinturas foram criadas para esta galeria virtual.',
+    access:'Rua cenográfica, bancas e galeria',
+    source:'https://curtalagoa.com.br/mercadao-2/'
+  },
   ppsma:{
     name:'Boeing 737-200 · PP-SMA',area:'Mercadão Internacional',stops:['ppsma','escada737','cabine'],
     summary:'Dê a volta no avião até a porta da frente. Suba a escada e vire à direita para percorrer o corredor entre as poltronas.',

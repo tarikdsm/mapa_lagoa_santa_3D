@@ -9,6 +9,41 @@ float lampFalloff(vec3 ray, vec3 n, float size){
   float d2=dot(ray,ray);
   return size/(size+d2)*(.22+.78*max(0.,dot(ray,n)*inversesqrt(d2+.006)));
 }
+vec3 marketLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
+  vec2 u=p.xz-vec2(-2575.25,1389.9);
+  vec2 tangent=vec2(.986682,.16266),normal=vec2(.16266,-.986682);
+  vec3 v=vec3(dot(n.xz,tangent),n.y,dot(n.xz,-normal));
+  float x=dot(u,tangent),s=abs(x),t=dot(u,-normal),h=p.y-50.587;
+  if(x< -34.87||x>35.93||t<.249||h<-.008||t>65.527||h>6.526||(x>27.748&&t>59.385))return scene;
+  if(mat==47.)return c*vec3(1.055,1.004,.981)+vec3(.021,.018,.014);
+  if(mat==15.)return vec3(1.424,1.276,.992);
+  float spot=0.;
+  if(s<3.42&&t>37.1&&t<57.44){
+    float dz=mod(t-37.631,3.213)-1.607;
+    vec3 ray=vec3(sign(x)*2.11-x,3.03-h,-dz);
+    spot=lampFalloff(ray,v,1.967);
+  }
+  vec3 toDoor=vec3(-x,1.7-h,-t);
+  float gate=lampFalloff(toDoor,v,36.)+lampFalloff(toDoor+vec3(0.,0.,65.8),v,30.);
+  gate+=lampFalloff(vec3(sign(x)*35.5-x,1.75-h,31.217-t),v,21.);
+  float aisle=lampFalloff(vec3(sign(x)*2.19-x,4.31-h,mod(2.722-t,6.5)-3.25),v,5.);
+  float edge=1.-smoothstep(4.26,7.04,s);
+  float pendant=lampFalloff(vec3(mod(5.15-x,10.3)-5.15,4.85-h,31.29-t),v,9.);
+  float side=lampFalloff(vec3(mod(5.851-x,11.7)-5.851,5.71-h,mod(3.5-t,7.)-3.5),v,8.);
+  vec3 light=vec3(.451,.414,.371)*(.917+v.y*.124);
+  light+=vec3(.77,.878,1.)*gate*(.163+.546*uDay);
+  light+=vec3(1.,.736,.471)*(spot*.916+edge*aisle*.731+pendant*.576);
+  light+=vec3(.349,.317,.266)*side;
+  float occlusion=.78+.22*smoothstep(.0,.679,h);
+  if(h<.05){
+    float counter=abs(s-4.91);
+    occlusion*=.699+.301*smoothstep(.0,.913,counter);
+    if(s<7.)occlusion+=.293*edge;
+  }
+  vec3 result=c*light*occlusion+scene*.109;
+  if(mat==43.&&h<.05)result+=vec3(.17,.12,.081)*edge*(.45+.55*sin(1.1*t));
+  return result;
+}
 vec3 aircraftLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   vec2 tangent=vec2(.8709359,-.4913966);
   vec2 normal=vec2(tangent.y,-tangent.x);
