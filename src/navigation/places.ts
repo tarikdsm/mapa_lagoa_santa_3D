@@ -67,6 +67,13 @@ export const featured:Place[]=[
   {id:'pista',name:'Pista de Olhos d’Água',topic:'Caminhada · Dr. Lund',view:{mode:'walk',x:-2068.735,z:510.595,yaw:313.7,pitch:-3.607,distance:1.72,fov:54.3}},
   {id:'academia',name:'Academia ao ar livre',topic:'Margem de Olhos d’Água',view:{mode:'walk',x:-2075.661,z:505.659,yaw:277.6,pitch:-6.793,distance:1.72,fov:54}},
   {id:'espelho',name:'Recanto do Poeta',topic:'Lagoa Olhos d’Água · casario',view:{mode:'walk',x:-2428.61,z:376.31,yaw:109.78,pitch:-2.941,distance:1.72,fov:45.31}},
+  {id:'esuites',name:'eSuites SPA Lagoa Santa',topic:'Hotel e terraços · orla oeste',view:{mode:'fly',x:-1293.825,z:-171.567,yaw:285.886,pitch:-16.67,distance:31,fov:42.1}},
+  {id:'hotelspa',name:'Entrada do eSuites',topic:'Rua dos Operários · fachadas',view:{mode:'walk',x:-1423.253,z:-210.854,yaw:108.58,pitch:12,distance:1.72,fov:54}},
+  {id:'recepcao',name:'Recepção do eSuites',topic:'Nível da rua alta',view:{mode:'walk',x:-1404.352,z:-204.817,yaw:174.577,pitch:-3,distance:1.72,fov:59}},
+  {id:'restaurante',name:'Restaurante do eSuites',topic:'Café da manhã · nível da piscina',view:{mode:'walk',x:-1380.87,z:-210.46,yaw:104.903,pitch:-4,distance:1.72,fov:62}},
+  {id:'piscina',name:'Piscina do eSuites',topic:'Orla oeste · vista para a lagoa',view:{mode:'walk',x:-1381.267,z:-193.902,yaw:95.897,pitch:-6.345,distance:1.72,fov:56}},
+  {id:'solario',name:'Solário e cascata',topic:'Pátio do eSuites',view:{mode:'walk',x:-1360.753,z:-191.56,yaw:284.192,pitch:6,distance:1.72,fov:61}},
+  {id:'varanda',name:'Varanda panorâmica',topic:'Ala sul do eSuites',view:{mode:'walk',x:-1372.824,z:-182.537,yaw:358.365,pitch:-28,distance:1.72,fov:64}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

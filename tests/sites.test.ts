@@ -15,6 +15,7 @@ import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { exercisePoint } from '../src/render/sites/recanto.ts'
+import { spaPoint } from '../src/render/sites/esuites.ts'
 import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
@@ -212,6 +213,32 @@ test('cada lagoa reflete na própria cota e só acima da água',()=>{
     assert.equal(mirrorLevel(w,{x,z,y:690}),undefined)
   }
   assert.equal(mirrorLevel(w,{x:-2428.61,z:376.31,y:6.45}),4.62)
+})
+
+test('eSuites conecta as duas cotas por escada e dá acesso ao restaurante e ao solário',()=>{
+  const legs=[[[0,-60],[0,-38],[0,-34],[0,-21.91],[0,-11.572],[2.27,-11.67],[4.291,-10.05],[4.885,-9.229],[4.655,-7.361]],
+    [[0,-18.6],[0,-13.366],[-3.061,-13.412],[-5.17,-14.326],[-11.885,-14.331],[-13.027,-14.59],[-13.026,-6.94],[-13.664,-6.22],[-13.692,3.741]],
+    [[0,-10.81],[-3.55,-8.786],[-3.596,-5.054],[-3.538,2.11],[-4.4,3.146],[-3.621,5.762],[-3.531,8.56],[-0.238,8.965],[2.52,9.267],[2.626,13.586]],
+    [[10.91,0.463],[12.017,0.164],[13.351,0.337]]]
+  for(const leg of legs){
+    const path=leg.map(([s,t])=>spaPoint(s,t))
+    route(path,.22)
+    route(path.reverse(),.22)
+  }
+  const [x,,z]=spaPoint(0,0)
+  assert.equal(s.canStand(x,z),false,'água')
+  const height=(a:number,d:number)=>{
+    const [x,,z]=spaPoint(a,d)
+    return s.floor(x,z)
+  }
+  assert.ok(Math.abs(height(0,-36)-height(0,-13)-6.362)<.001)
+  assert.ok(Math.abs(height(10.911,.463)-height(0,-13)-12.652)<.002)
+  const hotel=sites(w).models.find(m=>m.key==='esuites')!
+  assert.ok(hotel.pool.indices.length>30)
+  for(let i=0;i<hotel.pool.count;i++){
+    assert.ok(Math.abs(hotel.pool.positions[3*i+1]-3.748)<.001)
+    assert.equal(hotel.pool.surface[4*i+3],Mat.Pool)
+  }
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

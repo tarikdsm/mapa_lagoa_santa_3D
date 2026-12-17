@@ -69,6 +69,7 @@ export interface PassObjects {
   nearby:Mesh[]
   trees:Mesh[]
   water:Mesh
+  pools:Mesh[]
   sky:Mesh
   horizon:Mesh
   blocks:Mesh[]
@@ -130,7 +131,14 @@ export class Passes {
     }
     const doA=sun&&near&&this.a.configure(u,center,alt<58?196:416,ultra?3072:high?2048:1024,false)
     const doB=sun&&this.b.configure(u,farCenter,alt>510?4340:alt>210?2820:1500,ultra?4096:high?3072:quality==='medium'?2048:1024,true)
-    const plane=items.water.visible&&quality!=='low'?mirrorLevel(w,eye):undefined
+    const surfaces=items.pools.filter(m=>m.visible)
+    let plane=items.water.visible&&quality!=='low'?mirrorLevel(w,eye):undefined
+    // Give a courtyard priority only inside it. From the shore the larger
+    // body of water continues to own the single reflection texture.
+    if(quality!=='low')for(const pool of surfaces){
+      const ball=pool.geometry.boundingSphere!
+      if(eye.y>ball.center.y+.067&&eye.distanceTo(ball.center)<ball.radius+15.14)plane=ball.center.y
+    }
     const reflection=plane!==undefined
     if(plane===undefined)this.reflectionTime=-1
     else if(u.uPlane.value!==plane){
@@ -153,6 +161,7 @@ export class Passes {
     }
     try{
       items.water.visible=false
+      for(const p of surfaces)p.visible=false
       if(doA||doB) {
         items.horizon.visible=false;items.sky.visible=false
         this.mask.uniforms.uBranches.value=u.uBranches.value
@@ -203,6 +212,7 @@ export class Passes {
       }else if(!reflection)this.reflectionTime=-1
     }finally{
       items.horizon.visible=mtn;items.sky.visible=sky;items.water.visible=water
+      for(const p of surfaces)p.visible=true
       u.uMirror.value=0
       renderer.setRenderTarget(target)
       renderer.xr.enabled=xr

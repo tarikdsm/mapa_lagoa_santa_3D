@@ -133,12 +133,12 @@ export function bin(f:Frame){
 }
 
 /** Low-poly parked vehicle with sloped windshield, wheel wells and local street grade. */
-export function car(b:Batch,w:World,x:number,z:number,dx:number,dz:number,c:number,seed:number,y=.049){
+export function car(b:Batch,w:World,x:number,z:number,dx:number,dz:number,c:number,seed:number,y=.049,flatFloor?:number){
   const hatch=seed%3===0
   const len=hatch?3.77:4.39,wid=1.672
   const pos=(s:number,r:number,t:number):V=>{
     const px=x+s*dx-t*dz,pz=z+s*dz+t*dx
-    return [px,w.terrain.y(x+s*dx,z+s*dz)+y+r,pz]
+    return [px,(flatFloor??w.terrain.y(x+s*dx,z+s*dz))+y+r,pz]
   }
   const n=len*.5,v=wid*.5
   const cabin=[[-n,.64,.805],[-n+.26,.902,.841],[hatch?-1.46:-1.53,.963,.819],

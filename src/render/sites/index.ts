@@ -16,6 +16,7 @@ import { mercadao } from './mercadao.ts'
 import { caale } from './caale.ts'
 import { picnic } from './picnic.ts'
 import { recanto } from './recanto.ts'
+import { esuites } from './esuites.ts'
 
 const cache=new WeakMap<World,{models:Site[],access:Access}>()
 export function sites(w:World){
@@ -44,6 +45,7 @@ export function sites(w:World){
   make('caale','Centro de Arqueologia Annette Laming Emperaire',-593.052,-1628.34,caale)
   make('piquenique','Praça do Piquenique Literário',-1185.257,-379.178,picnic)
   make('olhos','Lagoa Olhos d’Água e academia ao ar livre',-2085.7,504.8,recanto)
+  make('esuites','eSuites SPA e pátio da orla',-1370,-193,esuites)
   const collection={models,access}
   cache.set(w,collection)
   return collection

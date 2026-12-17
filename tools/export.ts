@@ -106,7 +106,8 @@ for(const model of [doc,shared]){
   model.add('Marcos locais','Centro e MG-010',special)
   for(const site of sites(w).models){
     model.add('Marcos locais',site.label,site,undefined,{key:site.key,...guide[site.key]})
-    if(site.glass.count)model.add('Marcos locais',site.label+' · vitrines',site.glass,undefined,{parent:site.key})
+    if(site.glass.count)model.add('Marcos locais',site.label+' · vidros',site.glass,undefined,{parent:site.key})
+    if(site.pool.count)model.add('Marcos locais',site.label+' · piscina',site.pool,undefined,{parent:site.key})
   }
   for(const v of cameras)model.view(v.name,v.eye,v.rotation,v.fov*Math.PI/180,{
     id:v.id,key:v.key,order:v.order,link:v.link,source:v.source,access:v.access,mode:v.mode

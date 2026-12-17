@@ -91,6 +91,8 @@ export class LagoaSanta {
   readonly branchesDepth
   readonly nearby:Mesh[]=[]
   readonly waterMat
+  readonly poolMat
+  readonly pools:Mesh[]=[]
   readonly skyMat
   readonly streets
   readonly passes
@@ -123,6 +125,7 @@ export class LagoaSanta {
     this.branches=branches(this.u)
     this.branchesDepth=branches(this.u,true)
     this.waterMat=stillWater(this.u)
+    this.poolMat=stillWater(this.u,true)
     this.skyMat=skyMaterial(this.u)
     this.passes=new Passes(world,this.u)
     for(const p of world.paving) if(p.kind===6)this.curbs.set(p.x+p.z*16384,p)
@@ -190,6 +193,12 @@ export class LagoaSanta {
         model.userData.site=site.key
         model.userData.fineLeaves=site.surface.some((s,j)=>j%4===3&&s===Mat.Shoot)
         this.civic.push(model)
+      }
+      if(site.pool.count){
+        const pool=this.compile(site.pool,site.label+' · piscina',this.poolMat)!
+        pool.userData.site=site.key
+        this.pools.push(pool)
+        this.civic.push(pool)
       }
       if(site.glass.count){
         const glass=this.compile(site.glass,site.label+' · vitrines',this.glazing)!
@@ -342,12 +351,12 @@ export class LagoaSanta {
     this.root.removeFromParent()
     for(const m of this.blocks)if(!this.nearby.includes(m))m.geometry.dispose()
     this.root.clear()
-    this.blocks.length=this.trees.length=this.nearby.length=this.tiles.length=this.civic.length=0
+    this.blocks.length=this.trees.length=this.nearby.length=this.tiles.length=this.civic.length=this.pools.length=0
     this.details.clear()
     this.passes.dispose()
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
-    for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.branches,this.branchesDepth,this.skyMat,this.waterMat])m.dispose()
+    for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.branches,this.branchesDepth,this.skyMat,this.waterMat,this.poolMat])m.dispose()
   }
 }
 

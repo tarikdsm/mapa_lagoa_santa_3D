@@ -1,5 +1,5 @@
 import type { World } from '../../world/data.ts'
-import { Spatial, clamp, type Bounds } from '../../world/geo.ts'
+import { Spatial, clamp, contains, type Bounds } from '../../world/geo.ts'
 import { Batch, Frame, Mat, type V } from '../batch.ts'
 
 type Face = {a:V;b:V;c:V;inv:number}
@@ -14,6 +14,10 @@ const bounds=(...p:V[]):Bounds=>({
 export class Access {
   private readonly decks=new Spatial<Face>(8)
   private readonly fences=new Spatial<Barrier>(8)
+  private readonly closed=new Spatial<number[]>(12)
+  exclude(ring:V[]){
+    this.closed.add(ring.flatMap(a=>[a[0],a[2]]),bounds(...ring))
+  }
   triangle(a:V,b:V,c:V) {
     const det=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
     if(Math.abs(det)>1e-8)this.decks.add({a,b,c,inv:1/det},bounds(a,b,c),.006)
@@ -32,6 +36,7 @@ export class Access {
     return y
   }
   blocked(x:number,z:number,r:number){
+    for(const p of this.closed.near(x,z))if(contains(x,z,p))return true
     for(const b of this.fences.near(x,z,Math.max(0,r-.49))){
       const t=clamp(((x-b.x)*b.dx+(z-b.z)*b.dz)*b.scale,0,1)
       if((x-b.x-b.dx*t)**2+(z-b.z-b.dz*t)**2<(r+b.width)**2)return true
@@ -44,6 +49,8 @@ export class Access {
 export class Site extends Batch {
   /** Non-structural panes draw after opaque faces and never occlude exhibits. */
   readonly glass=new Batch()
+  /** Planar, non-solid water above the modelled floor of a swimming pool. */
+  readonly pool=new Batch()
   constructor(readonly w:World,readonly access:Access,readonly key:string,readonly label:string,
     readonly x:number,readonly z:number){ super() }
   deck(a:V,b:V,c:V,d:V,color:number,mat:number=Mat.Paver,u?:number,v?:number){

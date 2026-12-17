@@ -254,6 +254,18 @@ void main(){
     n=normalize(n+vec3(.0,.54,.0));
     glow+=c*(.106+.166*pow(sat(dot(eye,uSun)),3.))*uDay;
   }
+  if(m==52.){
+    vec2 p=vUv*.84;
+    // Refracted caustics across the lining, separate from the moving surface.
+    vec2 q=p*7.9+vec2(.41*sin(p.y*3.6+uClock*.47),.49*cos(p.x*3.3-uClock*.51));
+    float a=sin(q.x+.95*sin(q.y+uClock*.11))*.5+sin(q.y+cos(q.x-uClock*.44))*.5;
+    float b=sin(dot(q,vec2(.7,.77))+a*2.51-uClock*.51);
+    float play=pow(max(0.,1.-abs(a+b*.4)),6.)+.57*pow(max(0.,1.-abs(b+.36*a)),4.);
+    float grout=max(lines(vUv.x*10.,.026),lines(vUv.y*10.,.026));
+    c=c*(.87+.20*noise(floor(vUv*10.)))+.056*grout;
+    glow+=(.17*c+play*vec3(.058,.149,.166))*uDay+vec3(.0,.098,.241)*(1.-uDay);
+    gloss=.16;
+  }
   if(m==46.){
     vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
     float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;
@@ -275,6 +287,7 @@ void main(){
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
+  if(abs(vPos.x+1370.)<53.&&abs(vPos.z+193.)<45.)outRgb=hotelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+593.)<8.&&abs(vPos.z+1628.)<8.)outRgb=museumLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2580.)<43.&&abs(vPos.z-1422.)<41.)outRgb=marketLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
@@ -337,8 +350,9 @@ export function skyMaterial(u:Lighting) {
     `})
 }
 
-export function stillWater(u:Lighting) {
-  return new ShaderMaterial({uniforms:u,side:DoubleSide,vertexShader:vertex,fragmentShader:`
+export function stillWater(u:Lighting,pool=false) {
+  return new ShaderMaterial({uniforms:u,side:DoubleSide,transparent:pool,depthWrite:!pool,
+    defines:pool?{POOL:1}:{},vertexShader:vertex,fragmentShader:`
   #include <logdepthbuf_pars_fragment>
   ${atmosphere}
   ${heavens}
@@ -368,6 +382,9 @@ export function stillWater(u:Lighting) {
     float shelter=abs(vPos.y-4.62)<.03 ? .48+.47*(1.-smoothstep(-2350.,-2220.,vPos.x)) : 0.;
     wave=mix(wave,v2*.51,far)*(.38*(1.-shelter)+uStorm*.47);
     a=mix(a,c2,far);
+    #ifdef POOL
+      wave*=.64;
+    #endif
     vec3 n=normalize(vec3(wave.x,1.,wave.y));
     float f=.068+.932*pow(1.-sat(dot(-eye,n)),3.17);
     vec3 r=reflect(eye,n);
@@ -378,6 +395,11 @@ export function stillWater(u:Lighting) {
       float w=smoothstep(.0,.036,min(min(s.x,s.y),min(1.-s.x,1.-s.y)));
       refl=mix(refl,texture2D(uReflection,s).rgb,w*uReflect);
     }
+    #ifdef POOL
+      vec3 c=mix(vec3(.062,.598,.724)*(.47+.52*uDay),refl,.236+.731*f);
+      c+=vec3(1.,.918,.794)*pow(sat(dot(r,uSun)),687.)*uDay;
+      gl_FragColor=vec4(finishColor(haze(c,eye,dist)),.226+.72*f);
+    #else
     float broad=noise(vPos.xz/119.);
     vec3 deep=mix(vec3(.098,.303,.302),vec3(.185,.424,.397),broad);
     deep=mix(deep,vec3(.099,.208,.166),.83*shelter);
@@ -386,6 +408,7 @@ export function stillWater(u:Lighting) {
     vec3 c=mix(deep,refl,.165+.77*f);
     c+=vec3(1.,.806,.576)*pow(sat(dot(r,uSun)),494.)*uDay;
     gl_FragColor=vec4(finishColor(haze(c,eye,dist)),1.);
+    #endif
   }
   `})
 }

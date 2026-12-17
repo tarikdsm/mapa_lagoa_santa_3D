@@ -124,6 +124,14 @@ A [vistoria da Prefeitura de setembro de 2026, em especial a foto 10](https://ww
 
 O [inventário municipal de 2024](https://www.lagoasanta.mg.gov.br/downloads/133-downloads?download=32068:patrimonio-inventariado-tombado-e-registrado-em-lagoa-santa-2024#page=11) inclui a lagoa. A [reportagem do Estado de Minas](https://www.em.com.br/app/noticia/turismo/2023/03/06/interna_turismo%2C1465475/amp.html) orientou a composição do braço oeste, com o espelho d’água, a vegetação e carros entre as árvores da Avenida das Palmeiras. A posição exata do fotógrafo é desconhecida. O reflexo acompanha o ponto de vista e a cota modelada da lagoa em qualidade média ou superior.
 
+## eSuites SPA Lagoa Santa
+
+[Sete vistas do hotel](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=esuites&hora=11.5) · [Entrada pela Rua dos Operários](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=hotelspa&hora=15) · [Piscina](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=piscina&hora=11.5) · [Varanda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=varanda)
+
+O hotel ocupa o declive entre a Rua dos Operários, 735, na [relação da Prefeitura](https://turismo.lagoasanta.mg.gov.br/index.php/turismo-onde-ficar/), e a Avenida Getúlio Vargas. O formato em U, as proporções das alas e o recorte da piscina foram comparados à [ortofoto municipal 7827/615](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7827_615_Rev_01/MapServer). No plano da cena o eixo longitudinal do bloco de entrada tem direção de 198,6° a partir do norte da grade. As varandas recuam em quatro níveis em direção à rua de cima.
+
+A entrada, a recepção, o deque, os móveis e o salão de refeições foram interpretados a partir do [passeio virtual do hotel](https://tour.hotelspalagoasanta.com.br/) e das [imagens do estabelecimento](https://hotelspalagoasanta.com.br/). Há dois lances de 19 degraus entre a recepção e o pátio da piscina, separados por um patamar. O desnível de 6,36 m, a escada, a distribuição interna e os detalhes são soluções do modelo. O restaurante é acessível pelo pátio. A varanda tem uma vista selecionável à parte. O modelo representa uma propriedade privada e não descreve as condições de visita reais.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

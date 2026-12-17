@@ -17,8 +17,12 @@ const plane=['4928b121-bf04-434d-a54c-fb4bc69dfd46','65e766e3-3f13-4c64-b802-5ec
 const market=['cb2e7830-aadf-4d14-91b7-38296f11eb03']
 const CAALE='a85eaee0-ece0-4fe7-92ab-ee057cb7bd50'
 const FLORENCA='b979da31-e63a-40b1-a868-b85d308c1e17'
-export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea,...plane,...market,CAALE,FLORENCA])
-export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+// Pool hotel. Roof fragments and the line of small western porticos share one facade.
+const spa=['e4688cf9-c587-4f39-adc0-4e5cbf593580','568f0173-30a9-40e4-9cbc-0606ea694b18',
+  '69e70e7c-7e14-4a80-91fe-f4dfd60054b5','70f1cdd0-d588-426c-8140-30712a3b9fc8',
+  'f9bce1b9-5829-47e6-b474-9cd8a1e737b4','0ba68789-7f1e-491a-87cc-14a2c045ac01']
+export const replaced=new Set([...spa,IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea,...plane,...market,CAALE,FLORENCA])
+export const accessible=new Set([...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
@@ -73,6 +77,10 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if(x> -1436&&x< -1339&&z> -245&&z< -138){
+    const s=-(x+1369.98246)*.3186285+(z+192.94737)*.9478797,t=(x+1369.98246)*.9478797+(z+192.94737)*.3186285
+    if(Math.abs(s)<29.35&&t<=17&&t>=-54.65)return true
+  }
   if(x>-1216&&x< -1150&&z>=-429&&z< -341&&x> -1194.2-(z< -380?.242:.873)*(z+380))return true
   if(x>=-604&&x< -585&&z>=-1636&&z< -1619)return true
   if(x>=-2625&&x< -2512&&z>=1379&&z<=1459){

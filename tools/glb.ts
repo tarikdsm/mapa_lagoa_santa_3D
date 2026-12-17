@@ -61,7 +61,9 @@ const specs:Record<number,Spec>={
   [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
   [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
   [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712},
-  [Mat.Shoot]:{name:'Ramos',image:'ramos',cut:true}
+  [Mat.Shoot]:{name:'Ramos',image:'ramos',cut:true},
+  [Mat.Pool]:{name:'Lâmina da piscina',rough:.117,metal:.248},
+  [Mat.LagoonTile]:{name:'Pastilhas da piscina',rough:.29}
 }
 
 function linear(input:number){
@@ -132,10 +134,11 @@ export class GLB {
       pbrMetallicRoughness:{
         ...(s.image?{baseColorTexture:{index:this.useTexture(s.image)}}:{}),
         ...(key===Mat.Crystal?{baseColorFactor:[1,1,1,.118]}:{}),
+        ...(key===Mat.Pool?{baseColorFactor:[1,1,1,.38]}:{}),
         metallicFactor:s.metal??0,roughnessFactor:s.rough??.87
       },
       ...(s.cut?{alphaMode:'MASK',alphaCutoff:.36}:{}),
-      ...(key===Mat.Crystal?{alphaMode:'BLEND'}:{}),
+      ...(key===Mat.Crystal||key===Mat.Pool?{alphaMode:'BLEND'}:{}),
       ...(key===Mat.Lamp?{emissiveFactor:[.4,.28,.14]}:{})
     })-1
     this.colors.set(key,index)

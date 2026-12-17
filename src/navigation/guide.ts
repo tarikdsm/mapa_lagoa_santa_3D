@@ -100,6 +100,13 @@ export const guide:Record<string,Chapter>={
     access:'Alameda, bancos, passarela e escorregador',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/'
   },
+  esuites:{
+    name:'eSuites SPA Lagoa Santa',area:'Orla oeste · Rua dos Operários',stops:['esuites','hotelspa','recepcao','restaurante','piscina','solario','varanda'],
+    summary:'Chegue pela rua alta, atravesse a recepção e desça ao pátio. Entre as duas alas escalonadas, a borda da piscina enquadra a Lagoa Central.',
+    description:'O contorno em U e a piscina seguem a ortofoto municipal. A fachada, o balcão, o restaurante e o mobiliário são interpretações do passeio virtual do hotel. A escada e a posição das salas são aproximações para explorar o modelo. A varanda tem entrada virtual própria.',
+    access:'Passeio virtual em propriedade privada',
+    source:'https://tour.hotelspalagoasanta.com.br/'
+  },
   olhos:{
     name:'Lagoa Olhos d’Água',area:'Dr. Lund e Recanto do Poeta',stops:['olhos','pista','academia','espelho'],
     summary:'Siga as luminárias pela sombra dos jamelões até a academia. No outro lado da lagoa, a Avenida das Palmeiras acompanha a curva do braço oeste.',
