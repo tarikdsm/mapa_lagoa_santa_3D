@@ -12,6 +12,7 @@ import { hortoPoint } from '../src/render/sites/horto.ts'
 import { towerPoint } from '../src/render/sites/uaiffel.ts'
 import { jetPoint } from '../src/render/sites/ppsma.ts'
 import { marketPoint } from '../src/render/sites/mercadao.ts'
+import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -164,6 +165,17 @@ test('escada, porta e corredor do PP-SMA estão ligados ao pátio a pé nos dois
   route(path.reverse(),.267)
   const [x,,z]=jetPoint(18,0)
   assert.ok(Math.abs(s.floor(x,z)-49.094)<.001)
+})
+
+test('CAALE tem vitrines transparentes e acesso pelo vestíbulo às duas salas',()=>{
+  const axis=[[-.227,9.71],[-.227,.36],[-.198,-3.811],[-.15,-6.963],[-2.261,-7.293],
+    [-2.514,-7.872],[-4.447,-7.795],[-5.517,-7.3],[-6.055,-7.18],[-6.116,-4.216]]
+  const path=axis.map(([s,t])=>archaeologyPoint(s,t))
+  route(path,.288)
+  route(path.reverse(),.288)
+  const site=sites(w).models.find(v=>v.key==='caale')!
+  assert.ok(site.glass.count>=6*20&&site.glass.positions.every(Number.isFinite))
+  assert.ok(site.glass.indices.every(i=>site.glass.surface[i*4+3]===Mat.Crystal))
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

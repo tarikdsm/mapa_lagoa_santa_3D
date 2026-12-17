@@ -50,6 +50,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 
 - [Mercadão Internacional](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=mercadao) · casario, bancas, exposição de arte e Maria Fumaça.
 
+- [CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=caale&hora=13.8) · Entre pela porta de correr, percorra as salas e leia os painéis da exposição virtual.
+
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
 ## Como o modelo foi feito

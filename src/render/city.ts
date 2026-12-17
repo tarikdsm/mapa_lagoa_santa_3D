@@ -6,7 +6,7 @@ import { loadWorld, type Building, type FileSource, type Paving, type Quality, t
 import { clamp, extent, type XZ } from '../world/geo.ts'
 import { assets, fileReader, type Assets } from './assets.ts'
 import { lighting, sunlight } from './light.ts'
-import { solid, stillWater, skyMaterial } from './shaders.ts'
+import { solid, stillWater, skyMaterial, glassMaterial } from './shaders.ts'
 import { Batch } from './batch.ts'
 import { terrain, mountains, water, leisure, pavement } from './surface.ts'
 import { house, dress } from './houses.ts'
@@ -83,6 +83,7 @@ export class LagoaSanta {
   readonly layers=Object.fromEntries(solidList.map(k=>[k,true])) as Record<Layer,boolean>
   readonly u
   readonly solids
+  readonly glazing=glassMaterial()
   readonly foliage
   readonly foliageDepth
   readonly waterMat
@@ -174,6 +175,11 @@ export class LagoaSanta {
     for(const site of sites(w).models){
       const model=this.compile(site,site.label)
       if(model){model.userData.site=site.key;this.civic.push(model)}
+      if(site.glass.count){
+        const glass=this.compile(site.glass,site.label+' · vitrines',this.glazing)!
+        glass.userData.site=site.key
+        this.civic.push(glass)
+      }
     }
     this.setHour(this.hour)
     return this
@@ -321,7 +327,7 @@ export class LagoaSanta {
     this.passes.dispose()
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
-    for(const m of [this.solids,this.foliage,this.foliageDepth,this.skyMat,this.waterMat])m.dispose()
+    for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.skyMat,this.waterMat])m.dispose()
   }
 }
 

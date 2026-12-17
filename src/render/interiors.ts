@@ -9,6 +9,37 @@ float lampFalloff(vec3 ray, vec3 n, float size){
   float d2=dot(ray,ray);
   return size/(size+d2)*(.22+.78*max(0.,dot(ray,n)*inversesqrt(d2+.006)));
 }
+vec3 museumLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
+  vec2 u=p.xz-vec2(-593.94,-1622.47);
+  vec2 tangent=vec2(-.93969262,.34202014),normal=vec2(.34202014,.93969262);
+  vec3 v=vec3(dot(n.xz,tangent),n.y,dot(n.xz,-normal));
+  float s=dot(u,tangent),t=dot(u,-normal),h=p.y-34.754;
+  if(t<.209&&t>-.245&&s> -7.979&&s<1.694&&h<3.45&&h>0.){
+    // Side light reflected off the very pale opposite frontage.
+    return scene+c*vec3(.263,.241,.203)*(.07+.93*uDay)*max(.2,-v.z);
+  }
+  if(s< -7.795||s>1.519||t<.209||t>10.073||h>2.988||h<-.014)return scene;
+  if(mat==49.||mat==47.)return c*vec3(.991,.97,.946)+.068*scene;
+  if(mat==15.)return vec3(1.675,1.365,.977);
+  float wall=s< -3.211?-5.49:-.764;
+  float along=t>3.5?6.681:1.833;
+  vec3 bulb=vec3(wall-s,2.723-h,along-t);
+  float spotlight=0.;
+  for(float i=-1.;i<=1.;i+=1.){
+    vec3 top=bulb+vec3(i*1.314,0.,0.);
+    float d=t>3.5?2.223:1.;
+    spotlight+=lampFalloff(top+vec3(0.,0.,d),v,1.24);
+    spotlight+=lampFalloff(top-vec3(0.,0.,d),v,1.24);
+  }
+  vec3 lamp=vec3(1.,.827,.62)*spotlight*.536;
+  vec3 ambient=vec3(.476,.452,.417)*(.963+v.y*.073);
+  float daylight=lampFalloff(vec3(-s,1.587-h,-t),v,5.11);
+  vec3 color=mat==16.?mix(c,vStyle.rgb,.766):c;
+  vec3 outLight=ambient+lamp+vec3(.559,.621,.701)*daylight*uDay;
+  float wallX=min(2.179-abs(s-wall),1.82);
+  float fade=.832+.168*smoothstep(.0,.341,max(h,wallX));
+  return color*fade*outLight+scene*.07;
+}
 vec3 marketLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   vec2 u=p.xz-vec2(-2575.25,1389.9);
   vec2 tangent=vec2(.986682,.16266),normal=vec2(.16266,-.986682);

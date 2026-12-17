@@ -42,6 +42,8 @@ export class Access {
 
 /** One culled mesh per landmark. Metres, right-handed, Y up. */
 export class Site extends Batch {
+  /** Non-structural panes draw after opaque faces and never occlude exhibits. */
+  readonly glass=new Batch()
   constructor(readonly w:World,readonly access:Access,readonly key:string,readonly label:string,
     readonly x:number,readonly z:number){ super() }
   deck(a:V,b:V,c:V,d:V,color:number,mat:number=Mat.Paver,u?:number,v?:number){

@@ -58,7 +58,9 @@ const specs:Record<number,Spec>={
   [Mat.Lining]:{name:'Revestimento interno',rough:.824},
   [Mat.Enamel]:{name:'Esmalte',rough:.312,metal:.12},
   [Mat.Airskin]:{name:'Alumínio pintado',rough:.476,metal:.28},
-  [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84}
+  [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
+  [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
+  [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712}
 }
 
 function linear(input:number){
@@ -128,9 +130,11 @@ export class GLB {
       name:s.name,doubleSided:true,
       pbrMetallicRoughness:{
         ...(s.image?{baseColorTexture:{index:this.useTexture(s.image)}}:{}),
+        ...(key===Mat.Crystal?{baseColorFactor:[1,1,1,.118]}:{}),
         metallicFactor:s.metal??0,roughnessFactor:s.rough??.87
       },
       ...(s.cut?{alphaMode:'MASK',alphaCutoff:.36}:{}),
+      ...(key===Mat.Crystal?{alphaMode:'BLEND'}:{}),
       ...(key===Mat.Lamp?{emissiveFactor:[.4,.28,.14]}:{})
     })-1
     this.colors.set(key,index)

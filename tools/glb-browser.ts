@@ -1,4 +1,5 @@
 import { lettering } from '../src/render/assets.ts'
+import { exhibits } from '../src/render/exhibits.ts'
 
 export async function bake() {
   const images:Record<string,string>={}
@@ -85,6 +86,7 @@ export async function bake() {
     c.stroke()
     images[kind]=canvas.toDataURL('image/png')
   }
+  images.exhibit=exhibits().image.toDataURL('image/png')
   const letters=lettering().image
   canvas.width=2048;canvas.height=3200
   const colors=['#a13b32','#51756c','#367361','#265389','#bb452c','#32598c','#285377','#3a6a52']

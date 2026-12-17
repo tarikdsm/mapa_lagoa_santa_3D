@@ -1,5 +1,6 @@
 import { CanvasTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, Texture } from 'three'
 import type { FileSource } from '../world/data.ts'
+import { exhibits } from './exhibits.ts'
 
 declare global {
   interface Window { __lagoa?:Record<string,string> }
@@ -105,6 +106,6 @@ export async function assets(read:FileSource) {
   const day=texture(sky),evening=texture(dusk)
   day.wrapS=evening.wrapS=RepeatWrapping
   return {tiles,day,evening,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),
-          sign:lettering(),mural:texture(mural),gallery:texture(gallery)}
+          sign:lettering(),mural:texture(mural),gallery:texture(gallery),exhibit:exhibits()}
 }
 export type Assets=Awaited<ReturnType<typeof assets>>

@@ -25,7 +25,7 @@ varying vec3 vPos,vNorm;
 varying vec2 vUv;
 flat varying vec4 vStyle;
 uniform highp sampler2DArray uTiles;
-uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery;
+uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -246,6 +246,7 @@ void main(){
     gloss=.54;
   }
   if(m==47.)c=texture2D(uGallery,vUv).rgb;
+  if(m==49.)c=texture2D(uExhibit,vUv).rgb;
   if(m==46.){
     vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
     float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;
@@ -267,6 +268,7 @@ void main(){
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
+  if(abs(vPos.x+593.)<8.&&abs(vPos.z+1628.)<8.)outRgb=museumLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2580.)<43.&&abs(vPos.z-1422.)<41.)outRgb=marketLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
@@ -285,6 +287,30 @@ void main(){
 
 export function solid(u:Lighting){
   return new ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:fragment,side:DoubleSide})
+}
+
+/** Thin clear glass. Fresnel edges and a travelling highlight from the track lights. */
+export function glassMaterial(){
+  const material=new ShaderMaterial({side:DoubleSide,transparent:true,depthWrite:false,vertexShader:vertex,
+    fragmentShader:`
+    #include <logdepthbuf_pars_fragment>
+    varying vec3 vPos, vNorm;
+    varying vec2 vUv;
+    void main(){
+      #include <logdepthbuf_fragment>
+      vec3 n=normalize(vNorm);
+      vec3 eye=normalize(vPos-cameraPosition);
+      vec3 r=reflect(eye,n);
+      float edge=pow(1.-abs(dot(eye,n)),3.);
+      float glint=pow(max(0.,dot(r,normalize(vec3(.34,.91,.478)))),74.);
+      float band=1.-smoothstep(.005,.041,abs(r.x-.29*r.y-.2*r.z-.122));
+      float rim=1.-smoothstep(.0,.022,min(min(vUv.x,vUv.y),min(1.-vUv.x,1.-vUv.y)));
+      vec3 color=mix(vec3(.55,.727,.735),vec3(.966,.965,.896),glint+.28*band);
+      gl_FragColor=vec4(color,min(.63,.051+.208*edge+.219*glint+band*.037+.276*rim));
+    }
+    `})
+  material.forceSinglePass=true
+  return material
 }
 
 const skyVS=`

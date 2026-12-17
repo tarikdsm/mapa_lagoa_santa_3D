@@ -86,6 +86,13 @@ export const guide:Record<string,Chapter>={
     access:'Pátio e escadas laterais no modelo',
     source:'https://revistacasaejardim.globo.com/curiosidades/noticia/2023/04/clube-mineiro-cria-torre-uaiffel-replica-do-monumento-frances-e-causa-burburinho-na-web.ghtml'
   },
+  caale:{
+    name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
+    summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',
+    description:'O CAALE foi criado em 1983 e leva o nome de Annette Laming Emperaire. A fachada e as salas se baseiam no acervo municipal. Os objetos são modelos didáticos. As vitrines, as ilustrações e os textos formam uma exposição virtual própria.',
+    access:'Vestíbulo e duas salas de exposição',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/caale/'
+  },
   mercadao:{
     name:'Mercadão Internacional',area:'Jardim Ipê · Rua das Árvores',stops:['mercadao','vilarejo','bancas','galeria','fumaca'],
     summary:'Repare nas portas coloridas do casario. Passe sob o arco e percorra as bancas até a exposição. No cruzamento central, a saída leste leva ao pátio do avião.',
