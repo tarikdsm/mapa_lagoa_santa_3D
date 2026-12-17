@@ -112,7 +112,7 @@ def promenade(roads):
     return ring,walk
 
 
-def collect():
+def collect(refine_lakes=True):
     roads, road_masks, lakes, districts, points, zones, names = [], [], [], [], [], [], []
     marked = set()
     for id_, tags, geom in load(CACHE/'osm.json'):
@@ -186,6 +186,9 @@ def collect():
             entry=[-1-i,kind,width,1,16,len(names)-1,decimetres(part)]
             roads.append(entry)
             road_masks.append(road_line(entry).buffer(width/2,quad_segs=4))
+    if refine_lakes:
+        from margens import refine
+        cleaned = refine(cleaned,road_masks)
     print('Vias',len(roads),Counter(r[1] for r in roads), 'nomes',len(names))
     print('Águas',[(title, id_, round(shp.area)) for shp,title,id_ in cleaned[:7]])
     print('Outros',len(zones),len(points),len(districts))

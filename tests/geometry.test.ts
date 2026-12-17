@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { localWorld } from '../tools/local.ts'
-import { area, inside, lengths } from '../src/world/geo.ts'
+import { along, area, closest, inside, lengths } from '../src/world/geo.ts'
 import { Batch } from '../src/render/batch.ts'
 import { roof } from '../src/render/houses.ts'
 import { roofAt } from '../src/world/roofs.ts'
@@ -63,6 +63,23 @@ test('triangulação das lagoas conserva área e nível',()=>{
     assert.ok(Math.abs(sum-lake.area)<Math.max(5,lake.area*.004),lake.id)
   }
   assert.equal(w.lake(-595,-268)?.level,0)
+})
+
+test('margens ajustadas preservam braços d’água e faixa seca do calçadão',()=>{
+  const central=w.lakes.find(l=>l.id==='w8602407')!,olhos=w.lakes.find(l=>l.id==='w30072224')!
+  assert.ok(central.xy.length/2>400&&olhos.xy.length/2>160)
+  for(const [x,z] of [[-2411,388],[-2320,384],[-2221,457],[-2154,589],[-2225,863]]){
+    assert.ok(inside(x,z,olhos),`Sem água em ${x},${z}`)
+  }
+  let narrow=Infinity
+  for(const r of w.roads.filter(q=>q.id===-2||q.id===-1)){
+    for(let k=0;k<=r.length;k+=1.12){
+      const a=along(r.xy,r.distance,k)
+      narrow=Math.min(narrow,closest(a.x,a.z,central.xy,true).distance-r.width*.5)
+      assert.ok(!inside(a.x,a.z,central))
+    }
+  }
+  assert.ok(narrow>.21,`Faixa seca de ${narrow} m`)
 })
 
 test('cada face de asfalto pertence à mesma superfície inclinada do terreno',()=>{
