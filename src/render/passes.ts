@@ -1,6 +1,6 @@
 import {
   DepthTexture, DoubleSide, MeshDepthMaterial, NearestFilter, OrthographicCamera, PerspectiveCamera,
-  Scene, UnsignedIntType, Vector3, WebGLRenderTarget, type WebGLRenderer, type Mesh, type Material
+  Scene, ShaderMaterial, UnsignedIntType, Vector3, WebGLRenderTarget, type WebGLRenderer, type Mesh, type Material
 } from 'three'
 import type { Lighting } from './light.ts'
 import type { Quality,World } from '../world/data.ts'
@@ -64,6 +64,9 @@ export interface PassObjects {
   solids:Material
   foliage:Material
   foliageDepth:Material
+  branches:Material
+  branchesDepth:Material
+  nearby:Mesh[]
   trees:Mesh[]
   water:Mesh
   sky:Mesh
@@ -78,6 +81,24 @@ export class Passes {
   private reflected=new PerspectiveCamera()
   private mirror=new WebGLRenderTarget(1,1)
   private depth=new MeshDepthMaterial({side:DoubleSide})
+  private mask=new ShaderMaterial({side:DoubleSide,uniforms:{uBranches:{value:null}},
+    vertexShader:`
+      attribute vec4 surface;
+      varying vec2 vUv;
+      flat varying float vMat;
+      void main(){
+        vUv=vec2(uv.x,1.-uv.y);
+        vMat=surface.w;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+    fragmentShader:`
+      uniform sampler2D uBranches;
+      varying vec2 vUv;
+      flat varying float vMat;
+      void main(){
+        if(vMat==50.&&texture2D(uBranches,vUv).a<.36)discard;
+        gl_FragColor=vec4(1.);
+      }`})
   private dirty=true
   private reflectionTime=-1
   private lastEye=new Vector3(Infinity,0,0)
@@ -134,7 +155,9 @@ export class Passes {
       items.water.visible=false
       if(doA||doB) {
         items.horizon.visible=false;items.sky.visible=false
-        for(const m of items.blocks) if(m.material===items.solids)m.material=this.depth
+        this.mask.uniforms.uBranches.value=u.uBranches.value
+        for(const m of items.blocks) if(m.material===items.solids)m.material=m.userData.fineLeaves?this.mask:this.depth
+        for(const m of items.nearby)m.material=items.branchesDepth
         for(const m of items.trees)m.material=items.foliageDepth
         if(doA){
           cast(this.a)
@@ -148,8 +171,9 @@ export class Passes {
           u.uClipB.value.multiplyMatrices(this.b.camera.projectionMatrix,this.b.camera.matrixWorldInverse)
           u.uPixel.value.y=1/this.b.target.width
         }
-        for(const m of items.blocks) if(m.material===this.depth)m.material=items.solids
+        for(const m of items.blocks) if(m.material===this.depth||m.material===this.mask)m.material=items.solids
         for(const m of items.trees)m.material=items.foliage
+        for(const m of items.nearby)m.material=items.branches
         items.horizon.visible=mtn;items.sky.visible=sky
       }
       if(doR){
@@ -189,6 +213,7 @@ export class Passes {
     this.a.target.dispose();this.b.target.dispose()
     this.mirror.dispose()
     this.depth.dispose()
+    this.mask.dispose()
     this.frame.children=[]
   }
 }

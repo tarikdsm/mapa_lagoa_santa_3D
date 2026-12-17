@@ -1,6 +1,6 @@
 import { random } from '../../world/geo.ts'
 import { type Frame, Mat, tint } from '../batch.ts'
-import { oval } from './garden.ts'
+import { foliageCluster, oval } from './garden.ts'
 import { type Site } from './site.ts'
 
 /** A rounded flowering crown with a trunk and reaching branches. */
@@ -20,8 +20,7 @@ export function flowering(b:Site,f:Frame,h:number,seed:number,tone=0xfac330,dens
     b.rod(elbow,end,.074,0x533f2f,6,.032,Mat.Bark)
     const p=reach*.96+rng()*.29,scale=h*(.115+rng()*.057)
     const top=f.at(x*p,y+.037*h,z*p)
-    const green=tint(0x597233,.72+.417*rng())
-    oval(b,top,scale,scale*.809,scale,green,Mat.Leaves,10,6,.494,seed+i)
+    foliageCluster(b,top,scale*.94,scale*.71,seed+i,tint(0xe6fbcb,.875+.273*rng()),i%2)
     for(let j=0;j<13;j++){
       const theta=j*2.3999,dx=scale*Math.cos(theta),dz=scale*Math.sin(theta)
       const d=.45+rng()*.49

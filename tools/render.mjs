@@ -36,7 +36,7 @@ if(process.env.VIEWS)Object.assign(views,JSON.parse(process.env.VIEWS))
 const thumbnails=process.argv.includes('--vistas')
 const names=process.argv.slice(2).filter(a=>a!=='--vistas')
 if(process.env.VIEW)views.custom=process.env.VIEW.split(',').map(Number)
-const settings={width:Number(process.env.W||1400),height:Number(process.env.H||815),q:process.env.Q||'high'}
+const settings={frames:Number(process.env.FRAMES||0),width:Number(process.env.W||1400),height:Number(process.env.H||815),q:process.env.Q||'high'}
 if(thumbnails)Object.assign(settings,{width:640,height:448})
 let fail=false
 try {
@@ -48,7 +48,7 @@ try {
   })
   await page.route('**/render.html',r=>r.fulfill({contentType:'text/html',body:'<link rel="icon" href="data:,"><body></body>'}))
   await page.goto(base+'/render.html')
-  await page.evaluate(async ({width,height,q})=>{
+  await page.evaluate(async ({width,height,q,frames})=>{
     const T=await import('/three-alias.js')
     const {createLagoaSanta}=await import('/src/render/city.ts')
     const rend=new T.WebGLRenderer({antialias:true, powerPreference:'high-performance',preserveDrawingBuffer:true,logarithmicDepthBuffer:true})
@@ -101,6 +101,24 @@ try {
       const png=rend.domElement.toDataURL('image/jpeg',.95)
       const {calls,triangles}=rend.info.render
       console.log(key,calls+' lotes',triangles+' triângulos',Math.round(performance.now()-start)+' ms', 'GL '+gl.getError())
+      if(frames>0) {
+        const pixel=new Uint8Array(4)
+        const t=performance.now()
+        for(let i=0;i<frames;i++){
+          const dt=i/40
+          camera.rotation.y=(-yaw+Math.sin(dt*2)*4)*Math.PI/180
+          camera.position.x=x+.622*Math.sin(dt)
+          camera.position.z=z+dt*1.27
+          camera.updateMatrixWorld()
+          map.update(3+dt,camera.position,q)
+          map.prepare(rend,camera)
+          rend.render(sc,camera)
+        }
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+        const ms=(performance.now()-t)/frames
+        console.log(q,key,'árvores 3D',map.nearby.reduce((v,k)=>v+k.geometry.instanceCount,0),
+          frames,'quadros',ms.toFixed(2),'ms/quadro','GL',gl.getError())
+      }
       return png
     }
   },settings)

@@ -1,7 +1,7 @@
 import { Box3, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, ShaderMaterial, Sphere, Vector3 } from 'three'
 import { atmosphere, type Lighting } from './light.ts'
 import type { World } from '../world/data.ts'
-import { sites } from './sites/index.ts'
+import { root, fadeVertex, fadeFragment } from './crowns.ts'
 
 /** Four separately baked views of each CC0 tree, positioned at a local canopy maximum. */
 export function grove(w:World, indices:number[]){
@@ -13,8 +13,7 @@ export function grove(w:World, indices:number[]){
   const bbox=new Box3()
   const v=new Vector3()
   for(const [j,i] of indices.entries()){
-    const {x,z,height,seed}=w.tree(i)
-    const y=i<0?Math.max(w.terrain.y(x,z),sites(w).access.height(x,z)):w.terrain.y(x,z)
+    const {x,y,z,height,seed}=root(w,i)
     pos.set([x,y,z,height],j*4)
     variant[j]=seed
     bbox.expandByPoint(v.set(x,y+height*.5,z))
@@ -30,6 +29,7 @@ export function grove(w:World, indices:number[]){
 const vs=`
 #include <common>
 #include <logdepthbuf_pars_vertex>
+${fadeVertex}
 attribute vec4 home;
 attribute float seed;
 varying vec2 vUv;
@@ -37,6 +37,8 @@ varying vec3 vPos;
 varying float vTint;
 uniform vec3 uSun;
 void main(){
+  vNear=fade(home);
+  if(vNear>=1.){gl_Position=vec4(-2.,0.,0.,1.);return;}
   vec3 origin=home.xyz+vec3(0.,home.w*.48-.055,0.);
   #ifdef CAST
     vec3 eye=uSun;
@@ -63,6 +65,7 @@ void main(){
 `
 const fs=`
 #include <logdepthbuf_pars_fragment>
+${fadeFragment}
 varying vec2 vUv;
 varying vec3 vPos;
 varying float vTint;
@@ -71,7 +74,7 @@ ${atmosphere}
 void main(){
   #include <logdepthbuf_fragment>
   vec4 c=texture2D(uAtlas,vUv,-.465);
-  if(c.a<.34) discard;
+  if(c.a<.34||vNear>grain()||(uMirror>.5&&vPos.y<uPlane-.014)) discard;
   #ifdef CAST
     gl_FragColor=vec4(1.);
   #else

@@ -1,8 +1,14 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
 import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
-import { planted } from './landmark-ids.ts'
+import { planted, plannedGarden } from './landmark-ids.ts'
 import { trailCanopy } from './olhos.ts'
 
+/** Ground footprint of the solid part of each model at walking height.
+ * The diameter is a model parameter. CHMv2 only measures canopy height. */
+export function trunkRadius(t:{height:number;seed:number}){
+  const scale=[.041,.0128,.0213][t.seed%3]*(.75+t.seed%383/1070)
+  return Math.max(.06,Math.min(.568,t.height*scale))
+}
 export type Quality = 'low'|'medium'|'high'|'ultra'
 export const styles = ['Casa','Edifício','Comércio','Galpão','Igreja','Instituição','Hotel','Cobertura']
 export const sources = ['OpenStreetMap','Google Open Buildings','Microsoft ML Buildings','Complemento local estimado','Open Buildings Temporal • contorno estimado']
@@ -114,8 +120,12 @@ export class World {
     this.districts=raw.districts.map(([name,x,z])=>({kind:'bairro',name,x,z}))
     this.points=raw.points.map(([kind,x,z,name])=>({kind,x,z,name}))
     this.zones=raw.zones.map(([kind,name,p])=>({kind,name,xy:unpack(p)}))
-    for(let i=0;i<trees.length;i+=4) this.forest.addPoint(i,trees[i]*.5-meta.width*.5,trees[i+1]*.5-meta.depth*.5)
+    for(let i=0;i<trees.length;i+=4){
+      const t=this.tree(i)
+      if(!plannedGarden(t.x,t.z))this.forest.addPoint(i,t.x,t.z)
+    }
     this.plantings=planted.concat(trailCanopy(this))
+    for(const [i,t] of this.plantings.entries())this.forest.addPoint(-1-i,t.x,t.z)
     for(let i=0;i<pavement.length;){
       const x=pavement[i++]*256-this.meta.width/2,z=pavement[i++]*256-this.meta.depth/2
       const kind=pavement[i++],vertices=pavement[i++],count=pavement[i++]

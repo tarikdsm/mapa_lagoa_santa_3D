@@ -1,6 +1,6 @@
 import { random } from '../../world/geo.ts'
 import { Frame, Mat, tint, type V } from '../batch.ts'
-import { oval } from './garden.ts'
+import { foliageCluster, oval } from './garden.ts'
 import { type Site, tau } from './site.ts'
 
 /** Low fork, twisted limbs and broad leaflets. Geometry, including the fine
@@ -18,12 +18,13 @@ export function pequizeiro(b:Site,f:Frame) {
   b.post(f.at(0,0),.53)
   const crown=(p:V,w:number,k:number)=>{
     const color=tint(0x537635,.715+.59*rng())
-    oval(b,p,w,w*.757,w*.92,color,Mat.Leaves,9,6,.632,k)
+    foliageCluster(b,p,w*.871,w*.61,k,0xddd4aa,1)
     // Group three blades at the end of each twig.
     for(let n=0;n<43;n++){
       const a=n*2.39996,v=rng()*1.92-.96
       const radius=w*Math.sqrt(1-v*v)
-      const x=p[0]+Math.cos(a)*radius,y=p[1]+w*.732*v,z=p[2]+Math.sin(a)*radius*.899
+      const x=p[0]+Math.cos(a)*radius*.78,y=p[1]+w*.59*v,z=p[2]+Math.sin(a)*radius*.711
+      b.rod(p,[x,y,z],.016,0x665338,3,.006)
       const tilt=rng()*.276-.185
       for(const j of [-1,0,1]){
         const angle=a+j*.92,dx=Math.cos(angle),dz=Math.sin(angle)
@@ -36,7 +37,9 @@ export function pequizeiro(b:Site,f:Frame) {
   }
   for(let i=0;i<9;i++){
     const a=i*2.39996,r=(i<7?4.46:1.38)+rng()*.84
-    const h=i<7?3.18+rng()*1.13:5.71+rng()*.54
+    // The broad lower limbs clear Warming's monument on the entrance side.
+    const clearance=.16+.529*Math.max(0,Math.sin(a))
+    const h=i<7?3.18+rng()*1.13+clearance:5.71+rng()*.54
     const elbow=at(r*.296,1.9+rng()*.65,a+.19)
     limb(trunk,elbow,i<2?.274:.162,.123)
     const br=at(r*.655,h*.624+.35,a-.04)

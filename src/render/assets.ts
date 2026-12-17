@@ -1,6 +1,7 @@
 import { CanvasTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, Texture } from 'three'
 import type { FileSource } from '../world/data.ts'
 import { exhibits } from './exhibits.ts'
+import { crownParts, Crowns } from './crowns.ts'
 
 declare global {
   interface Window { __lagoa?:Record<string,string> }
@@ -99,13 +100,17 @@ async function surfaces(read:FileSource) {
 }
 
 export async function assets(read:FileSource) {
-  const [tiles,sky,dusk,base,sat,far,trees,mural,gallery]=await Promise.all([
+  const [tiles,sky,dusk,base,sat,far,trees,mural,gallery,parts,ramos]=await Promise.all([
     surfaces(read),picture(read,'arte/dia.webp'),picture(read,'arte/tarde.webp'),picture(read,'data/solo.webp'),
     picture(read,'data/cbers.webp'),picture(read,'data/horizonte.webp'),picture(read,'arte/copas.webp'),
-    picture(read,'arte/abobada.webp'),picture(read,'arte/galeria.webp')])
+    picture(read,'arte/abobada.webp'),picture(read,'arte/galeria.webp'),
+    read('arte/arvores.bin.gz').then(crownParts),picture(read,'arte/ramos.webp')])
+  const branches=texture(ramos)
+  branches.flipY=false
+  branches.anisotropy=2
   const day=texture(sky),evening=texture(dusk)
   day.wrapS=evening.wrapS=RepeatWrapping
-  return {tiles,day,evening,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),
+  return {tiles,day,evening,crowns:new Crowns(parts),branches,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),
           sign:lettering(),mural:texture(mural),gallery:texture(gallery),exhibit:exhibits()}
 }
 export type Assets=Awaited<ReturnType<typeof assets>>

@@ -63,6 +63,12 @@ Estão incluídos [16 panoramas de Túllio](../public/data/360/index.json), de 1
 
 As [diretrizes de uso do Google](https://about.google/brand-resource-center/products-and-services/geo-guidelines/) e as [políticas das imagens de rua](https://developers.google.com/maps/documentation/streetview/policies) orientaram a separação das fotos licenciadas e do link externo. A ação Street View usa [Maps URLs](https://developers.google.com/maps/documentation/urls/guide). Não há panoramas, texturas, capturas nem malhas extraídas do Google Maps ou Google Earth no projeto. Os produtos abertos do Google Research são bases distintas.
 
+## Árvores na escala do pedestre
+
+O [gerador de árvores](../tools/arvores.mjs) reduz troncos e ramos dos três [modelos de Poly Haven](materiais.md) com a [biblioteca meshoptimizer](https://github.com/zeux/meshoptimizer). Agrupa as posições das folhas em células tridimensionais e distribui ramos texturizados em torno das posições médias. Cada forma tem de 5.694 a 9.053 triângulos. No navegador os exemplares próximos compartilham três malhas. Os mais distantes usam quatro vistas pré-renderizadas por forma, também usadas como base para a vegetação de fundo do GLB.
+
+O raio de troca nominal é 29, 48 ou 64 m, em qualidade média, alta ou ultra, com ajuste pela altura da árvore. A qualidade baixa usa somente as vistas leves. O pequizeiro, o jamelão da academia e as árvores floridas das praças possuem galhos próprios. As espécies, os diâmetros e as árvores complementares dos passeios são escolhas de modelagem. As posições do CHMv2 indicam as copas e podem diferir da base real dos troncos.
+
 ## Verificação e limites
 
 - A borda vetorial principal mede cerca de 6,43 km. A área de 1,685 km² está na ordem de grandeza descrita no [estudo de Brighenti, UFMG](https://www.rmpcecologia.com/art_pdf/Diss_Ludmila_Brighenti.pdf#page=61). O perímetro da água muda conforme a época e o nível.
@@ -88,6 +94,7 @@ python tools/pavimento.py
 python tools/panoramas.py
 python tools/materiais.py
 node tools/cozer.mjs
+node tools/arvores.mjs
 npm run thumbs
 npm run check
 npm test

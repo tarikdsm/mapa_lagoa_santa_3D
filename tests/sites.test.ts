@@ -195,7 +195,7 @@ test('CAALE tem vitrines transparentes e acesso pelo vestíbulo às duas salas',
 })
 
 test('pista de Olhos d’Água, aparelhos, beira d’água e descanso sob a pérgola',()=>{
-  const axes=[[[-8.325,-0.55],[-1.01,0],[1.746,0.443],[1.885,3.16],[2.113,5.776],[4.361,6.268],[4.953,8.18],[4.713,13.19],[4.484,15.804]],
+  const axes=[[[-8.325,-0.55],[-1.01,0],[1.746,0.443],[1.885,3.16],[2.113,5.776],[4.361,6.268],[4.953,8.18],[3.67,12.622],[3.22,15.63]],
     [[.655,-.2],[.881,-3.929],[.834,-6.93],[4.053,-8.071]]]
   for(const a of axes){
     const path=a.map(([s,t])=>exercisePoint(s,t))

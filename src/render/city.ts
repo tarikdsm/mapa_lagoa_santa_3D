@@ -7,10 +7,11 @@ import { clamp, extent, type XZ } from '../world/geo.ts'
 import { assets, fileReader, type Assets } from './assets.ts'
 import { lighting, sunlight } from './light.ts'
 import { solid, stillWater, skyMaterial, glassMaterial } from './shaders.ts'
-import { Batch } from './batch.ts'
+import { Batch, Mat } from './batch.ts'
 import { terrain, mountains, water, leisure, pavement } from './surface.ts'
 import { house, dress } from './houses.ts'
 import { grove, foliage } from './forest.ts'
+import { branches } from './crowns.ts'
 import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
 import { landmarks } from './landmarks.ts'
@@ -86,6 +87,9 @@ export class LagoaSanta {
   readonly glazing=glassMaterial()
   readonly foliage
   readonly foliageDepth
+  readonly branches
+  readonly branchesDepth
+  readonly nearby:Mesh[]=[]
   readonly waterMat
   readonly skyMat
   readonly streets
@@ -116,6 +120,8 @@ export class LagoaSanta {
     this.solids=solid(this.u)
     this.foliage=foliage(this.u)
     this.foliageDepth=foliage(this.u,true)
+    this.branches=branches(this.u)
+    this.branchesDepth=branches(this.u,true)
     this.waterMat=stillWater(this.u)
     this.skyMat=skyMaterial(this.u)
     this.passes=new Passes(world,this.u)
@@ -146,6 +152,12 @@ export class LagoaSanta {
     for(const p of w.lakes)water(l,p)
     this.water=this.compile(l,'Lagoas',this.waterMat)!
     this.water.renderOrder=1
+    for(const g of this.graphics.crowns.parts){
+      const obj=this.append(g,this.branches,'Árvores próximas')
+      obj.frustumCulled=false
+      obj.renderOrder=2
+      this.nearby.push(obj)
+    }
     const all=sectors(w)
     let t=performance.now()
     for(const [i,tile] of all.entries()){
@@ -174,7 +186,11 @@ export class LagoaSanta {
     this.civic.push(this.compile(fixed,'Marcos locais')!)
     for(const site of sites(w).models){
       const model=this.compile(site,site.label)
-      if(model){model.userData.site=site.key;this.civic.push(model)}
+      if(model){
+        model.userData.site=site.key
+        model.userData.fineLeaves=site.surface.some((s,j)=>j%4===3&&s===Mat.Shoot)
+        this.civic.push(model)
+      }
       if(site.glass.count){
         const glass=this.compile(site.glass,site.label+' · vitrines',this.glazing)!
         glass.userData.site=site.key
@@ -296,6 +312,10 @@ export class LagoaSanta {
     this.previous.copy(cameraPosition)
     const q=['low','medium','high','ultra'].indexOf(quality)
     const detail=this.u.uPhotoMix.value===0
+    const radius=detail&&this.layers.trees&&this.layers.details?[0,29,48,64][q]:0
+    this.u.uTreeRadius.value=radius
+    this.graphics.crowns.refresh(this.world,cameraPosition,radius)
+    this.nearby.forEach((m,j)=>m.visible=this.graphics.crowns.parts[j].instanceCount>0)
     const reach=[1660,2470,3610,5790][q]+alt*.92
     for(const t of this.tiles){
       const {x:a,z:c,width,depth}=t.tile
@@ -320,14 +340,14 @@ export class LagoaSanta {
   get settled(){return !this.pending}
   dispose(){
     this.root.removeFromParent()
-    for(const m of this.blocks)m.geometry.dispose()
+    for(const m of this.blocks)if(!this.nearby.includes(m))m.geometry.dispose()
     this.root.clear()
-    this.blocks.length=this.trees.length=this.tiles.length=this.civic.length=0
+    this.blocks.length=this.trees.length=this.nearby.length=this.tiles.length=this.civic.length=0
     this.details.clear()
     this.passes.dispose()
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
-    for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.skyMat,this.waterMat])m.dispose()
+    for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.branches,this.branchesDepth,this.skyMat,this.waterMat])m.dispose()
   }
 }
 

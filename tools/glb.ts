@@ -60,7 +60,8 @@ const specs:Record<number,Spec>={
   [Mat.Airskin]:{name:'Alumínio pintado',rough:.476,metal:.28},
   [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
   [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
-  [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712}
+  [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712},
+  [Mat.Shoot]:{name:'Ramos',image:'ramos',cut:true}
 }
 
 function linear(input:number){

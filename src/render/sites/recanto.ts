@@ -3,7 +3,7 @@ import { Frame, Mat, tint, type V } from '../batch.ts'
 import { bench } from '../furniture.ts'
 import { relative } from './details.ts'
 import { press, twisting, walker, waste, wheels } from './fitness.ts'
-import { oval, shrub } from './garden.ts'
+import { foliageCluster, shrub } from './garden.ts'
 import { type Pair, arc } from './masonry.ts'
 import { cover } from './plaza.ts'
 import { type Site, atGround, tau } from './site.ts'
@@ -54,19 +54,20 @@ function jamelao(b:Site,f:Frame,seed:number){
   const fork=f.at(-.076,1.398,.159)
   b.rod(f.at(0,-.146),fork,.274,wood,12,.21,Mat.Bark)
   for(let i=0;i<8;i++){
-    const a=i*2.39996+.41,r=1.918+1.032*rng(),h=3.735+.467*(i%3)
+    const a=i*2.39996+.41,r=1.863+1.017*rng(),h=4.041+.469*(i%3)
     const joint=point(a,r*.393,h*.618)
     b.rod(fork,joint,.11,wood,8,.073,Mat.Bark)
     for(let j=-1;j<=1;j++){
       const d=j===0?.6:1,top=point(a+j*.301,r*d,h+(1-d)*5)
       b.rod(joint,top,.074,wood,6,.034,Mat.Bark)
       const col=tint(0x477129,.72+rng()*.415)
-      oval(b,top,1.367,1.352,1.457,col,Mat.Leaves,9,7,.56,seed+i*4+j)
+      foliageCluster(b,top,1.195,1.183,seed+i*4+j,0xc1d1bc)
       for(let k=0;k<54;k++){
         const alpha=rng()*tau,v=rng()*1.728-.96,ring=Math.sqrt(1-v*v)
         const pt=(u:number,m:number):V=>[
           top[0]+ring*Math.cos(alpha)*(1.294+u*.277)+m*.084*Math.sin(alpha),
           top[1]+v*(1.472+.32*u)-u*.06,top[2]+ring*Math.sin(alpha)*(1.409+.32*u)-m*.084*Math.cos(alpha)]
+        b.rod(top,pt(0,0),.013,0x5a442f,3,.004)
         b.quad(pt(0,0),pt(.513,1),pt(1,0),pt(.426,-1),tint(col,.998+.448*rng()))
       }
     }

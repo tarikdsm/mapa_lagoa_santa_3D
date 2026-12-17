@@ -25,7 +25,7 @@ varying vec3 vPos,vNorm;
 varying vec2 vUv;
 flat varying vec4 vStyle;
 uniform highp sampler2DArray uTiles;
-uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit;
+uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit, uBranches;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -205,7 +205,7 @@ void main(){
     vec3 w=pow(abs(n),vec3(5.));
     w/=max(.001,dot(w,vec3(1.)));
     vec3 leaves=tile(p0.zy,12.)*w.x+tile(p0.xz,12.)*w.y+tile(p0.xy,12.)*w.z;
-    c=leaves*(.39+c*1.943)*(.84+.27*noise(vPos.xz*2.713));
+    c=mix(leaves,vec3(lum(leaves)),.16)*(.375+c*1.267)*(.854+.257*noise(vPos.xz*2.713));
   }else if(m==36.||m==37.){
     vec2 q=vUv*23.;
     float grout=max(lines(q.x,.032),lines(q.y,.033));
@@ -247,6 +247,13 @@ void main(){
   }
   if(m==47.)c=texture2D(uGallery,vUv).rgb;
   if(m==49.)c=texture2D(uExhibit,vUv).rgb;
+  if(m==50.){
+    vec4 shoot=texture2D(uBranches,vec2(vUv.x,1.-vUv.y),-.572);
+    if(shoot.a<.36)discard;
+    c*=shoot.rgb;
+    n=normalize(n+vec3(.0,.54,.0));
+    glow+=c*(.106+.166*pow(sat(dot(eye,uSun)),3.))*uDay;
+  }
   if(m==46.){
     vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
     float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;

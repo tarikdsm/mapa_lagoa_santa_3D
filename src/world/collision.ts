@@ -1,4 +1,4 @@
-import type { World } from './data.ts'
+import { trunkRadius, type World } from './data.ts'
 import type { Sector } from '../render/city.ts'
 import { Batch, Mat } from '../render/batch.ts'
 import { house } from '../render/houses.ts'
@@ -6,9 +6,9 @@ import { terrain, pavement, water } from '../render/surface.ts'
 import { extent } from './geo.ts'
 import { sites } from '../render/sites/index.ts'
 
-export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'water'
+export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'water'
 export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
-export type CollisionOptions={terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;water?:boolean}
+export type CollisionOptions={terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;trunks?:boolean;water?:boolean}
 export type CollisionTile={
   positions:Float32Array;indices:Uint32Array;ranges:CollisionRange[]
   x:number;z:number;width:number;depth:number
@@ -52,7 +52,7 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
     const table=new Map<number,number>()
     for(let i=0;i<site.indices.length;i+=3){
       const mat=site.surface[4*site.indices[i]+3]
-      if(mat===Mat.Leaves||mat===Mat.Palm||mat===Mat.Lamp||mat===Mat.Sign||mat===Mat.LitSign)continue
+      if(mat===Mat.Leaves||mat===Mat.Shoot||mat===Mat.Palm||mat===Mat.Lamp||mat===Mat.Sign||mat===Mat.LitSign)continue
       for(let j=i;j<i+3;j++){
         const k=site.indices[j]
         let v=table.get(k)
@@ -65,6 +65,16 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
       }
     }
     end('landmark',site.key)
+  }
+  if(options.trunks){
+    const {access}=sites(w)
+    for(const i of t.canopy){
+      const a=w.tree(i)
+      const y=Math.max(w.terrain.y(a.x,a.z),i<0?access.height(a.x,a.z):-Infinity)
+      const radius=trunkRadius(a)
+      b.rod([a.x,y-.32,a.z],[a.x,y+a.height*.42,a.z],radius,0,8,radius*.78,Mat.Bark,true)
+    }
+    end('trunk')
   }
   if(options.water)for(const lake of w.lakes){
     const e=extent(lake.xy)

@@ -1,5 +1,5 @@
 export { createLagoaSanta, LagoaSanta, sectors, type Sector, type Layer, type SceneOptions } from './render/city.ts'
-export { loadWorld, World, styles, sources, origins, roadTypes, pavingLifts } from './world/data.ts'
+export { loadWorld, World, styles, sources, origins, roadTypes, pavingLifts, trunkRadius } from './world/data.ts'
 export type { FileSource, Manifest, Quality, Building, Road, Lake, Panorama, Paving, Feature, Zone, Footprint } from './world/data.ts'
 export { Coordinates, Ground, Spatial, area, contains, inside, closest, along, lengths, rad } from './world/geo.ts'
 export type { XZ, Bounds, Ring } from './world/geo.ts'

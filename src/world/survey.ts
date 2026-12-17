@@ -1,6 +1,6 @@
 import { Vector3 } from 'three'
 import { Ground, clamp, closest, lengths, along, rad, type XZ } from './geo.ts'
-import { pavingLifts, type Paving, type World, type Road, type Building } from './data.ts'
+import { pavingLifts, trunkRadius, type Paving, type World, type Road, type Building } from './data.ts'
 import { profile, roofAt, MATRIZ, iconicTop } from './roofs.ts'
 import { measureBuilding } from './metrics.ts'
 import { sites } from '../render/sites/index.ts'
@@ -128,6 +128,10 @@ export class Survey {
     if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||this.access.blocked(x,z,r))return false
     const level=this.access.height(x,z)
     if(w.lake(x,z)&&!Number.isFinite(level))return false
+    for(const id of w.forest.near(x,z,r+.57)){
+      const t=w.tree(id)
+      if((x-t.x)**2+(z-t.z)**2<(r+trunkRadius(t))**2)return false
+    }
     const building=w.building(x,z)
     if(building&&!accessible.has(building.uid))return false
     for(const b of w.structures.near(x,z,r)){
