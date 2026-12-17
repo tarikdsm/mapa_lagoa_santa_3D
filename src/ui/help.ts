@@ -14,7 +14,7 @@ export function controls(){
     ['Roteiro pela cidade','J'],
     ['Vista anterior e próxima no roteiro','PageUp|PageDown'],
     ['Pausar ou retomar a visita automática','K'],
-    ['Passeio pela orla','P'],
+    ['Passeios nas duas lagoas · escolha o circuito no rodapé','P'],
     ['Buscar endereço ou coordenadas','/'],
     ['Mapa, camadas e medição','M|L|G'],
     ['Norte e vista inicial','N|R'],

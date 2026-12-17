@@ -163,6 +163,8 @@ def build():
     local_details(buildings, valid, masks, lakes)
     extra = [sh.Polygon(np.array(r).reshape(-1,2)*.1).buffer(.4) for name,_,r in features['zones']
              if name in ('pitch','swimming_pool') and len(r)>=6]
+    # The loop partly follows existing streets. Do not double-count road lengths.
+    extra.append(sh.LineString(np.asarray(features['olhos']).reshape(-1,2)/10).buffer(2.14))
     protected = [*extra, *masks, *(p for p,*_ in lakes)]
     flags['inferidos por presença'] = recover(buildings, valid, protected, s['trees'], rgb, DATASETS.index(INFERRED))
     # Precision snapping can move a new vertex slightly outside its initial envelope.

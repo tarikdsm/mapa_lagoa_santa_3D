@@ -29,6 +29,7 @@ export const pavingLifts=[.043,.16,.035,.10,.087,.048,.16]
 export type Panorama={x:number;z:number;id:string;yaw:number;opticalOffset:number;author:string;license:string;date:string;source:string;collection:string}
 export type Packed = {
   circuit:Ring
+  olhos?:Ring
   buildings:[Ring,number,number,number,number,number,number,string,string,Ring[]][]
   lakes:Omit<Lake,keyof Bounds>[]
   roads:[number,number,number,number,number,number,Ring][]
@@ -62,12 +63,14 @@ export class World {
   readonly forest=new Spatial<number>(28)
   readonly paving:Paving[]=[]
   readonly circuit:Ring
+  readonly olhos:Ring
 
   constructor(readonly meta:Manifest, raw:Packed, heights:Int16Array, hills:Int16Array,
               readonly trees:Uint16Array,readonly panoramas:Panorama[],pavement:Uint16Array){
     if(meta.format!==1 || trees.length!==meta.stats.trees*4) throw Error('Formato de cidade incompatível ou arquivo incompleto.')
     this.coords=new Coordinates(meta.origin)
     this.circuit=unpack(raw.circuit)
+    this.olhos=unpack(raw.olhos??[])
     this.bounds={minX:-meta.width/2,maxX:meta.width/2,minZ:-meta.depth/2,maxZ:meta.depth/2}
     this.terrain=new Ground(heights,meta.width,meta.depth,meta.step)
     this.horizon=new Ground(hills,meta.horizon*2,meta.horizon*2,meta.farStep,.1)

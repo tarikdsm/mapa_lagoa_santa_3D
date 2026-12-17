@@ -78,8 +78,9 @@ def encode(ix,iz,kind,tri):
             points.astype('<u4').tobytes()+indices.astype('<u2').tobytes())
 
 
-def build(roads, masks, lakes):
-    material, shapes = [], []
+def build(roads, masks, lakes, olhos):
+    path=sh.LineString(np.asarray(olhos).reshape(-1,2)/10).buffer(1.173,quad_segs=5)
+    material, shapes = [3], [path]
     for r, outline in zip(roads,masks):
         _,kind,width,_,flags,_,_=r
         if kind<=ACCESS:
@@ -89,6 +90,9 @@ def build(roads, masks, lakes):
             material.append(0)
         else:
             material.append({DIRT:2,PATH:3,CYCLE:4,RUNWAY:5,TAXI:5}[kind])
+        # The municipal inspection shows a paved path in the wooded section.
+        if r[0] in (808090435,756065639):
+            outline=sh.difference(outline,path)
         shapes.append(outline)
     for p,*_ in lakes:
         material.append(7)
@@ -151,4 +155,4 @@ def build(roads, masks, lakes):
 if __name__=='__main__':
     from vias import collect
     world, masks, lakes=collect()
-    build(world['roads'],masks,lakes)
+    build(world['roads'],masks,lakes,world['olhos'])

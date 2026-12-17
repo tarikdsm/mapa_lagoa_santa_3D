@@ -120,6 +120,39 @@ test('margens, ilhas e perfis respeitam o plano da água',()=>{
   assert.ok(Math.abs(crossing.ascent-crossing.descent-crossing.delta)<1e-6)
 })
 
+test('voltas a pé pelas duas lagoas seguem o pavimento, com câmeras e links retomáveis',()=>{
+  const nav=new Observer(w)
+  assert.deepEqual(nav.rides.map(t=>t.id),['central','calcada','olhos','recanto'])
+  for(const ride of nav.rides){
+    nav.startRide(ride.id)
+    nav.tourPosition=36.738
+    nav.tour(0,true)
+    const link=loadLocation(new URL(shareLocation(nav,13)).searchParams,w)
+    assert.ok(link.tour&&link.ride===ride.id)
+    assert.ok(Math.abs(link.along!-36.738)<.0011)
+    if(!ride.onFoot)continue
+    const {path,distance,length}=ride
+    assert.deepEqual(path.slice(0,2),path.slice(-2))
+    assert.ok(ride.id==='calcada'?length>6400&&length<6600:length>1860&&length<1990)
+    let prior=NaN
+    for(let d=0;d<length;d+=.2){
+      const {x,z}=along(path,distance,d)
+      assert.ok(nav.survey.canStand(x,z),`${ride.id} · obstáculo em ${d.toFixed(1)} m`)
+      assert.ok([0,3].includes(nav.survey.pavingAt(x,z)),`${ride.id} · sem piso em ${d.toFixed(1)} m`)
+      const y=nav.survey.floor(x,z)
+      if(Number.isFinite(prior))assert.ok(Math.abs(prior-y)<.18)
+      prior=y
+    }
+    nav.tourPosition=length-.20;nav.tour(0,true);nav.tour(.15)
+    assert.ok(nav.tourPosition<.15)
+    assert.ok(Math.abs(nav.altitude-1.72)<.1)
+    nav.update(.016,{...neutral,forward:1})
+    assert.equal(nav.mode,'walk')
+  }
+  nav.startRide('fora')
+  assert.equal(nav.ride.id,'central')
+})
+
 test('orla completa sem trechos submersos, circuito fechado e passeio contínuo',()=>{
   const p=circuitProfile(w)
   assert.ok(p.total>=6496&&p.total<=6501)

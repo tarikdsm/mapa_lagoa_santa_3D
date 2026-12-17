@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
-import { along, clamp, closest, lerpAngle, lengths, mix, rad, type XZ } from '../world/geo.ts'
+import { along, clamp, closest, lerpAngle, mix, rad, type XZ } from '../world/geo.ts'
+import { circuits, type Ride } from './rides.ts'
 import type { World } from '../world/data.ts'
 import { Survey } from '../world/survey.ts'
 import { home, type Mode, type View } from './places.ts'
@@ -14,8 +15,10 @@ export class Observer {
   readonly survey:Survey
   readonly focus=new Vector3()
   readonly camera=new PerspectiveCamera(58,1,.06,21000)
-  readonly track:number[]
-  readonly length:number
+  readonly rides:Ride[]
+  ride:Ride
+  get track(){return this.ride.distance}
+  get length(){return this.ride.length}
   private rideYaw=0
   private ridePitch=0
   private jumpSpeed=0
@@ -36,8 +39,8 @@ export class Observer {
   cruise=1
   constructor(readonly world:World){
     this.survey=new Survey(world)
-    this.track=lengths(world.circuit)
-    this.length=this.track.at(-1)!
+    this.rides=circuits(world)
+    this.ride=this.rides[0]
     this.camera.rotation.order='YXZ'
     this.go(home,false)
   }
@@ -47,7 +50,7 @@ export class Observer {
   get location(){return this.world.coords.gps(this.looking.x,this.looking.z)}
   get altitude(){
     const {x,y,z}=this.eye
-    return y-(this.mode==='walk'?this.survey.floor(x,z):this.world.floor(x,z))
+    return y-(this.mode==='walk'||(this.mode==='tour'&&this.ride.onFoot)?this.survey.floor(x,z):this.world.floor(x,z))
   }
   get bearing(){return wrap(this.yaw/rad,360)}
   resize(w:number,h:number){
@@ -154,22 +157,45 @@ export class Observer {
       this.go({mode,x:pivot?.x??x,z:pivot?.z??z,yaw:this.yaw/rad,pitch:clamp(this.pitch/rad,-82,-24),
         distance:clamp(this.mode==='orbit'?this.radius:this.altitude*1.83,64,5600)})
     }else if(mode==='tour'){
-      const k=closest(x,z,this.world.circuit)
-      this.tourPosition=k.distance<265?k.at:3730
-      this.rideYaw=0;this.ridePitch=0
-      this.paused=false
-      this.mode=mode
-      this.fov(60)
-      this.tour(0,true)
+      this.startRide('central',{x,z})
     }
     this.apply()
   }
+  startRide(id?:string,at?:XZ){
+    this.complete()
+    const {x,z}=at??this.looking
+    this.ride=this.rides.find(q=>q.id===id)??this.rides[0]
+    const k=closest(x,z,this.ride.path)
+    this.tourPosition=k.distance<(this.ride.onFoot?48:265)?k.at:this.ride.start
+    this.rideYaw=0;this.ridePitch=0
+    this.paused=false
+    this.mode='tour'
+    this.fov(this.ride.onFoot?66:60)
+    this.tour(0,true)
+  }
   tour(dt:number,snap=false){
-    if(!this.paused)this.tourPosition=wrap(this.tourPosition+dt*15.6*this.speed,this.length)
-    const at=(s:number)=>along(this.world.circuit,this.track,wrap(this.tourPosition+s,this.length))
-    const prev=at(-6),here=at(0),next=at(6),ahead=at(44)
+    const foot=this.ride.onFoot
+    if(!this.paused)this.tourPosition=wrap(this.tourPosition+dt*(foot?2.1:15.6)*this.speed,this.length)
+    const at=(s:number)=>along(this.ride.path,this.track,wrap(this.tourPosition+s,this.length))
+    const here=at(0)
+    if(foot){
+      // Smooth line of sight and eye height. Feet follow the corridor exactly at corners.
+      const prev=at(-2.45),ahead=at(6.85)
+      const dir=Math.atan2(ahead.x-prev.x,prev.z-ahead.z)+.21*this.ride.side+this.rideYaw
+      this.yaw=lerpAngle(this.yaw,dir,snap?1:1-Math.exp(-dt*4.61))
+      const floor=this.survey.floor(here.x,here.z)
+      const slope=clamp((this.survey.floor(ahead.x,ahead.z)-floor)/6.85,-.112,.112)
+      const pitch=-.084+slope*.56+this.ridePitch
+      this.pitch=snap?pitch:mix(this.pitch,pitch,1-Math.exp(-dt*3.6))
+      const height=floor+1.72
+      const y=snap?height:clamp(mix(this.eye.y,height,1-Math.exp(-dt*11)),height-.091,height+.091)
+      this.eye.set(here.x,y,here.z)
+      this.apply()
+      return
+    }
+    const prev=at(-6),next=at(6),ahead=at(44)
     const x=(prev.x+here.x*2+next.x)/4,z=(prev.z+here.z*2+next.z)/4
-    const dir=Math.atan2(ahead.x-x,z-ahead.z)+.495+this.rideYaw
+    const dir=Math.atan2(ahead.x-x,z-ahead.z)+.495*this.ride.side+this.rideYaw
     this.yaw=lerpAngle(this.yaw,dir,snap?1:1-Math.exp(-dt*1.88))
     this.pitch=-.263+this.ridePitch
     let y=this.world.floor(x,z)+18.6
@@ -270,7 +296,7 @@ export class Observer {
     }
     if(yaw||pitch)this.spin(yaw*dt*1.175,pitch*dt*.779)
     if(this.mode==='tour'){
-      if(forward||side||up)this.setMode('fly')
+      if(forward||side||up)this.setMode(this.ride.onFoot&&!up?'walk':'fly')
       else{this.tour(dt);return}
     }
     if(this.mode==='photo')return

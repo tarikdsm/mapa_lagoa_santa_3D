@@ -96,6 +96,9 @@ export class Explorer {
       if(t.dataset.layer==='contours')city.setContours(t.checked)
       else if(t.dataset.layer)city.setLayer(t.dataset.layer as Layer,t.checked)
     })
+    const ride=el<HTMLSelectElement>('ride')
+    for(const {id,name} of nav.rides)ride.add(new Option(name,id))
+    ride.onchange=()=>{nav.startRide(ride.value);ride.blur()}
     el<HTMLInputElement>('seek').oninput=e=>{
       nav.tourPosition=Number((e.target as HTMLInputElement).value)/1000*nav.length
       nav.tour(0,true)
@@ -111,7 +114,7 @@ export class Explorer {
         void this.photo(state.photo)
         nav.comparing=state.compare
       }else{
-        nav.setMode('tour')
+        nav.startRide(state.ride)
         nav.paused=state.paused
         nav.tourPosition=(state.along??nav.tourPosition)%nav.length
         if(state.speed!==undefined&&[.5,1,2,4].includes(state.speed))nav.speed=state.speed
@@ -369,7 +372,7 @@ export class Explorer {
     if(this.panel==='map'&&['in','out'].includes(cmd)){this.atlas.change(cmd==='in'?1.55:1/1.55);return}
     const trip=this.visits
     if(['orbit','walk','fly','north','in','out','stand','satellite','layers','measure'].includes(cmd))trip.pause()
-    if(['home','tour','stand','satellite'].includes(cmd))trip.end()
+    if(['home','tour','ride','stand','satellite'].includes(cmd))trip.end()
     switch(cmd){
       case 'library':this.open('library',trip.library());break
       case 'story':if(trip.current)this.open('story',trip.details());break
@@ -384,6 +387,7 @@ export class Explorer {
       case 'home':this.close();if(city.u.uPhotoMix.value)city.setSatellite(false);nav.go(home,!this.reduced);break
       case 'close':this.close();break
       case 'mode':this.act(modes[(modes.indexOf(nav.mode as 'orbit')+1)%3]);break
+      case 'ride':this.close();nav.startRide(arg);break
       case 'fly':case 'orbit':case 'walk':case 'tour':
         this.close()
         if(nav.mode!==cmd)nav.setMode(cmd)
@@ -437,7 +441,7 @@ export class Explorer {
         else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>this.note('Tela cheia indisponível neste navegador.'))
         break
       case 'pause':nav.paused=!nav.paused;break
-      case 'stop':nav.setMode('fly');break
+      case 'stop':nav.setMode(nav.ride.onFoot?'walk':'fly');break
       case 'speed':nav.speed=nav.speed>=4?.5:nav.speed*2;break
       case 'photo':void this.photo(0);break
       case 'next-photo':void this.photo(nav.photoIndex+1);break
@@ -485,7 +489,9 @@ export class Explorer {
     if(nav.mode==='tour'){
       el('pause').innerHTML=icon(nav.paused?'tour':'pause',19)
       el('speed').textContent=String(nav.speed).replace('.',',')+'×'
-      el('road-distance').textContent=num(nav.tourPosition/1000,2)+' / '+num(nav.length/1000)+' km'
+      const select=el<HTMLSelectElement>('ride')
+      if(select.value!==nav.ride.id&&document.activeElement!==select)select.value=nav.ride.id
+      el('road-distance').textContent=num(nav.tourPosition/1000,2)+' / '+num(nav.length/1000,2)+' km'
       el<HTMLInputElement>('seek').value=String(Math.round(1000*nav.tourPosition/nav.length))
     }
     if(nav.mode==='photo')el('compare').textContent=nav.comparing?'Voltar à foto':'Comparar em 3D'

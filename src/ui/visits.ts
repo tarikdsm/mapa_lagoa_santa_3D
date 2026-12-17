@@ -44,6 +44,8 @@ export class Visits {
           <div><strong>${esc(p.name)}</strong><small>${esc(p.topic)}</small></div>${icon(key===id?'check':'next',16)}</button>`
       }).join('')}</div>
       <a class="link" href="${esc(c.source)}" target="_blank" rel="noopener">Ver referência do lugar ${icon('external',15)}</a>
+      ${this.current.key==='olhos'||this.current.key==='piquenique'?
+        '<div class="row action">'+button('ride:'+(this.current.key==='olhos'?'olhos':'calcada'),'tour','Caminhada automática')+'</div>':''}
       <div class="row action">${button('library','book','Roteiro')+button('close','walk','Explorar','control')}</div>`
   }
   show(id:string,auto=false){

@@ -6,6 +6,7 @@ import numpy as np
 import shapely as sh
 from shapely.geometry import shape, Polygon
 from geo import CACHE, CLIP, local, parts, decimetres, load
+from olhos import loop as olhos_loop
 
 # Index into the road material table shared by the simulation and renderer.
 MAIN = 0
@@ -177,6 +178,8 @@ def collect(refine_lakes=True):
             continue
         cleaned.append((p, title, id_))
     bike,walk=promenade(roads)
+    olhos=olhos_loop(roads)
+    print('Olhos d’Água · caminhada',round(olhos.length,1))
     print('Orla',round(bike.length,1),round(walk.length,1))
     for i,(ring,kind,title,width) in enumerate([(bike,CYCLE,'Ciclovia da orla',2.0),(walk,PATH,'Calçadão da orla',1.82)]):
         names.append(title)
@@ -193,7 +196,7 @@ def collect(refine_lakes=True):
     print('Águas',[(title, id_, round(shp.area)) for shp,title,id_ in cleaned[:7]])
     print('Outros',len(zones),len(points),len(districts))
     return dict(roads=roads, names=names, districts=districts, points=points, zones=zones,
-                circuit=decimetres(bike)), road_masks, cleaned
+                circuit=decimetres(bike), olhos=decimetres(olhos)), road_masks, cleaned
 
 
 def road_line(a):

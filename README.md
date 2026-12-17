@@ -12,7 +12,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Olhar e aproximar | Arrastar e girar a roda do mouse |
 | Mover, acelerar, subir e descer em voo | W A S D, Shift, E e Q |
 | Roteiro pela cidade | J, Page Up e Page Down para mudar de vista, K para pausar ou continuar |
-| Volta da Lagoa Central | P, espaço para pausar |
+| Passeios nas duas lagoas | P, escolha o percurso pelo nome e use espaço para pausar |
 | Procurar um lugar ou par de coordenadas | / |
 | Abrir mapa, camadas e hora do dia | M, L e T |
 | Consultar terreno e edifícios | Clique sobre o mapa 3D |
@@ -22,6 +22,15 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Voltar ao início, ocultar a interface, ver ajuda | R, H e ? |
 
 [Pesquisa, fontes e limites de precisão](docs/pesquisa.md) · [Guia de integração](docs/integracao.md) · [Versões e arquivos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases)
+
+## Passeios contínuos
+
+| Percurso | Na altura dos olhos | Voo panorâmico |
+| --- | --- | --- |
+| Lagoa Central | [Calçadão · 6,48 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=calcada&hora=13.6) | [Volta · 6,50 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=passeio&hora=10) |
+| Lagoa Olhos d’Água | [Pista · 1,92 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=olhos&hora=14.5) | [Recanto do Poeta](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=recanto&hora=15.2) |
+
+Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a velocidade de 0,5× a 4×. Ao apertar W ou sair da caminhada automática, você continua a pé no mesmo lugar. A tecla C copia um link que preserva a posição, os ângulos, o circuito, a velocidade e a pausa.
 
 ## Lugares para conhecer
 

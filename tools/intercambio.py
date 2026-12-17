@@ -125,8 +125,10 @@ def vectors():
         'nome':[n for _,_,_,n in points],'categoria':[k for k,_,_,_ in points]
     },geojson=True)
     loop=sh.LineString(xy(CITY['circuit']))
-    layer('circuito','LineString',[loop],{'nome':['Lagoa Central · ciclovia estimada da orla'],
-          'comprimento_m':[loop.length]},geojson=True)
+    trail=sh.LineString(xy(CITY['olhos']))
+    layer('circuito','LineString',[loop,trail],
+          {'nome':['Lagoa Central · ciclovia estimada da orla','Olhos d’Água · pista estimada de caminhada'],
+           'comprimento_m':[loop.length,trail.length]},geojson=True)
     trees = np.fromfile(OUT/'copas.bin','<u2').reshape((-1,4))
     tx,tz = trees[:,0]*.5-HW,trees[:,1]*.5-HD
     layer('copas','Point',sh.points(tx,tz),{

@@ -45,7 +45,39 @@ try{
   await delay(720)
   console.log('Inicial',await coords())
   await snap('inicio')
-  if(mode!=='initial'){
+  if(mode==='walks'){
+    const ride=page.locator('#ride')
+    if(!await ride.isVisible())await click('tour')
+    await ready()
+    assert.equal(await ride.locator('option').count(),4)
+    const status=()=>page.evaluate(()=>{
+      const {nav:n,renderer:r}=window.lsTest
+      const x=document.querySelector('.transport').getBoundingClientRect()
+      return {id:n.ride.id,onFoot:n.ride.onFoot,mode:n.mode,altitude:n.altitude,paused:n.paused,
+        progress:n.tourPosition,offscreen:x.x<0||x.right>innerWidth||x.bottom>innerHeight+1,gl:r.getContext().getError()}
+    })
+    for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668]]){
+      await page.setViewportSize({width,height})
+      await ride.selectOption(id)
+      await ready()
+      const a=await status()
+      await page.waitForFunction(pos=>window.lsTest.nav.tourPosition>pos+.15,a.progress,{timeout:12000})
+      await click('pause')
+      const b=await status()
+      assert.equal(b.mode,'tour')
+      assert.equal(b.id,id)
+      assert.equal(b.gl,0)
+      assert.equal(b.paused,true)
+      if(b.onFoot)assert.ok(Math.abs(b.altitude-1.72)<.13)
+      assert.equal(b.offscreen,false)
+      console.log(id,width,'altura',b.altitude.toFixed(2),'trecho',b.progress.toFixed(1))
+      await snap('passeio-'+id+'-'+width)
+      await click('speed')
+    }
+    await click('stop')
+    await ready()
+    assert.equal((await coords())[0],'walk')
+  }else if(mode!=='initial'){
     const check=async (name,expect,test=null)=>{
       await ready()
       const a=await coords()

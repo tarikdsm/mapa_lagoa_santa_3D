@@ -88,7 +88,10 @@
       </div>
       <div class="bottom" id="tour" hidden>
         <div class="glass transport">
-          <div class="row"><strong>Volta na Lagoa Central</strong><span id="road-distance"></span><button data-act="stop" aria-label="Encerrar passeio" title="Sair do passeio (Esc)"><i data-icon="cross" data-size="17"></i></button></div>
+          <div class="row">
+            <label class="ride-pick"><select id="ride" aria-label="Lagoa e tipo de passeio"></select><i data-icon="down" data-size="16"></i></label>
+            <span id="road-distance"></span><button data-act="stop" aria-label="Encerrar passeio" title="Sair do passeio (Esc)"><i data-icon="cross" data-size="17"></i></button>
+          </div>
           <div class="row"><button data-act="pause" id="pause" aria-label="Pausar ou continuar"><i data-icon="pause"></i></button>
             <input type="range" id="seek" aria-label="Posição no passeio" min="0" max="1000" step="1"><button data-act="speed" id="speed">1×</button>
           </div>

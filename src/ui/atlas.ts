@@ -174,6 +174,19 @@ export class Atlas {
     const target=s*w.meta.width*c.getTransform().a
     const level=this.paper.find(m=>m.width<1.58*target)??this.paper.at(-1)!
     c.drawImage(big&&this.mode==='satellite'?this.photo:level,left-s*w.meta.width*.5,top-s*w.meta.depth*.5,s*w.meta.width,s*w.meta.depth)
+    if(this.nav.mode==='tour'){
+      const path=this.nav.ride.path
+      c.save()
+      c.translate(left,top);c.scale(s,s)
+      c.beginPath();trace(c,path)
+      c.lineJoin='round';c.lineCap='round'
+      c.lineWidth=(big?5.2:3.9)/s;c.strokeStyle='rgba(16,38,41,.84)';c.stroke()
+      c.lineWidth=(big?2.9:2)/s;c.strokeStyle='#b6f1df';c.stroke()
+      if(this.nav.tourPosition>0){
+        c.setLineDash([this.nav.tourPosition,this.nav.length+1]);c.strokeStyle='#ffbe60';c.stroke()
+      }
+      c.restore()
+    }
     if(big){
       this.pins.length=0
       const labels:{x:number;z:number;width:number}[]=[]
