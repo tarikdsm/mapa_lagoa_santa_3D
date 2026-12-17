@@ -9,6 +9,27 @@ export const guide:Record<string,Chapter>={
     access:'Praça e palco a pé',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/centro/'
   },
+  mamaca:{
+    name:'Sobrado de Mamaca',area:'Praça Dr. Lund, 85',stops:['mamaca'],
+    summary:'Da praça, atravesse a faixa até a rampa azul do sobrado. Observe a cornija do telhado e as cinco janelas do andar superior.',
+    description:'O sobrado aparece numa planta do centro de 1863. O nome vem de Geraldo Francisco de Freitas, conhecido como Mamaca. As fotos municipais orientaram o telhado de quatro águas, as venezianas e as fachadas vizinhas. As medidas e os letreiros são aproximados.',
+    access:'Fachada e passeio',
+    source:'https://www.lagoasanta.mg.gov.br/turismo-cultura-o-que-conhecer/centro?start=4'
+  },
+  escola:{
+    name:'Escola Dr. Lund',area:'Praça Dr. Lund, 33',stops:['escola','portao'],
+    summary:'Atravesse a faixa diante da escola e observe a escada de terracota, o arco sobre a porta e as venezianas azuis.',
+    description:'O antigo Grupo Escolar Dr. Lund foi criado em 1914. A parte histórica ocupa a frente do conjunto. Os vãos baixos no embasamento acompanham o terreno em declive. O telhado, o jardim e o muro foram ajustados visualmente a partir do acervo municipal.',
+    access:'Vista pelo lado de fora do portão',
+    source:'https://mapacultural.lagoasanta.mg.gov.br/espaco/11/'
+  },
+  biblioteca:{
+    name:'Biblioteca Escolar Dr. Lund',area:'Centro',stops:['biblioteca'],
+    summary:'Procure a caixa alta na lateral e as lâminas do volume circular que se abrem sobre a cobertura.',
+    description:'A antiga sede da Biblioteca Pública Municipal Padre Agenor de Assis Alves Pinto fica junto à escola. A fachada voltada para a praça é protegida por lâminas horizontais. A posição e o volume foram estimados a partir das vistas públicas do conjunto.',
+    access:'Vista externa',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/centro/'
+  },
   rosario:{
     name:'Capela do Rosário',area:'Centro',stops:['rosario','nave','pulpito','altar'],
     summary:'Entre pelo portão do adro, suba os degraus azuis e siga pelo corredor entre os bancos de madeira.',

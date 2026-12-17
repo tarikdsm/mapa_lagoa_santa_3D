@@ -114,8 +114,13 @@ export class StreetKit {
       const power=!orla && !(r.flags&8)
       const h=power?10.29:7.4
       for(let j=0;j<count;j++) {
-        const s=r.length*(j+.5)/count
-        const at=along(r.xy,r.distance,s)
+        let s=r.length*(j+.5)/count
+        let at=along(r.xy,r.distance,s)
+        // Keep the real school approach clear of automatic utility poles.
+        if(r.id===680217750&&Math.hypot(at.x+191.42,at.z+1626.58)<3.4){
+          s-=3.792
+          at=along(r.xy,r.distance,s)
+        }
         const side=orla&&((at.x+470)*-at.dz+(at.z+516)*at.dx)<0?-1:1
         const pole=offset(at,side*(r.width*.5+(main?.58:.475)))
         pole.dx*=side; pole.dz*=side

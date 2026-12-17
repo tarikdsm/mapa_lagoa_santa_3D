@@ -26,6 +26,18 @@ Da bifurcação das ruas do Rosário e Marechal Deodoro da Fonseca, a rampa leva
 
 O eixo segue a fachada no polígono de referência do OpenStreetMap, com cerca de 7,5 m de frente. As sete vistas do [acervo da capela no Mapa Cultural](https://mapacultural.lagoasanta.mg.gov.br/espaco/5/) orientaram as alas, janelas, grade, muro de pedras, púlpito, luminárias e retábulo. O [registro da reforma](https://lagoasanta.com.br/capela_rosario/reforma_capela_rosario.htm) descreve o cruzeiro do lado externo da grade. A [apresentação da Prefeitura](https://www.lagoasanta.mg.gov.br/turismo-cultura-noticias/8487-capela-de-nossa-senhora-do-rosario-um-dos-bens-historicos-mais-importantes-da-cidade) contextualiza a história da capela. A planta interna, o desnível da rampa, as alturas, a extensão do adro e as proporções dos ornamentos foram estimados. As figuras no altar são estilizações originais. A luz interna é simulada no navegador.
 
+## Fachadas da Praça Dr. Lund
+
+[Sobrado de Mamaca](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mamaca&hora=14.2) · [Escola](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=escola&hora=14.2) · [Biblioteca escolar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=biblioteca&hora=10.7)
+
+As vistas do [Centro](https://turismo.lagoasanta.mg.gov.br/index.php/centro/), a página 74 do [Plano de Turismo](https://www.lagoasanta.mg.gov.br/downloads/194-/1120-anexos-2026?download=36678%3Aanexo-unico#page=74) e os estabelecimentos do CNEFE 2022 ajudaram a conferir a ordem das fachadas e as travessias. Os nomes visíveis representam as referências fotografadas e podem ter mudado.
+
+- O [sobrado de nº 85](https://www.lagoasanta.mg.gov.br/turismo-cultura-o-que-conhecer/centro?start=4) aparece com a fachada do Casarão Villa Real. As janelas superiores têm venezianas azuis e o térreo tem três janelas menores e uma porta. A rampa fica paralela à rua. As duas fachadas comerciais laterais são interpretações simplificadas. As letras têm relevo e usam contornos da fonte Manrope, disponível no projeto sob SIL OFL.
+- O [edifício histórico da escola](https://mapacultural.lagoasanta.mg.gov.br/espaco/11/) tem embasamento ventilado, alas com janelas em arco abatido, porta central emoldurada por arco pleno e telhado sobre a escadaria. Foi representado o exterior. A [história da escola](https://sites.google.com/edu.lagoasanta.mg.gov.br/educaoepatrimoniolagoasanta/escolas-municipais-de-lagoa-santa/em-doutor-lund) explica a preservação do edifício antigo.
+- A torre da biblioteca que aparece na foto municipal da escola foi modelada no espaço entre a ala esquerda e o caminho mapeado. Sua planta é uma estimativa. A [Prefeitura](https://www.lagoasanta.mg.gov.br/?id=36&view=category) identifica a Biblioteca Escolar Dr. Lund como antiga sede da biblioteca pública.
+
+A base geográfica conserva os polígonos originais. O relevo dos letreiros, as águas de telhado e os recuos são específicos da cena. A posição dos postes e das faixas foi adaptada às larguras de via estimadas. É possível caminhar pelas calçadas e chegar aos portões. Os ambientes de uso privado ficam fechados.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

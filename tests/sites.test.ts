@@ -28,6 +28,13 @@ function route(axis:V[],max=.4){
   }
 }
 
+test('travessias do Centro chegam aos passeios do sobrado, da escola e da biblioteca',()=>{
+  route([[-234.828,0,-1601.79],[-227.318,0,-1591.9]],.195)
+  route([[-231.46,0,-1588.57],[-222.88,0,-1595.29]],.195)
+  route([[-196.506,0,-1633.208],[-189.34,0,-1622.844],[-188.1,0,-1621.44]],.195)
+  route([[-176.093,0,-1641.244],[-166.83,0,-1627.36]],.195)
+  assert.equal(s.canStand(-187.79,-1620.604),false)
+})
 test('rampa, soleira, nave e presbitério da capela formam um caminho em ambos os sentidos',()=>{
   const walk=[[-9.83,20.022],[-8.94,18.484],[-2.892,6],[-.2,1.575],[0,.72],[0,-12.74]]
     .map(([s,t])=>chapelPoint(s,t))
