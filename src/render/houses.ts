@@ -1,5 +1,5 @@
 import type { Building,World } from '../world/data.ts'
-import { profile, roofAt, type Face } from '../world/roofs.ts'
+import { MATRIZ, ROSARIO, profile, roofAt, type Face } from '../world/roofs.ts'
 import { clamp, inside, random, type Ring } from '../world/geo.ts'
 import { Batch, Frame, Mat, tint, type V } from './batch.ts'
 import { triangles } from './surface.ts'
@@ -37,7 +37,7 @@ export function roof(batch:Batch,b:Building) {
   const faces=triangles(b.xy,b.holes)
   if(planes.length===1){
     const base=batch.count
-    for(let i=0;i<p.length;i+=2) add(p[i]-b.x,p[i+1]-b.z,b.top)
+    for(let i=0;i<p.length;i+=2) add(p[i]-b.x,p[i+1]-b.z,planes[0].d)
     for(const [i,j,k] of faces) batch.indices.push(base+i,base+k,base+j)
     return
   }
@@ -108,6 +108,8 @@ export function house(batch:Batch,b:Building) {
     wall=b.uid==='ls-igreja'?0xc0c99b:b.uid==='ls-distribuidora'?0x83ad54:b.name==='Takono'?0xcb6848:0xd8d7d1
     m=Mat.Plaster
   }
+  if(b.uid===MATRIZ){wall=0x60808d;m=Mat.Glass}
+  if(b.uid===ROSARIO){wall=0xfff5e2;m=Mat.Plaster}
   sides(batch,b,b.xy,wall,m)
   for (const hole of b.holes)sides(batch,b,hole,tint(wall,.86),Mat.Wall)
   roof(batch,b)
@@ -138,7 +140,7 @@ function bestFace(w:World,b:Building,edges:Edge[]) {
 }
 
 export function dress(batch:Batch,w:World,b:Building,close=false){
-  if(b.source===3||b.name==='Takono')return
+  if(b.source===3||b.name==='Takono'||b.uid===MATRIZ||b.uid===ROSARIO)return
   const rng=random(b.seed), style=paint[b.seed%paint.length], details=edges(b.xy)
   const front=bestFace(w,b,details)
   const {min,planes,dx,dz}=profile(b)

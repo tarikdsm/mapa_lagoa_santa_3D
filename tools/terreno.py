@@ -7,6 +7,8 @@ import rasterio as rio
 from PIL import Image
 
 from geo import CACHE, OUT, W, D, E, N, HW, HD, ZERO, STEP, TO_GPS, binary
+from regularizar import carriageways, corridor, banks, seal_water
+from vias import RUNWAY
 
 # The outer hills only provide a horizon. The playable cutout has its own eight-metre grid.
 HORIZON = 11200
@@ -27,7 +29,7 @@ class Elevation:
                                    prefilter=False) - ZERO
 
 
-def relief(lakes):
+def relief(lakes, features):
     dem = Elevation('dem.tif')
     terrain = Elevation('gedtm.tif')
     x, z = np.meshgrid(np.arange(-HORIZON, HORIZON+1, FARSTEP), np.arange(-HORIZON, HORIZON+1, FARSTEP))
@@ -38,30 +40,35 @@ def relief(lakes):
     y = terrain.sample(x, z)
     difference = dem.sample(x,z)-y
     print('DSM menos MDT (m)', np.percentile(difference,[5,50,95]).round(2))
-    # Smooth DSM tree and roof returns without levelling the neighbourhood hills.
+    # Suppress isolated residuals without levelling neighbourhood hills.
     y = ndi.gaussian_filter(y, sigma=1.15, mode='nearest')
+    natural = y.copy()
+    bank_distance = np.full(y.shape,np.inf)
+    carriageways(y, features['roads'])
+    for r in features['roads']:
+        if r[1] == RUNWAY:
+            corridor(y,x,z,r[6],18,43,57,False)
     shores = []
     for lake, title, id_ in sorted(lakes, key=lambda k: -k[0].area):
         minx, minz, maxx, maxz = lake.bounds
-        i0, j0 = max(0, int((minx+HW)/STEP)-12), max(0, int((minz+HD)/STEP)-12)
-        i1, j1 = int((maxx+HW)/STEP)+13, int((maxz+HD)/STEP)+13
+        i0, j0 = max(0, int((minx+HW)/STEP)-24), max(0, int((minz+HD)/STEP)-24)
+        i1, j1 = int((maxx+HW)/STEP)+25, int((maxz+HD)/STEP)+25
         grid = y[j0:j1, i0:i1]
         affine = rio.Affine(STEP, 0, i0*STEP-HW-STEP*.5, 0, STEP, j0*STEP-HD-STEP*.5)
         inside = rasterize([(lake, 1)], out_shape=grid.shape, transform=affine, all_touched=True).astype(bool)
         if not np.any(inside):
             continue
-        level = float(np.median(grid[inside]))
-        if lake.contains(Point(-595, -268)):
+        level = float(np.median(natural[j0:j1, i0:i1][inside]))
+        central = lake.contains(Point(-595, -268))
+        if central:
             level, title = 0., 'Lagoa Central'
         level = round(level, 2)
-        d = ndi.distance_transform_edt(~inside)*STEP
-        # Leave the final shoreline to the polygon, independent of the DEM pixel size.
-        w = np.clip((d-4)/42, 0, 1)
-        w = w*w*(3-2*w)
-        target = level + np.minimum(1.8, .084*d) - .19
-        grid[:] = w*grid + (1-w)*target
-        np.maximum(grid, level+np.minimum(.055*d, .7)-.2, out=grid, where=d < 32)
+        result = banks(grid,x[j0:j1, i0:i1],z[j0:j1, i0:i1],lake,level,bank_distance[j0:j1,i0:i1],
+                       (features['circuit'],y) if central else None)
+        if central:
+            cycle = result
         shores.append((lake, title, id_, level))
+    seal_water(y, shores, cycle)
     y = np.rint(y * 100).clip(-32767,32767).astype('<i2')
     binary('relevo.bin', y)
     print('Cotas', float(y.min()/100+ZERO), float(y.max()/100+ZERO), 'água', len(shores))

@@ -15,8 +15,9 @@ from amostras import footprints
 from geo import (CACHE, OUT, E, N, W, D, HW, HD, ZERO, STEP, LONLAT, parts, decimetres, save)
 from terreno import relief, textures, trees, HORIZON, FARSTEP
 from vias import collect, road_line, PATH
+from lacunas import INFERRED, separate, recover, hotel_uses, overlaps
 
-DATASETS = ['OpenStreetMap', 'Google Open Buildings', 'Microsoft ML Buildings', 'complemento local estimado']
+DATASETS = ['OpenStreetMap', 'Google Open Buildings', 'Microsoft ML Buildings', 'complemento local estimado', INFERRED]
 HEIGHTS = ['pavimentos/altura informados', 'Open Buildings Temporal', 'estimativa procedural']
 STYLES = ['casa','edifício','comércio','galpão','igreja','institucional','hotel','cobertura']
 
@@ -139,7 +140,7 @@ def local_details(buildings, geometries, masks, lakes):
         p=sh.orient_polygons(sh.Polygon([at(s,t) for s,t in corners]))
         p=remove_conflicts(p,check,obstacles)
         assert p is not None
-        p=sh.orient_polygons(p)
+        p=sh.orient_polygons(sh.set_precision(sh.set_precision(p,.1),0.))
         buildings.append([decimetres(p.exterior)[:-2],int(round(height*10)),kind,2,2,3,
                           17000+len(buildings),name,uid,[]])
         geometries.append(p)
@@ -155,12 +156,19 @@ def build():
     polys, info = footprints()
     s = np.load(CACHE/'amostras.npz')
     assert len(polys) == len(s['heights'])
-    _, shores = relief(lakes)
+    _, shores = relief(lakes, features)
     rgb = textures(s, polys, masks, lakes)
     buildings, valid, flags = city_blocks(polys, info, s, masks, lakes, features['zones'], rgb)
+    flags.update(separate(buildings, valid, info))
     local_details(buildings, valid, masks, lakes)
     extra = [sh.Polygon(np.array(r).reshape(-1,2)*.1).buffer(.4) for name,_,r in features['zones']
              if name in ('pitch','swimming_pool') and len(r)>=6]
+    protected = [*extra, *masks, *(p for p,*_ in lakes)]
+    flags['inferidos por presença'] = recover(buildings, valid, protected, s['trees'], rgb, DATASETS.index(INFERRED))
+    # Precision snapping can move a new vertex slightly outside its initial envelope.
+    flags.update(separate(buildings, valid, info))
+    hotel_uses(buildings, valid, features['points'])
+    overlaps(valid)
     n_trees = trees(s, valid, masks, lakes,extra)
     lakes_out = [dict(id=uid, name=title, level=y, xy=decimetres(p.exterior)[:-2],
                       holes=[decimetres(h)[:-2] for h in p.interiors], area=round(p.area))

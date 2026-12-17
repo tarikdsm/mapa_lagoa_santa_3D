@@ -1,9 +1,9 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
-import { roofAt } from './roofs.ts'
+import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
 
 export type Quality = 'low'|'medium'|'high'|'ultra'
 export const styles = ['Casa','Edifício','Comércio','Galpão','Igreja','Instituição','Hotel','Cobertura']
-export const sources = ['OpenStreetMap','Google Open Buildings','Microsoft ML Buildings','Complemento local estimado']
+export const sources = ['OpenStreetMap','Google Open Buildings','Microsoft ML Buildings','Complemento local estimado','Open Buildings Temporal • contorno estimado']
 export const origins = ['Altura ou andares informados','Altura estimada por satélite','Altura estimada pelo gerador']
 export const roadTypes = ['Via principal','Avenida','Rua','Acesso','Estrada de terra','Passeio','Ciclovia','Pista de pouso','Pista de táxi']
 export interface Manifest {
@@ -25,7 +25,7 @@ export type Feature={kind:string;x:number;z:number;name:string}
 export type Zone={kind:string;name:string;xy:Ring}
 export type Paving={x:number;z:number;kind:number;coords:Uint16Array;indices:Uint16Array}
 export const pavingLifts=[.043,.16,.035,.10,.087,.048,.16]
-export type Panorama={x:number;z:number;id:string;yaw:number;author:string;license:string;date:string;source:string;collection:string}
+export type Panorama={x:number;z:number;id:string;yaw:number;opticalOffset:number;author:string;license:string;date:string;source:string;collection:string}
 export type Packed = {
   circuit:Ring
   buildings:[Ring,number,number,number,number,number,number,string,string,Ring[]][]
@@ -144,7 +144,7 @@ export class World {
   surface(x:number,z:number) {
     const y=this.floor(x,z)
     const b=this.building(x,z)
-    return b?Math.max(y,roofAt(b,x,z)):y
+    return b?Math.max(y,b.uid===MATRIZ?iconicTop(b,x,z):roofAt(b,x,z)):y
   }
 }
 

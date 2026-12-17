@@ -27,11 +27,14 @@ def build():
             b = fetch(url, name).read_bytes()
             assert b.startswith(b'\xff\xd8') and len(b) > 30000
             target.write_bytes(b)
-        records.append(dict(id=p['id'], x=round(x, 2), z=round(z, 2),
+        # The contributor's GoPro has its optical centre facing the left side
+        # of the car in both sequences. The driving axis is near u=0.740.
+        records.append(dict(id=p['id'], x=round(x, 2), z=round(z, 2), opticalOffset=86.4,
                             yaw=details['view:azimuth'], author=details['geovisio:producer'],
                             date=details['datetime'][:10], license=details['license'],
                             collection=p['collection'], source=url))
-    records.sort(key=lambda r: (r['z'], r['x']))
+    # Stay on one carriageway for the outbound leg and reverse for the return.
+    records.sort(key=lambda r: (r['yaw']>230, -r['z'] if r['yaw']>230 else r['z']))
     print('Fotos', len(records))
     save(dest / 'index.json', records)
 

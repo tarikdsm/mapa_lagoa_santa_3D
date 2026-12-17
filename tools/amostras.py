@@ -11,7 +11,7 @@ import rasterio as rio
 from rasterio.warp import reproject, Resampling
 from scipy import ndimage
 import shapely as sh
-from geo import CACHE, CLIP, E, N, HW, HD, W, D, local, xyz
+from geo import CACHE, CLIP, E, N, HW, HD, W, D, local, xyz, parts
 from obter import fetch
 
 CNEFE = ('https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/'
@@ -50,9 +50,17 @@ def footprints():
     con.close()
     geo = local(sh.from_wkb([v[1] for v in raw]))
     interior = sh.covered_by(geo, CLIP)
-    valid = interior & (sh.area(geo) >= 11) & sh.is_valid(geo)
-    polygons = sh.orient_polygons(sh.simplify(geo[valid], 0.28))
-    info = [(b[0], *b[2:]) for b, ok in zip(raw, valid) if ok]
+    valid = sh.intersects(geo, CLIP) & (sh.area(geo) >= 11) & sh.is_valid(geo)
+    polygons, info = [], []
+    for i in np.flatnonzero(valid):
+        g = geo[i] if interior[i] else sh.intersection(geo[i], CLIP)
+        for j, p in enumerate(parts(g)):
+            if p.area < 11:
+                continue
+            b = raw[i]
+            polygons.append(p)
+            info.append((b[0]+(':parte'+str(j) if j else ''), *b[2:]))
+    polygons = sh.orient_polygons(sh.simplify(polygons, 0.28))
     print('Contornos', len(info), 'no interior', int(interior.sum()), Counter(b[4] for b in info))
     return polygons, info
 
@@ -118,6 +126,7 @@ def prepare():
     sat = mosaic([CACHE/'inpe.tif'], 3, 2, 'uint8', offset=(3., 6.35))
     trees = mosaic(CACHE.glob('trees?.tif'), 1, 1, 'uint8')[0]
     temporal = mosaic(CACHE.glob('ob-*.tif'), 2, 1, 'float32', offset=(1.55, 2.45))
+    np.save(CACHE/'temporal.npy',temporal)
     align(polys, sat, trees, temporal)
     samples, support, centres = sample_heights(polys, temporal)
     np.savez(CACHE/'amostras.npz', sat=sat, trees=trees, heights=samples, support=support,
