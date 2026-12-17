@@ -32,6 +32,9 @@ export const featured:Place[]=[
   {id:'nave',name:'Nave da Capela do Rosário',topic:'Corredor e altar',view:{mode:'walk',x:-485.1537,z:-1453.3537,yaw:49.9,pitch:6.3,distance:1.72,fov:65}},
   {id:'pulpito',name:'Púlpito do Rosário',topic:'Interior da capela',view:{mode:'walk',x:-478.065,z:-1458.6224,yaw:-42,pitch:9.2,distance:1.72,fov:60}},
   {id:'altar',name:'Altar do Rosário',topic:'Retábulo · interior da capela',view:{mode:'walk',x:-479.6241,z:-1458.0102,yaw:49.9,pitch:5.5,distance:1.72,fov:57}},
+  {id:'tumulo',name:'Túmulo de Peter Lund',topic:'Rua Caiçara · Cemitério do Doutor Lund',view:{mode:'walk',x:-1286.4589,z:-1764.7101,yaw:-39.426,pitch:1,distance:1.72,fov:46}},
+  {id:'memorial',name:'Memorial de Lund',topic:'Busto e túmulo dos colaboradores',view:{mode:'walk',x:-1298.7671,z:-1779.6811,yaw:-39.426,pitch:-4,distance:1.72,fov:54}},
+  {id:'pequi',name:'Jardim do pequizeiro',topic:'Homenagem a Warming · Brant',view:{mode:'walk',x:-1301.0549,z:-1777.7006,yaw:-90.58,pitch:3,distance:1.72,fov:64}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

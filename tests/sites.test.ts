@@ -6,6 +6,7 @@ import { sectors } from '../src/render/city.ts'
 import { iateWalk } from '../src/render/sites/iate.ts'
 import { sites } from '../src/render/sites/index.ts'
 import { chapelPoint } from '../src/render/sites/rosario.ts'
+import { gardenPoint } from '../src/render/sites/necropolis.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -29,6 +30,17 @@ function route(axis:V[],max=.4){
     }
   }
 }
+
+test('Rua Caiçara leva ao pátio de Lund e ao jardim do pequizeiro',()=>{
+  route([[0,5.45],[0,-13.931],[0,-16],[2.35,-16],[2.35,-21.36],[-2.32,-21.36],
+    [-2.32,-24.3],[-6.83,-24.3]].map(([u,v])=>gardenPoint(u,v)),.217)
+  route([[2.35,-16.4],[3.2,-16.4],[5.7,-16.4],[6.16,-17.97],[8.7,-17.97]]
+    .map(([u,v])=>gardenPoint(u,v)),.4)
+  for(const [u,v] of [[0,-18.1],[-1.9,0],[8.46,-21.52]]){
+    const [x,,z]=gardenPoint(u,v)
+    assert.ok(!s.canStand(x,z))
+  }
+})
 
 test('Matriz tem passagem até o altar pelos três corredores e doze painéis de cúpula',()=>{
   const path=[[0,37],[0,-8.13]].map(([s,t])=>sanctuaryPoint(s,t))

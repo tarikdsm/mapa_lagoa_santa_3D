@@ -38,6 +38,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 - [Antigo Iate Clube](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=iate&hora=10) · já em modo caminhada, atravesse o portão e siga entre as palmeiras.
 - [Píer do Joá](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=pier&hora=14.6) · observe as fachadas curvas do lado da água. Vire para ver o outro lado da Lagoa Central.
 
+- [Túmulo de Peter Lund e colaboradores](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=tumulo&hora=10.2) · passe pelo portão da Rua Caiçara, visite o busto e caminhe até o pequizeiro.
+
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
 ## Como o modelo foi feito

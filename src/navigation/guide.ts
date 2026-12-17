@@ -51,6 +51,13 @@ export const guide:Record<string,Chapter>={
     access:'Adro e nave a pé',
     source:'https://mapacultural.lagoasanta.mg.gov.br/espaco/5/'
   },
+  tumulo:{
+    name:'Túmulo de Peter Lund',area:'Rua Caiçara · Brant',stops:['tumulo','memorial','pequi'],
+    summary:'Passe pelo portão branco e siga a trilha de pedra até o busto. À esquerda, procure o monumento sob os galhos baixos do pequizeiro.',
+    description:'O naturalista dinamarquês escolheu ser sepultado sob a árvore onde gostava de ler. O jardim também guarda a memória de seus colaboradores e do botânico Eugene Warming. A distribuição interna das peças, os rostos e as inscrições são interpretações do acervo municipal.',
+    access:'Jardim, bancos e monumentos',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/tumulo-dr-lund-e-colaboradores/'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

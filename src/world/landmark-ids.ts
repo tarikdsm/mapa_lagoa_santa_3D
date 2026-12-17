@@ -17,6 +17,10 @@ export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO])
  * retaining trees that stand in the way of new stairs and restored gateways.
  * These visual additions are independent of the count in the canopy dataset. */
 export const planted=[
+  [-1309.82,-1794.35,10.56,356],[-1315.73,-1782.78,8.98,382],[-1303.43,-1798.98,9.43,368],
+  [-1286.74,-1776.07,7.8,656],[-1301.19,-1768.46,9.36,722],[-1288.28,-1780.62,8.96,671],
+  [-1317.02,-1784.57,9.3,719],[-1307.22,-1796.26,7.82,386],[-1311.64,-1788.73,9.65,389],
+  [-1294.4,-1790.74,7.81,359],[-1303.7,-1770.4,9.42,356],
   [-479.43,-1442.72,10.64,723],[-470.163,-1455.439,5.57,688],
   [-200.196,-1604.43,8.78,369],[-205.699,-1606.074,7.54,346],
   [-301.1,-1609.3,9.31,356],[-300.57,-1601.66,8.9,343],[-297.368,-1595.19,7.816,745],
@@ -29,6 +33,7 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if(x>=-1309&&x< -1297&&z>=-1797&&z< -1771)return true
   if(x>=296&&x<331&&Math.abs(z-139.6)<9.6)return true
   if(x>=-262&&x< -233&&z< -1629&&z>=-1686)return true
   if(x>=-200&&x< -155&&z< -1596&&z>=-1631)return true

@@ -124,7 +124,7 @@ export class StreetKit {
         const side=orla&&((at.x+470)*-at.dz+(at.z+516)*at.dx)<0?-1:1
         const pole=offset(at,side*(r.width*.5+(main?.58:.475)))
         pole.dx*=side; pole.dz*=side
-        if(!this.free(pole,6,r)){
+        if(Math.hypot(pole.x+1289.92,pole.z+1768.92)<4.2||!this.free(pole,6,r)){
           last=undefined;continue
         }
         this.poles.addPoint(pole,pole.x,pole.z)

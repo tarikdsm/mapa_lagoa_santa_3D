@@ -52,6 +52,12 @@ O [acervo do Centro](https://turismo.lagoasanta.mg.gov.br/index.php/centro/) ori
 
 A [inauguração em agosto de 2024](https://arquidiocesebh.org.br/noticias/no-jubileu-de-nossa-senhora-da-saude-lagoa-santa-ganha-nova-praca/) e as fotografias da Arquidiocese mostram a Pietà, a queda d’água sobre a base escura, flores e a empena curva com elementos vazados ao fundo. A posição estimada fica na ilha triangular ao norte da igreja, junto à Rua Pinto Alves. É uma hipótese de implantação que combina a fachada vista na foto, o cruzamento mapeado e as construções lindeiras. A escultura é um estudo volumétrico próprio. A visita permite contornar a fonte.
 
+## Túmulo de Peter Lund e colaboradores
+
+[Chegar pela Rua Caiçara](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=tumulo&hora=10.2) · [Ver o busto e o pátio](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=memorial&hora=10.2) · [Jardim do pequizeiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=pequi&hora=10)
+
+A [galeria da Prefeitura](https://turismo.lagoasanta.mg.gov.br/index.php/tumulo-dr-lund-e-colaboradores/) registra o muro branco e as placas azuis, a disposição do pátio em torno do busto, as lápides de Lund e dos colaboradores, a cruz, a figura de pedra, o relevo em homenagem a Warming e os bancos à sombra do pequizeiro. O [Plano Municipal de Turismo, p. 47](https://www.lagoasanta.mg.gov.br/downloads/194-/1120-anexos-2026?download=36678%3Aanexo-unico#page=47) também descreve os homenageados. O modelo acompanha a orientação do polígono do cemitério do OSM, com recuos para preservar os passeios e acesso pela Rua Caiçara. A localização de cada peça dentro do lote, as dimensões e os galhos da árvore foram estimados. As efígies são interpretações e os nomes, abreviados. A entrada foi deixada aberta para a visita virtual.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

@@ -8,7 +8,7 @@ import './visits.css'
 
 const number=(i:number)=>String(i+1).padStart(2,'0')
 const duration=8
-const pictures:Record<string,string>={matriz:'cupula',rosario:'nave',iate:'pier'}
+const pictures:Record<string,string>={matriz:'cupula',rosario:'nave',iate:'pier',tumulo:'memorial'}
 const image=(id:string)=>`<img alt="" data-picture="${id}">`
 const action=(cmd:string,i:string,title:string)=>`<button data-act="${cmd}" title="${title}" aria-label="${title}">${icon(i,18)}</button>`
 
