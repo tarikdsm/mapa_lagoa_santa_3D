@@ -16,7 +16,7 @@ export async function bake() {
   await load('arte/copas')
   images.vegetation=canvas.toDataURL('image/png')
   for(const name of ['asphalt_02','concrete_pavers','clay_roof_tiles_02','grey_plaster_03',
-                     'grass_ground','cracked_red_ground','clay_block_wall','palm_tree_bark']){
+                     'grass_ground','cracked_red_ground','clay_block_wall','palm_tree_bark','cerca_viva']){
     await load('arte/'+name)
     if(name!=='clay_block_wall'){
       const pixels=c.getImageData(0,0,canvas.width,canvas.height)
@@ -82,9 +82,9 @@ export async function bake() {
     images[kind]=canvas.toDataURL('image/png')
   }
   const letters=lettering().image
-  canvas.width=canvas.height=2048
+  canvas.width=2048;canvas.height=3200
   const colors=['#a13b32','#51756c','#367361','#265389','#bb452c','#32598c','#285377','#3a6a52']
-  for(let i=0;i<48;i++)rect(512*(i%4),160*Math.floor(i/4),512,160,
+  for(let i=0;i<80;i++)rect(512*(i%4),160*Math.floor(i/4),512,160,
     i===24?'#284574':i===25?'#b13528':i===26?'#2b7255':i===27?'#b14325':i===32?'#b53722':colors[i%8])
   c.drawImage(letters,0,0)
   images.signs=canvas.toDataURL('image/jpeg',.95)

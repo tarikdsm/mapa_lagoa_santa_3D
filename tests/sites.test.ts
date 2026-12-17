@@ -1,0 +1,68 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { localWorld } from '../tools/local.ts'
+import { collisionTile } from '../src/world/collision.ts'
+import { sectors } from '../src/render/city.ts'
+import { iateWalk } from '../src/render/sites/iate.ts'
+import { sites } from '../src/render/sites/index.ts'
+import { Survey } from '../src/world/survey.ts'
+import { Observer, neutral } from '../src/navigation/observer.ts'
+import { featured } from '../src/navigation/places.ts'
+import { guide } from '../src/navigation/guide.ts'
+import { replaced } from '../src/world/landmark-ids.ts'
+import type { V } from '../src/render/batch.ts'
+
+const w=await localWorld(),s=new Survey(w)
+function route(axis:V[],max=.4){
+  let last:number|undefined
+  for(let i=1;i<axis.length;i++){
+    const a=axis[i-1],b=axis[i]
+    const n=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.10)
+    for(let j=0;j<=n;j++){
+      const x=a[0]+j/n*(b[0]-a[0]),z=a[2]+j/n*(b[2]-a[2]),y=s.floor(x,z)
+      assert.ok(s.canStand(x,z),`Bloqueio em ${x}, ${z}`)
+      if(last!==undefined)assert.ok(Math.abs(y-last)<max,`Degrau em ${x}, ${z}`)
+      last=y
+    }
+  }
+}
+
+test('portão do Iate, galeria, jardim e ponta do píer formam um acesso contínuo',()=>{
+  route([[335.41,0,142.21],...iateWalk])
+  assert.ok(w.lake(235,122.902))
+  assert.equal(s.canStand(235,122.902),true)
+  assert.equal(s.floor(235,122.902),.53)
+  assert.equal(s.canStand(235,124.8),false)
+  assert.equal(s.canStand(235,121),false)
+  assert.equal(s.canStand(191,110),false)
+  const nav=new Observer(w)
+  nav.go(featured.find(v=>v.id==='pier')!.view,false)
+  for(let i=0;i<60*6;i++)nav.update(1/60,{...neutral,forward:1})
+  assert.ok(nav.eye.x>251)
+  assert.ok(Math.abs(nav.eye.y-2.25)<.002)
+})
+
+test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{
+  const models=sites(w).models,tiles=sectors(w,256)
+  assert.equal(new Set(models.map(m=>m.key)).size,models.length)
+  for(const uid of replaced)assert.ok(w.buildings.some(b=>b.uid===uid),uid)
+  for(const m of models){
+    assert.ok(m.count>30&&m.indices.length>0)
+    assert.equal(m.count*4,m.surface.length)
+    assert.equal(m.count*2,m.uv.length)
+    assert.ok(m.positions.every(Number.isFinite))
+    assert.ok(m.indices.every(i=>i>=0&&i<m.count))
+    assert.ok(m.uv.every(Number.isFinite))
+    const t=tiles.find(t=>t.x<=m.x&&t.z<=m.z&&m.x<t.x+t.width&&m.z<t.z+t.depth)!
+    const nav=collisionTile(w,t,{terrain:false,roads:false,buildings:false,landmarks:true})
+    const r=nav.ranges.find(r=>r.layer==='landmark'&&r.id===m.key)
+    assert.ok(r&&r.count>0)
+    assert.ok(nav.indices.every(i=>3*i<nav.positions.length))
+    assert.ok(guide[m.key],m.label)
+    for(const id of guide[m.key].stops){
+      const p=featured.find(p=>p.id===id)
+      assert.ok(p,id)
+      if(p.view.mode==='walk')assert.ok(s.canStand(p.view.x,p.view.z),id)
+    }
+  }
+})

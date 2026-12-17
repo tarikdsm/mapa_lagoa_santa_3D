@@ -244,9 +244,11 @@ export class Observer {
     const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18))
     const a=dx/steps,b=dz/steps
     for(let i=0;i<steps;i++){
-      if(s.canStand(p.x+a,p.z+b)){p.x+=a;p.z+=b}
-      else if(s.canStand(p.x+a,p.z))p.x+=a
-      else if(s.canStand(p.x,p.z+b))p.z+=b
+      const y=s.floor(p.x,p.z)
+      const fits=(x:number,z:number)=>s.canStand(x,z)&&Math.abs(s.floor(x,z)-y)<.46
+      if(fits(p.x+a,p.z+b)){p.x+=a;p.z+=b}
+      else if(fits(p.x+a,p.z))p.x+=a
+      else if(fits(p.x,p.z+b))p.z+=b
     }
     const floor=s.floor(p.x,p.z)+this.eyeLevel
     const before=p.y-this.jumpHeight

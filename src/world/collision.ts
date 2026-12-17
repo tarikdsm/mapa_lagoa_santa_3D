@@ -4,10 +4,11 @@ import { Batch, Mat } from '../render/batch.ts'
 import { house } from '../render/houses.ts'
 import { terrain, pavement, water } from '../render/surface.ts'
 import { extent } from './geo.ts'
+import { sites } from '../render/sites/index.ts'
 
-export type CollisionLayer='terrain'|'road'|'curb'|'building'|'water'
+export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'water'
 export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
-export type CollisionOptions={terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;water?:boolean}
+export type CollisionOptions={terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;water?:boolean}
 export type CollisionTile={
   positions:Float32Array;indices:Uint32Array;ranges:CollisionRange[]
   x:number;z:number;width:number;depth:number
@@ -43,6 +44,27 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
       house(b,building)
       end('building',building.uid)
     }
+  }
+  // Preserve portals, stepped platforms and piers. Visual leaves and light fittings
+  // do not form solid colliders. A landmark belongs to the tile of its local origin.
+  if(options.landmarks??options.buildings!==false)for(const site of sites(w).models){
+    if(site.x<x||site.x>=x+width||site.z<z||site.z>=z+depth)continue
+    const table=new Map<number,number>()
+    for(let i=0;i<site.indices.length;i+=3){
+      const mat=site.surface[4*site.indices[i]+3]
+      if(mat===Mat.Leaves||mat===Mat.Palm||mat===Mat.Lamp||mat===Mat.Sign||mat===Mat.LitSign)continue
+      for(let j=i;j<i+3;j++){
+        const k=site.indices[j]
+        let v=table.get(k)
+        if(v===undefined){
+          const p=k*3
+          v=b.point(site.positions[p],site.positions[p+1],site.positions[p+2],0,mat)
+          table.set(k,v)
+        }
+        b.indices.push(v)
+      }
+    }
+    end('landmark',site.key)
   }
   if(options.water)for(const lake of w.lakes){
     const e=extent(lake.xy)

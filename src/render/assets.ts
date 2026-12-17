@@ -52,12 +52,13 @@ const shops=[
   ['Av. Getúlio Vargas','ORLA DA LAGOA'],['LAGOA SANTA','MINAS GERAIS'],
   ['PARE',''],['MG-010','CENTRO   ↑'],['CICLOVIA','COMPARTILHE A VIA'],['30','km/h'],
   ['PRAÇA FELIPE RODRIGUES','MARCO ZERO'],['LAGOA CENTRAL','LAGOA SANTA  •  MG'],['OLHOS D’ÁGUA','LAGOA SANTA'],['NILO FIGUEIREDO','MG-010'],
-  ['13',''],['31',''],['HOTEL','HOSPEDAGEM'],['IGREJA','MATRIZ'],['PÃO TOTAL','PADARIA'],['ORLA','6 km'],['TÁXI',''],['ÔNIBUS','']
+  ['13',''],['31',''],['HOTEL','HOSPEDAGEM'],['IGREJA','MATRIZ'],['PÃO TOTAL','PADARIA'],['ORLA','6 km'],['TÁXI',''],['ÔNIBUS',''],
+  ['IATE CLUBE','CLUBE NÁUTICO JOÁ'],['PRAÇA DR. LUND','LAGOA SANTA • MG'],['SOBRADO DE MAMACA',''],['E. M. DR. LUND','']
 ]
 
 export function lettering(){
   const canvas=document.createElement('canvas')
-  canvas.width=2048; canvas.height=2048
+  canvas.width=2048; canvas.height=3200
   const c=canvas.getContext('2d')!
   c.fillStyle='#ffffff'
   c.textAlign='center';c.textBaseline='middle'
@@ -77,7 +78,7 @@ export function lettering(){
 }
 
 const groundNames=['asphalt_02','asphalt_05','grass_ground','sparse_grass','concrete_pavers','concrete_pavement_02',
-                   'clay_roof_tiles_02','ceramic_roof_01','grey_plaster_03','clay_block_wall','cracked_red_ground','palm_tree_bark']
+                   'clay_roof_tiles_02','ceramic_roof_01','grey_plaster_03','clay_block_wall','cracked_red_ground','palm_tree_bark','cerca_viva']
 async function surfaces(read:FileSource) {
   const bytes=512*512*4
   const layers=new Uint8Array(bytes*groundNames.length)

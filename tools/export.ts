@@ -13,6 +13,7 @@ import { house,dress } from '../src/render/houses.ts'
 import { leisure,pavement,terrain,water } from '../src/render/surface.ts'
 import { StreetKit } from '../src/render/streets.ts'
 import { landmarks } from '../src/render/landmarks.ts'
+import { sites } from '../src/render/sites/index.ts'
 
 const compact=process.argv.includes('--compacto')
 const split=process.argv.includes('--setores')
@@ -99,6 +100,7 @@ landmarks(special,w)
 for(const model of [doc,shared]){
   if(!model)continue
   model.add('Marcos locais','Centro e MG-010',special)
+  for(const site of sites(w).models)model.add('Marcos locais',site.label,site)
   for(const l of w.lakes){
     const b=new Batch()
     water(b,l)

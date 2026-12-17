@@ -48,6 +48,42 @@ try {
     renderer.setClearColor(0,0)
     renderer.toneMapping=T.ACESFilmicToneMapping
     renderer.outputColorSpace=T.SRGBColorSpace
+    if(!which||which==='folhas'){
+      const c=canvas(512,512),g=c.getContext('2d')
+      let seed=495719
+      const rng=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296)
+      g.fillStyle='#161c0b';g.fillRect(0,0,512,512)
+      // Periodic clusters of opposing leaves with a darker side and a central vein.
+      for(let j=0;j<560;j++){
+        const x=rng()*512,y=rng()*512,a=rng()*Math.PI*2
+        const p=.49+rng()*.45+j/840,r=.65+rng()*.52
+        const draw=(u,v)=>{
+          g.save();g.translate(u,v);g.rotate(a);g.scale(r,r)
+          g.strokeStyle='#584632';g.lineWidth=1.7;g.beginPath();g.moveTo(0,1);g.lineTo(27,.8);g.stroke()
+          for(let i=0;i<9;i++){
+            const sign=i%2?1:-1,l=11+(i*11%6),h=3.7+Math.sin(i*4.13)*1.53
+            const v=p*(1+i*.031+.094*Math.sin(x*7+i*8.71))
+            const fill=(f)=>{g.fillStyle=`rgb(${Math.round(68*v*f)},${Math.round(103*v*f)},${Math.round(29*v*f)})`}
+            g.save()
+            g.translate(2.92*i,0);g.rotate(sign*(1.34-i*.109));g.scale(1.03+.26*Math.cos(y*3.18+i),1.2)
+            g.beginPath();g.moveTo(-1,0);g.bezierCurveTo(4,-h*1.27,l*.79,-h*1.61,l,0)
+            g.bezierCurveTo(l*.78,h*1.21,5,h*1.45,-1,0)
+            g.strokeStyle='#192404ad';g.lineWidth=2.52;g.stroke()
+            fill(.89);g.fill()
+            g.beginPath();g.moveTo(0,0);g.bezierCurveTo(5,-h*1.27,l*.79,-h*1.61,l,0)
+            g.lineTo(0,0);fill(1.17);g.fill()
+            g.strokeStyle='#efed9759';g.lineWidth=.57
+            g.beginPath();g.moveTo(0,0);g.lineTo(l*.9,0);g.stroke()
+            g.restore()
+          }
+          g.restore()
+        }
+        for(const dx of [-512,0,512])for(const dy of [-512,0,512]){
+          if(x+dx>-65&&x+dx<577&&y+dy>-65&&y+dy<577)draw(x+dx,y+dy)
+        }
+      }
+      await save('cerca_viva',c,.967)
+    }
     if(!which || which==='solo'){
       const names=['asphalt_02','asphalt_05','grass_ground','sparse_grass','concrete_pavers','concrete_pavement_02','clay_roof_tiles_02','ceramic_roof_01','grey_plaster_03','clay_block_wall','cracked_red_ground','palm_tree_bark']
       for (const name of names) {

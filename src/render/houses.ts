@@ -3,6 +3,7 @@ import { MATRIZ, ROSARIO, profile, roofAt } from '../world/roofs.ts'
 import { clamp, inside, random, type Ring } from '../world/geo.ts'
 import { Batch, Frame, Mat, tint, type V } from './batch.ts'
 import { roofMesh } from '../world/shell.ts'
+import { replaced } from '../world/landmark-ids.ts'
 
 const stucco=[0xf0e1ca,0xe1ddcd,0xece5d8,0xdcd6c9,0xb2b09f,0xb7c9c2,0xe4b584,0xceb59e,0xe6d59f,0xa1b4be,0xece0d1,0xf5edde,0xd2b099,0xa2af94,0xd6cec6,0xeddfc9]
 const grays=[0xc3c3bd,0xe5e7e6,0xe2dbce,0xdbcfba,0xd1cdc1,0xbfbdb2,0xa3adb2,0x929292]
@@ -56,6 +57,7 @@ function sides(batch:Batch,b:Building,p:Ring,c:number,style:number){
 
 /** All wall faces are fixed in map space at every quality level. */
 export function house(batch:Batch,b:Building) {
+  if(replaced.has(b.uid))return
   let wall=b.kind===0?stucco[b.seed%16]:grays[b.seed%8]
   let m:number=b.kind===1||b.kind===6?Mat.Tower:b.kind===2?Mat.Shop:b.kind===3?Mat.Blind:Mat.Wall
   if(b.kind===0 && b.seed%19===0)m=Mat.Brick
@@ -95,6 +97,7 @@ function bestFace(w:World,b:Building,edges:Edge[]) {
 }
 
 export function dress(batch:Batch,w:World,b:Building,close=false){
+  if(replaced.has(b.uid))return
   if(b.source===3||b.name==='Takono'||b.uid===MATRIZ||b.uid===ROSARIO)return
   const rng=random(b.seed), style=paint[b.seed%paint.length], details=edges(b.xy)
   const front=bestFace(w,b,details)

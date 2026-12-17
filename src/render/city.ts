@@ -14,6 +14,7 @@ import { grove, foliage } from './forest.ts'
 import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
 import { landmarks } from './landmarks.ts'
+import { sites } from './sites/index.ts'
 
 export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'
 type Progress=(amount:number,step:string)=>void
@@ -58,7 +59,10 @@ export function sectors(w:World,span=512):Sector[]{
   for(const b of w.buildings)at(b.x,b.z).buildings.push(b)
   for(const p of w.paving)at(p.x,p.z).paving.push(p)
   for(let i=0;i<w.trees.length;i+=4){
-    const t=w.tree(i);at(t.x,t.z).canopy.push(i)
+    const t=w.tree(i)
+    // Within the Iate garden the detected crowns are represented by individual palms.
+    if(t.x>=296&&t.x<331&&Math.abs(t.z-139.6)<9.6)continue
+    at(t.x,t.z).canopy.push(i)
   }
   for(const z of w.zones) {
     const e=extent(z.xy)
@@ -95,7 +99,7 @@ export class LagoaSanta {
   private currentQuality:Quality='high'
   private pending=true
   private storm=0
-  private staticBatch:Mesh|null=null
+  private readonly civic:Mesh[]=[]
   hour=13.8
   water!:Mesh
   horizon!:Mesh
@@ -165,7 +169,11 @@ export class LagoaSanta {
     }
     const fixed=new Batch()
     landmarks(fixed,w)
-    this.staticBatch=this.compile(fixed,'Marcos locais')
+    this.civic.push(this.compile(fixed,'Marcos locais')!)
+    for(const site of sites(w).models){
+      const model=this.compile(site,site.label)
+      if(model){model.userData.site=site.key;this.civic.push(model)}
+    }
     this.setHour(this.hour)
     return this
   }
@@ -290,7 +298,10 @@ export class LagoaSanta {
       if(t.roads)t.roads.visible=detail&&this.layers.roads&&d<reach
       if(t.forest)t.forest.visible=detail&&this.layers.trees&&d<reach*.95
     }
-    if(this.staticBatch)this.staticBatch.visible=detail&&this.layers.details&&this.layers.buildings
+    for(const m of this.civic){
+      const ball=m.geometry.boundingSphere!
+      m.visible=detail&&this.layers.buildings&&ball.center.distanceTo(cameraPosition)<reach+ball.radius
+    }
     this.water.visible=detail&&this.layers.lakes
     this.horizon.visible=this.layers.terrain
     this.detail(x,z,alt,q,detail&&this.layers.details)
@@ -304,7 +315,7 @@ export class LagoaSanta {
     this.root.removeFromParent()
     for(const m of this.blocks)m.geometry.dispose()
     this.root.clear()
-    this.blocks.length=this.trees.length=this.tiles.length=0
+    this.blocks.length=this.trees.length=this.tiles.length=this.civic.length=0
     this.details.clear()
     this.passes.dispose()
     for(const a of Object.values(this.graphics))a.dispose()

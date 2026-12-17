@@ -3,6 +3,8 @@ import { Ground, clamp, closest, lengths, along, rad, type XZ } from './geo.ts'
 import { pavingLifts, type Paving, type World, type Road, type Building } from './data.ts'
 import { profile, roofAt, MATRIZ, iconicTop } from './roofs.ts'
 import { measureBuilding } from './metrics.ts'
+import { sites } from '../render/sites/index.ts'
+import { accessible } from './landmark-ids.ts'
 
 const mod360=(a:number)=>(a%360+360)%360
 
@@ -88,7 +90,9 @@ function hit(x:number,z:number,patch:Paving,i:number){
 /** Re-usable walking surface. Triangles are indexed lazily by the 8 m terrain cell. */
 export class Survey {
   private pavement=new Map<number,Patches>()
+  readonly access
   constructor(readonly world:World) {
+    this.access=sites(world).access
     for(const p of world.paving)if(p.kind!==6){
       const key=p.x+p.z*16384
       const a=this.pavement.get(key)
@@ -111,13 +115,17 @@ export class Survey {
   floor(x:number,z:number) {
     const y=this.world.terrain.y(x,z)
     const lift=pavingLifts[this.pavingAt(x,z)]??0
-    return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity)
+    return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity,this.access.height(x,z))
   }
   canStand(x:number,z:number,r=.285) {
     const w=this.world
-    if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||w.lake(x,z))return false
-    if(w.building(x,z))return false
+    if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||this.access.blocked(x,z,r))return false
+    const level=this.access.height(x,z)
+    if(w.lake(x,z)&&!Number.isFinite(level))return false
+    const building=w.building(x,z)
+    if(building&&!accessible.has(building.uid))return false
     for(const b of w.structures.near(x,z,r)){
+      if(accessible.has(b.uid))continue
       if(x<b.minX-r || x>b.maxX+r || z<b.minZ-r || z>b.maxZ+r)continue
       if(closest(x,z,b.xy,true).distance<r || b.holes.some(p=>closest(x,z,p,true).distance<r))return false
     }

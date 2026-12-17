@@ -13,6 +13,10 @@ const browser=await chromium.launch({channel:'chrome',headless:true,
   args:['--force_high_performance_gpu','--use-angle=d3d11','--enable-unsafe-swiftshader']})
 const views={
   geral:[-900,1000,1450,12.4,-30,59,13.72],
+  iate:[335.41,1.83,142.21,-79,0,60,10.07],
+  jardim:[312.64,1.78,139.04,-85,-2,60,15.6],
+  pier:[235,2.25,122.902,105.8,.5,56,9.7],
+  clube:[264.63,30.7,103.8,128,-21,58,15.78],
   cidade:[620,648,1284,-28,-24.2,54,14.6],
   mg:[-1940.31,2.53,1026.12,54.2,-2.8,59,13.6],
   avenida:[-1966,2.15,1074,30,-3.2,55,14.8],
@@ -26,6 +30,7 @@ const views={
   noite:[-1170,195,-47,61,-17,54,19],
   alto:[-500,2850,-400,0,-89.96,60,13.8]
 }
+if(process.env.VIEWS)Object.assign(views,JSON.parse(process.env.VIEWS))
 const thumbnails=process.argv.includes('--vistas')
 const names=process.argv.slice(2).filter(a=>a!=='--vistas')
 if(process.env.VIEW)views.custom=process.env.VIEW.split(',').map(Number)

@@ -40,7 +40,7 @@ const specs:Record<number,Spec>={
   [Mat.WallBack]:{name:'Fundo'},
   [Mat.WallBase]:{name:'Fundação'},
   [Mat.Net]:{name:'Alambrado',image:'net',repeat:[.36,.36],cut:true},
-  [Mat.Leaves]:{name:'Folhas'},
+  [Mat.Leaves]:{name:'Folhas',image:'cerca_viva',repeat:[2.5,2.5],gain:1.32},
   [Mat.ShopGlass]:{name:'Vitrine',image:'glass',repeat:[1.19,2.84],rough:.28},
   [Mat.LitSign]:{name:'Placas',image:'signs'},
   [Mat.Runway]:{name:'Pista',image:'asphalt_02',repeat:[6,6],gain:1.1},
@@ -154,7 +154,7 @@ export class GLB {
           if(needColor)colors.push(linear(c[i*4]*gain),linear(c[i*4+1]*gain),linear(c[i*4+2]*gain),255)
           if(tex){
             const u=uv[2*i],v=uv[2*i+1]
-            if(signs)coords.push(((sign%4)+.013+(u-sign)*.974)/4,(Math.floor(sign/4)+.987-v*.974)*.078125)
+            if(signs)coords.push(((sign%4)+.013+(u-sign)*.974)/4,(Math.floor(sign/4)+.987-v*.974)*.05)
             else coords.push(u/su,1-v/sv)
           }
           normals.push(0,0,0)

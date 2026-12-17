@@ -1,5 +1,6 @@
 import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from 'three'
 import { roadTypes, sources, origins, styles } from '../world/data.ts'
+import { guide } from '../navigation/guide.ts'
 import { type XZ } from '../world/geo.ts'
 import { section } from '../world/survey.ts'
 import type { Observer } from '../navigation/observer.ts'
@@ -38,22 +39,23 @@ export class Inspector {
   path:XZ[]=[]
   measure?:ReturnType<typeof section>
   constructor(readonly city:LagoaSanta,readonly nav:Observer,readonly guide:HTMLCanvasElement){}
-  pick(x:number,y:number):XZ|undefined {
+  pick(x:number,y:number):(XZ & {site?:string;y?:number})|undefined {
     const {camera}=this.nav
     this.ray.setFromCamera(new Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
     this.ray.far=14600
     const scene=this.city.blocks.filter(m=>m.visible&&(m.material===this.city.solids||m===this.city.water))
     const hit=this.ray.intersectObjects(scene,false)[0]
-    return hit&&{x:hit.point.x,z:hit.point.z}
+    return hit&&{x:hit.point.x,z:hit.point.z,y:hit.point.y,site:hit.object.userData.site}
   }
-  inspect(p:XZ) {
+  inspect(p:XZ & {site?:string;y?:number}) {
     const {nav}=this
     this.target=p
     const {x,z}=p
     const {gps:g,structure:b,street,water,ground,floor,road,roof,paving,shape,bend}=nav.survey.inspect(x,z)
     const address=street?.road.name||''
     const w=this.city.world
-    const tag=b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
+    const landmark=p.site?guide[p.site]:undefined
+    const tag=landmark?'Patrimônio · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
     const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
     const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
     const feature=b&&roof&&shape?[
@@ -82,14 +84,17 @@ export class Inspector {
     const coords=g.lat.toFixed(6)+', '+g.lon.toFixed(6)
     const h=water?water.level+w.meta.origin[2]:floor
     return `<div class="inspection"><div class="header"><span class="mini-kicker">${tag}</span>${close}</div>
-      <h2>${esc(title)}</h2>
+      <h2>${esc(landmark?.name??title)}</h2>
       ${address&&b?`<p>${esc(address)}</p>`:''}
       <button class="gps-copy" data-act="copy" title="Copiar coordenadas">${coords} ${icon('copy',14)}</button>
       ${metrics(water?'Cota da água':'Altitude do solo',num(h)+' m',water?'Superfície':'Inclinação do solo',water?'Plana':num(ground.degrees)+'°')}
       ${water?'':row('Declive do terreno',num(ground.slope)+'%'+score)}
-      ${feature}
+      ${landmark&&p.y!==undefined?`<p>${esc(landmark.summary)}</p>
+        ${row('Cota no ponto clicado',num(w.meta.origin[2]+p.y)+' m')}
+        ${row('Acesso no modelo',esc(landmark.access))}
+        <a target="_blank" rel="noopener" class="link" href="${landmark.source}">Conhecer a história ${icon('external',14)}</a>`:feature}
       <div class="rule"></div>
-      <p>${b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
+      <p>${landmark?esc(landmark.description):b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
       <div class="row action">${button('stand','walk','A pé aqui','control')}${button('around','orbit','Orbitar')}</div>
       <div class="row action">${button('start-line','ruler','Medir daqui')}${button('point-file','download','GeoJSON')}</div>
       <a target="_blank" rel="noopener" class="link" href="${streetUrl(g.lat,g.lon,w.coords.trueBearing(x,z,nav.bearing))}">Abrir no Street View ${icon('external',14)}</a></div>`

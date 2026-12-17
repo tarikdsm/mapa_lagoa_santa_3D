@@ -173,7 +173,7 @@ void main(){
     c=mix(c,tile(vUv*1.5,9.),.904);
   }else if(m==18.||m==31.){
     float id=floor(vUv.x+.00001);
-    vec2 at=vec2((mod(id,4.)+fract(vUv.x))*.25,1.-(floor(id/4.)+1.-vUv.y)*.078125);
+    vec2 at=vec2((mod(id,4.)+fract(vUv.x))*.25,1.-(floor(id/4.)+1.-vUv.y)*.05);
     float letters=texture2D(uSign,at).a;
     c=mix(c,vec3(.998,.985,.934),letters);
     glow=c*(1.-uDay)*(m==31.?.94:.45);
@@ -199,7 +199,11 @@ void main(){
   }else if(m==25.){
     c*=.18+2.12*lum(tile(p/2.77,2.));
   }else if(m==29.){
-    c*=.69+.54*noise(vUv*11.);
+    vec3 p0=vPos/1.642;
+    vec3 w=pow(abs(n),vec3(5.));
+    w/=max(.001,dot(w,vec3(1.)));
+    vec3 leaves=tile(p0.zy,12.)*w.x+tile(p0.xz,12.)*w.y+tile(p0.xy,12.)*w.z;
+    c=leaves*(.39+c*1.943)*(.84+.27*noise(vPos.xz*2.713));
   }else if(m==34.){
     c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
     gloss=.54;

@@ -1,0 +1,86 @@
+import type { World } from '../../world/data.ts'
+import { Spatial, clamp, type Bounds } from '../../world/geo.ts'
+import { Batch, Frame, Mat, type V } from '../batch.ts'
+
+type Face = {a:V;b:V;c:V;inv:number}
+type Barrier = {x:number;z:number;dx:number;dz:number;scale:number;width:number}
+const bounds=(...p:V[]):Bounds=>({
+  minX:Math.min(...p.map(q=>q[0])),maxX:Math.max(...p.map(q=>q[0])),
+  minZ:Math.min(...p.map(q=>q[2])),maxZ:Math.max(...p.map(q=>q[2]))
+})
+
+/** Ground detail is shared by the walker and the renderer. Indexing only walkable
+ * faces lets a route continue under a roof and across a bridge over a lake. */
+export class Access {
+  private readonly decks=new Spatial<Face>(8)
+  private readonly fences=new Spatial<Barrier>(8)
+  triangle(a:V,b:V,c:V) {
+    const det=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
+    if(Math.abs(det)>1e-8)this.decks.add({a,b,c,inv:1/det},bounds(a,b,c),.006)
+  }
+  fence(a:V,b:V,width=.06) {
+    const dx=b[0]-a[0],dz=b[2]-a[2]
+    this.fences.add({x:a[0],z:a[2],dx,dz,width,scale:1/Math.max(1e-9,dx*dx+dz*dz)},bounds(a,b),width+.5)
+  }
+  height(x:number,z:number) {
+    let y=-Infinity
+    for(const {a,b,c,inv} of this.decks.near(x,z)){
+      const u=((x-a[0])*(c[2]-a[2])-(z-a[2])*(c[0]-a[0]))*inv
+      const v=((b[0]-a[0])*(z-a[2])-(b[2]-a[2])*(x-a[0]))*inv
+      if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)y=Math.max(y,a[1]+u*(b[1]-a[1])+v*(c[1]-a[1]))
+    }
+    return y
+  }
+  blocked(x:number,z:number,r:number){
+    for(const b of this.fences.near(x,z,Math.max(0,r-.49))){
+      const t=clamp(((x-b.x)*b.dx+(z-b.z)*b.dz)*b.scale,0,1)
+      if((x-b.x-b.dx*t)**2+(z-b.z-b.dz*t)**2<(r+b.width)**2)return true
+    }
+    return false
+  }
+}
+
+/** One culled mesh per landmark. Metres, right-handed, Y up. */
+export class Site extends Batch {
+  constructor(readonly w:World,readonly access:Access,readonly key:string,readonly label:string,
+    readonly x:number,readonly z:number){ super() }
+  deck(a:V,b:V,c:V,d:V,color:number,mat:number=Mat.Paver,u?:number,v?:number){
+    this.quad(a,b,c,d,color,mat,u??Math.hypot(a[0]-b[0],a[2]-b[2]),v??Math.hypot(a[0]-d[0],a[2]-d[2]))
+    this.access.triangle(a,b,c);this.access.triangle(a,c,d)
+  }
+  slab(f:Frame,s:number,y:number,t:number,l:number,d:number,h:number,color:number,mat:number=Mat.Plaster){
+    f.box(s,y-h*.5,t,l,h,d,color,mat)
+    const a=f.at(s-l*.5,y,t-d*.5),b=f.at(s+l*.5,y,t-d*.5)
+    const c=f.at(s+l*.5,y,t+d*.5),e=f.at(s-l*.5,y,t+d*.5)
+    this.access.triangle(a,b,c);this.access.triangle(a,c,e)
+  }
+  /** Drape a rectangle over the irregular terrain, including its crossfall. */
+  paving(f:Frame,s:number,t:number,l:number,d:number,lift:number,c:number,m:number=Mat.Paver,step=1.33){
+    const cols=Math.ceil(l/step),rows=Math.ceil(d/step)
+    const row:V[]=[]
+    for(let j=0;j<=rows;j++){
+      let prev:V|undefined
+      for(let i=0;i<=cols;i++){
+        const a=f.at(s+l*(i/cols-.5),0,t+d*(j/rows-.5))
+        a[1]=this.w.terrain.y(a[0],a[2])+lift
+        const last=row[i]
+        const id=this.point(...a,c,m,s+i*l/cols,t+j*d/rows)
+        if(j&&i){
+          this.indices.push(id-cols-2,id-cols-1,id,id-cols-2,id,id-1)
+          this.access.triangle(prev!,last,a);this.access.triangle(prev!,a,row[i-1])
+        }
+        row[i]=a;prev=last
+      }
+    }
+  }
+  post(a:V,r:number){this.access.fence(a,a,r)}
+  wall(f:Frame,s:number,t:number,width:number,thickness:number){
+    this.access.fence(f.at(s-width*.5,0,t),f.at(s+width*.5,0,t),thickness*.5)
+  }
+}
+/** Position a local frame on the terrain. The normal along depth is (dz,−dx). */
+export function atGround(f:Frame,w:World,s:number,t:number,lift=0){
+  const [x,,z]=f.at(s,0,t)
+  return new Frame(f.b,x,w.terrain.y(x,z)+lift,z,f.dx,f.dz)
+}
+export const tau=2*Math.PI

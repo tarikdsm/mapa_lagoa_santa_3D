@@ -54,6 +54,8 @@ A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EP
 - A colisão inclui terreno, pavimento, guias, paredes e planos principais dos telhados. Há uma opção `{ water: true }` para incluir os planos de água. Ornamentos, copas e detalhes de fachada são visuais. A cúpula e a torre da Matriz precisam de colisores específicos se o jogo permitir escalada.
 - Setores são múltiplos de 256 m. Para uma cena com física, gere colisores estáticos por proximidade e descarte-os ao sair da área. Evite gerar uma malha para a cidade inteira em cada quadro. Um controlador para terreno plano precisa ser adaptado para inclinações, quinas, degraus e contato com superfícies oblíquas.
 
+- `sites(world).models` dá os marcos em lotes separados, cada um com uma chave em `guide`. Os intervalos `landmark` de `collisionTile` pertencem ao setor da origem de cada marco. Use `{ landmarks: false }` para omitir essas malhas. Para caminhar, `survey.floor` e `survey.canStand` reconhecem decks sobre a água e passagens no térreo. `world.building` continua consultando o contorno cadastrado, inclusive nas passagens.
+
 ## Ciclo de vida
 
 Use `city.update(segundos, camera.position, qualidade)` com `low`, `medium`, `high` ou `ultra`, seguido de `city.prepare(renderer,camera)` para sombras e reflexos. A raiz deve ficar sem rotação, escala ou deslocamento. Use uma PerspectiveCamera sem transformação herdada. `city.setWeather(tempestade, noite)` aceita valores de 0 a 1. `city.setHour(horaDecimal)` simula a iluminação diurna. `city.setContours(true)` exibe isolinhas. Ao sair, pare o ciclo e chame `city.dispose()`. Libere também a física criada pela aplicação hospedeira.

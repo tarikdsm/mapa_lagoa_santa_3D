@@ -8,6 +8,8 @@ export type Place = {name:string;topic:string;view:View;id?:string;key?:string}
 export const home:View={mode:'orbit',x:-500,z:-447,yaw:12.4,pitch:-30,distance:2190,fov:58}
 export const featured:Place[]=[
   {id:'geral',name:'Lagoa Central',topic:'Visão geral',view:home},
+  {id:'iate',name:'Iate Clube',topic:'Clube Náutico Joá · acesso ao píer',view:{mode:'walk',x:335.41,z:142.21,yaw:-79,pitch:0,distance:1.72,fov:62}},
+  {id:'pier',name:'Píer do Joá',topic:'Antigo Iate · Lagoa Central',view:{mode:'walk',x:235,z:122.902,yaw:105.8,pitch:.5,distance:1.72,fov:55}},
   {id:'mg',name:'MG-010 · Francisco Botelho',topic:'Rua Acadêmico Nilo Figueiredo',view:{mode:'fly',x:-1937.74,z:1021.33,yaw:64.44,pitch:-1.33,distance:2.63,fov:80}},
   {id:'orla',name:'Avenida Getúlio Vargas',topic:'Calçadão da orla',view:{mode:'walk',x:-1086.6,z:49.1,yaw:-28,pitch:-1,distance:1.72}},
   {id:'matriz',name:'Igreja Matriz',topic:'Nossa Senhora da Saúde',view:{mode:'fly',x:-235,z:-1613,yaw:-19,pitch:14,distance:2.92,fov:59}},

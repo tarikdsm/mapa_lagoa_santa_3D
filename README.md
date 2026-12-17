@@ -22,6 +22,13 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 
 [Pesquisa, fontes e limites de precisão](docs/pesquisa.md) · [Guia de integração](docs/integracao.md) · [Versões e arquivos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases)
 
+## Lugares para conhecer
+
+- [Antigo Iate Clube](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=iate&hora=10) · já em modo caminhada, atravesse o portão e siga entre as palmeiras.
+- [Píer do Joá](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=pier&hora=14.6) · observe as fachadas curvas do lado da água. Vire para ver o outro lado da Lagoa Central.
+
+Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
+
 ## Como o modelo foi feito
 
 Há 30.251 volumes construídos, 14 superfícies de água e 452,42 km de eixos mapeados, incluindo vias de acesso e pistas. O relevo de origem tem cerca de 30 m de resolução, interpolado numa malha de 8 m com ajustes nas margens e vias. As alturas de 25.711 edificações usam estimativas orbitais. Formas de telhados, fachadas, vegetação, mobiliário e elementos sem medições são interpretações visuais. O modelo serve para exploração e desenvolvimento de cenas. Obras e levantamentos cadastrais exigem dados de campo.
