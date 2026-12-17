@@ -58,6 +58,16 @@ A [inauguração em agosto de 2024](https://arquidiocesebh.org.br/noticias/no-ju
 
 A [galeria da Prefeitura](https://turismo.lagoasanta.mg.gov.br/index.php/tumulo-dr-lund-e-colaboradores/) registra o muro branco e as placas azuis, a disposição do pátio em torno do busto, as lápides de Lund e dos colaboradores, a cruz, a figura de pedra, o relevo em homenagem a Warming e os bancos à sombra do pequizeiro. O [Plano Municipal de Turismo, p. 47](https://www.lagoasanta.mg.gov.br/downloads/194-/1120-anexos-2026?download=36678%3Aanexo-unico#page=47) também descreve os homenageados. O modelo acompanha a orientação do polígono do cemitério do OSM, com recuos para preservar os passeios e acesso pela Rua Caiçara. A localização de cada peça dentro do lote, as dimensões e os galhos da árvore foram estimados. As efígies são interpretações e os nomes, abreviados. A entrada foi deixada aberta para a visita virtual.
 
+## Praça Felipe Rodrigues e píer da orla norte
+
+[Letreiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=letreiro&hora=10.2) · [Alameda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=alameda) · [Marco Zero](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=marco) · [Píer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=embarque&hora=16.4)
+
+A [galeria da orla](https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/) mostra a travessia, o coração de metal entrelaçado e o letreiro cursivo sobre a onda azul. Ambos foram construídos como objetos tridimensionais com espessura. A geometria da rotatória, da alameda e do percurso circular segue o OpenStreetMap. A [vista aérea do serviço público da Prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_616_Rev_01/MapServer) serviu de conferência visual do canteiro, das fileiras de árvores, da ligação com a travessia e da orientação do píer. O modelo usa malhas próprias e não inclui cópias da ortofoto.
+
+O [Marco Zero](https://www.lagoasanta.mg.gov.br/legislacao-leis/category/973-leis-2025?download=32407%3Alei-n-5-487-de-13-de-janeiro-de-2025&start=140#page=1) tem um ponto de observação nas coordenadas da lei. O [Estado de Minas](https://www.em.com.br/app/noticia/turismo/2023/03/06/interna_turismo%2C1465346/lagoa-santa-da-alvorada-ao-poente-aqui-o-sol-e-um-espetaculo.shtml) descreve um píer em frente à praça com cerca de 30 m sobre a água. O modelo usa uma aproximação de 35 m de pranchas em linha reta além da cabeceira larga. Seção de madeira, altura dos apoios e altura relativa da água são estimativas.
+
+O relevo regional gerava uma depressão lateral na praça. O ajuste de transição no gerador reduz a inclinação sobre o calçamento e preserva a topografia externa. A diferença local ficou entre −0,83 e +1,83 m, com mediana de +0,03 m. As cotas desta praça são estimadas por continuidade visual.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

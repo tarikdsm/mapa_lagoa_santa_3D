@@ -55,7 +55,8 @@ const specs:Record<number,Spec>={
   [Mat.Painting]:{name:'Pinturas da cúpula',image:'abobada',rough:.86},
   [Mat.Stained]:{name:'Vidros coloridos',rough:.23},
   [Mat.Marble]:{name:'Pedra polida',rough:.32},
-  [Mat.Lining]:{name:'Revestimento interno',rough:.824}
+  [Mat.Lining]:{name:'Revestimento interno',rough:.824},
+  [Mat.Enamel]:{name:'Esmalte',rough:.312,metal:.12}
 }
 
 function linear(input:number){

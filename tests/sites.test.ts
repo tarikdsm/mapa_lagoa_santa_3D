@@ -7,6 +7,7 @@ import { iateWalk } from '../src/render/sites/iate.ts'
 import { sites } from '../src/render/sites/index.ts'
 import { chapelPoint } from '../src/render/sites/rosario.ts'
 import { gardenPoint } from '../src/render/sites/necropolis.ts'
+import { felipePoint } from '../src/render/sites/felipe.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -30,6 +31,15 @@ function route(axis:V[],max=.4){
     }
   }
 }
+
+test('alameda e letreiro de Felipe Rodrigues têm ligação a pé com o píer',()=>{
+  route([[-1.26,-117],[-1.481,-31],[-7.665,13.477],[-7.011,23.12],[0,29.31],[5.66,34.29],
+    [5.359,44.08],[0,46.774],[-.374,58.35],[2.32,93.37]].map(([u,v])=>felipePoint(u,v)),.277)
+  const [x,,z]=felipePoint(2.32,93.37)
+  assert.ok(w.lake(x,z)&&s.floor(x,z)>.65)
+  assert.ok(!s.canStand(x+4,z))
+  assert.ok(s.access.blocked(110.429,-1510.549,.21))
+})
 
 test('Rua Caiçara leva ao pátio de Lund e ao jardim do pequizeiro',()=>{
   route([[0,5.45],[0,-13.931],[0,-16],[2.35,-16],[2.35,-21.36],[-2.32,-21.36],

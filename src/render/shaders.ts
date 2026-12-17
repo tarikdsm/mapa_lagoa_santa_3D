@@ -245,11 +245,15 @@ void main(){
     c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
     gloss=.54;
   }
+  if(m==45.){
+    glow+=c*mix(.755,.146,uDay);
+    gloss=.394;
+  }
   float shade=m==2.?1.:visibility(vPos,n);
   vec3 lit=light(n,shade);
   float spec=pow(max(dot(reflect(eye,n),uSun),0.),24.);
   vec3 outRgb=c*lit+glow+uKey*shade*spec*gloss;
-  if(m>=1. && m!=2. && uDay<.997){
+  if(m>=1. && m!=2. && m!=45. && uDay<.997){
     vec2 uv=vec2(p.x,-p.y)/uSize+.5;
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;

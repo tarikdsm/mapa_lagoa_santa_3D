@@ -95,6 +95,7 @@ export class StreetKit {
   readonly w:World
   constructor(w:World){
     this.w=w
+    this.lamps.push({x:110.4,z:-1510.5,r:11},{x:97.5,z:-1511.1,r:14})
     for(const r of w.roads) {
       const orla=r.name.includes('Getúlio Vargas')
       const main=r.kind<=1

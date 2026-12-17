@@ -8,6 +8,7 @@ import { biblioteca, escola } from './escola.ts'
 import { matriz } from './matriz.ts'
 import { piedade } from './piedade.ts'
 import { necropolis } from './necropolis.ts'
+import { felipe, northPier } from './felipe.ts'
 
 const cache=new WeakMap<World,{models:Site[],access:Access}>()
 export function sites(w:World){
@@ -27,6 +28,8 @@ export function sites(w:World){
   make('matriz','Santuário Nossa Senhora da Saúde',-245.84,-1658.21,matriz)
   make('piedade','Praça Mãe da Piedade',-250.41,-1698.54,piedade)
   make('tumulo','Túmulo de Peter Lund e colaboradores',-1301.42,-1782.88,necropolis)
+  make('felipe','Praça Felipe Rodrigues',166,-1560.6,felipe)
+  make('deck','Píer da Praça Felipe Rodrigues',67.2,-1474.67,northPier)
   const collection={models,access}
   cache.set(w,collection)
   return collection

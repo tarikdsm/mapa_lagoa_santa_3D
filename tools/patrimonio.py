@@ -47,3 +47,23 @@ def praca_lund(y, x, z):
     adjusted = proposed*(1-mix) + y[sel]*mix
     print('Praça Dr. Lund · ajuste em m', np.round(np.percentile(adjusted-y[sel], [0, 50, 100]), 2))
     y[sel] = adjusted
+
+
+def praca_felipe(y, x, z):
+    # Narrow park at a junction on the lakeshore. GEDTM smooths a local trough
+    # through the paving. Keep its regional gradient but damp the crossfall on
+    # the public paths, especially along the flattish circular forecourt.
+    dx, dz = x-125.12, z+1523.22
+    s = -.65312204369*dx-.75725266328*dz
+    t = -.75725266328*dx+.65312204369*dz
+    edge = np.maximum.reduce([(np.abs(s)-24)/46, (-t-122)/51, (t-9)/25])
+    region = edge < 1
+    u, v = s[region], t[region]
+    taper = np.clip(edge[region], 0, 1)
+    fraction = 1-taper*taper*(3-2*taper)
+    # Visual estimate, metres relative to the water. No measured spot heights.
+    target = .994 - .0044*v - .012*u*np.clip((12-v)/62, 0, 1)
+    predicted = y[region] + (target-y[region])*fraction*.92
+    print('Praça Felipe Rodrigues · ajuste estimado em m',
+          np.round(np.percentile(predicted-y[region], [0, 50, 100]), 2))
+    y[region] = predicted

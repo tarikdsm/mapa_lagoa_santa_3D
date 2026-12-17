@@ -58,6 +58,20 @@ export const guide:Record<string,Chapter>={
     access:'Jardim, bancos e monumentos',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/tumulo-dr-lund-e-colaboradores/'
   },
+  felipe:{
+    name:'Praça Felipe Rodrigues',area:'Orla norte',stops:['letreiro','praca','alameda','marco'],
+    summary:'Passe pelo coração vermelho, dê a volta no jardim circular e percorra a alameda entre duas fileiras de árvores.',
+    description:'A praça fica na rotatória que liga a orla à Avenida Belmiro João Salomão. O contorno dos caminhos vem do OpenStreetMap. As vistas da Prefeitura orientaram os bancos, as árvores e as letras em relevo. A parada do Marco Zero usa as coordenadas da lei municipal de 2025.',
+    access:'Rotatória, letreiro e alameda',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/'
+  },
+  deck:{
+    name:'Píer da Praça Felipe Rodrigues',area:'Lagoa Central',stops:['embarque','atracadouro'],
+    summary:'Na calçada em frente ao letreiro, siga pelo tablado de madeira. Da ponta é possível ver as duas margens da lagoa.',
+    description:'O píer prolonga o passeio sobre a água. A orientação foi comparada com a vista aérea municipal. O desenho das tábuas, as fundações e a altura em relação à superfície da água são estimativas.',
+    access:'Calçadão e tablado a pé',
+    source:'https://www.em.com.br/app/noticia/turismo/2023/03/06/interna_turismo%2C1465346/lagoa-santa-da-alvorada-ao-poente-aqui-o-sol-e-um-espetaculo.shtml'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

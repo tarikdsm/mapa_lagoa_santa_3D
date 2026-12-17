@@ -40,6 +40,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 
 - [Túmulo de Peter Lund e colaboradores](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=tumulo&hora=10.2) · passe pelo portão da Rua Caiçara, visite o busto e caminhe até o pequizeiro.
 
+- [Praça Felipe Rodrigues](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=letreiro&hora=10.2) · contorne o coração vermelho e siga pela faixa até o [píer da orla norte](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=embarque&hora=16.4).
+
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
 ## Como o modelo foi feito
