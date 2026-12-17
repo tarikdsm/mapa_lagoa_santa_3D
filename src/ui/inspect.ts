@@ -1,6 +1,6 @@
 import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from 'three'
 import { roadTypes, sources, origins, styles } from '../world/data.ts'
-import { area, type XZ } from '../world/geo.ts'
+import { type XZ } from '../world/geo.ts'
 import { section } from '../world/survey.ts'
 import type { Observer } from '../navigation/observer.ts'
 import type { LagoaSanta } from '../render/city.ts'
@@ -50,14 +50,17 @@ export class Inspector {
     const {nav}=this
     this.target=p
     const {x,z}=p
-    const {gps:g,structure:b,street,water,ground,floor,road,roof,paving}=nav.survey.inspect(x,z)
+    const {gps:g,structure:b,street,water,ground,floor,road,roof,paving,shape,bend}=nav.survey.inspect(x,z)
     const address=street?.road.name||''
     const w=this.city.world
     const tag=b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
     const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
     const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
-    const feature=b&&roof?[
-      row('Uso provável',styles[b.kind]),row('Área da projeção',num(b.size-b.holes.reduce((s,h)=>s+Math.abs(area(h)),0),0)+' m²'),
+    const feature=b&&roof&&shape?[
+      row('Uso provável',styles[b.kind]),row('Área da projeção',num(shape.footprint,0)+' m²'),
+      row('Retângulo envolvente',num(shape.length)+' × '+num(shape.width)+' m'),
+      row('Área do telhado',num(shape.cover,0)+' m²'),
+      row('Volume sobre o solo',num(shape.cubic,0)+' m³'),
       row('Altura de referência',num(b.height)+' m'),
       row('Inclinação no telhado',num(roof.degrees)+'°'),
       row('Contorno',sources[b.source]),row('Altura',origins[b.origin])
@@ -69,9 +72,12 @@ export class Inspector {
       row('Via mais próxima',roadTypes[street.road.kind]),
       row('Distância ao eixo',dist(street.at.distance)),
       row('Largura adotada',num(street.road.width)+' m'),
-      row('Direção do eixo',num(road.bearing)+'° · '+cardinal(road.bearing)),
+      row('Azimute geográfico',num(road.azimuth)+'° · '+cardinal(road.azimuth)),
       row('Rampa nessa direção',num(road.slope)+'% · '+num(road.degrees)+'°'),
-      row('Trecho amostrado',num(road.flat)+' m')
+      row('Trecho amostrado',num(road.flat)+' m'),
+      row('Caimento lateral',num(Math.abs(road.crossfall))+'%'),
+      bend?row('Curva em '+num(bend.span,0)+' m',bend.radius===null?'Quase reto':num(Math.abs(bend.turn))+'° à '+(bend.turn>0?'direita':'esquerda')):'',
+      bend?.radius?row('Raio local aproximado',dist(bend.radius)):''
     ].join(''):''
     const coords=g.lat.toFixed(6)+', '+g.lon.toFixed(6)
     const h=water?water.level+w.meta.origin[2]:floor
@@ -83,10 +89,10 @@ export class Inspector {
       ${water?'':row('Declive do terreno',num(ground.slope)+'%'+score)}
       ${feature}
       <div class="rule"></div>
-      <p>${b?'Forma e acabamento aproximados. A altura de referência pode diferir da altura em cada fachada.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Inclinações locais são estimativas.'}</p>
+      <p>${b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
       <div class="row action">${button('stand','walk','A pé aqui','control')}${button('around','orbit','Orbitar')}</div>
       <div class="row action">${button('start-line','ruler','Medir daqui')}${button('point-file','download','GeoJSON')}</div>
-      <a target="_blank" rel="noopener" class="link" href="${streetUrl(g.lat,g.lon,nav.bearing)}">Abrir no Street View ${icon('external',14)}</a></div>`
+      <a target="_blank" rel="noopener" class="link" href="${streetUrl(g.lat,g.lon,w.coords.trueBearing(x,z,nav.bearing))}">Abrir no Street View ${icon('external',14)}</a></div>`
   }
   report(){
     this.measure=section(this.city.world,this.path)
@@ -158,6 +164,8 @@ export class Inspector {
       const props={nome:a?.name||info.street?.road.name,utm23s:[p.x+w.meta.origin[0],w.meta.origin[1]-p.z],
         superficie_m:info.floor,declive_percentual:info.water?0:info.ground.slope,id:b?.uid??info.water?.id,
         altura_m:b?.height,origem_altura:b&&origins[b.origin],origem:b?sources[b.source]:info.water?'OpenStreetMap':'GEDTM30',
+        area_m2:info.shape?.footprint,telhado_m2:info.shape?.cover,volume_modelo_m3:info.shape?.cubic,
+        azimute_via_graus:info.road?.azimuth,rampa_via_percent:info.road?.slope,raio_curva_m:info.bend?.radius,
         atribuicao:'© OpenStreetMap contributors, Overture Maps Foundation, Google Research, Microsoft · ODbL 1.0'}
       download('lagoa-santa.geojson',JSON.stringify({type:'Feature',geometry,properties:props}))
     }

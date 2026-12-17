@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Lagoa Santa em 3D · Exemplo de integração</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <style>
+    body{background:#10232c;color:#eefaf3;margin:0;font:14px system-ui}
+    canvas{display:block;width:100vw;height:100dvh}
+    section{background:#0f222be8;max-width:calc(100vw - 80px);padding:13px 19px;border-radius:13px;position:fixed;left:18px;top:18px}
+    button{background:#a4ebce;color:#0b2c28;border:none;border-radius:9px;font:inherit;padding:7px 13px;margin-right:4px;cursor:pointer}
+    small{display:block;margin-top:10px} a{color:#b2eed6} p{margin:5px 0 11px}
+  </style>
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+  <section>
+    <b>Lagoa Santa em 3D</b>
+    <p id="info">Carregando o módulo…</p>
+    <button disabled>Iniciar passeio</button>
+    <small>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://github.com/tarikdsm/mapa_lagoa_santa_3D">Dados e créditos</a></small>
+  </section>
+  <script type="module">
+    import * as THREE from 'three'
+    import { createLagoaSanta, Observer, home, neutral, collisionTile, sectors } from './lagoa-santa.mjs'
+    const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true})
+    document.body.appendChild(renderer.domElement)
+    const scene=new THREE.Scene()
+    const info=document.querySelector('#info')
+    const map=await createLagoaSanta({base:'./public/',hour:10.5,progress:(n,label)=>{info.innerText=label}})
+    scene.add(map.root)
+    const nav=new Observer(map.world)
+    const button=document.querySelector('button')
+    const resize=()=>{
+      nav.resize(innerWidth,innerHeight)
+      renderer.setSize(innerWidth,innerHeight)
+    }
+    resize()
+    window.addEventListener('resize',resize)
+    const blocks=sectors(map.world,256)
+    const center=blocks.find(t=>t.x<=0&&t.x+t.width>0&&t.z<=0&&t.z+t.depth>0)
+    const collider=collisionTile(map.world,center)
+    info.textContent=blocks.length+' setores · '+(collider.indices.length/3)+' faces de colisão no setor central'
+    button.disabled=false
+    button.onclick=()=>{
+      if(nav.mode==='tour')nav.go(home,false)
+      else nav.setMode('tour')
+      button.textContent=nav.mode==='tour'?'Voltar à vista geral':'Iniciar passeio'
+    }
+    let last=0
+    renderer.setAnimationLoop(ms=>{
+      nav.update(Math.min(.05,(ms-last)/1000),neutral)
+      last=ms
+      map.update(ms/1000,nav.eye,'medium')
+      map.prepare(renderer,nav.camera)
+      renderer.render(scene,nav.camera)
+    })
+    if(location.search==='?test')window.demo={map,renderer,nav,collider,scene}
+  </script>
+</body>
+</html>

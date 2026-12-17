@@ -47,6 +47,7 @@ export interface Sector {
 
 /** Common geographic batches for WebGL and glTF. */
 export function sectors(w:World,span=512):Sector[]{
+  if(!Number.isSafeInteger(span)||span<=0||span%256!==0)throw RangeError('Use setores múltiplos de 256 m.')
   const {width,depth}=w.meta,cols=Math.ceil(width/span),rows=Math.ceil(depth/span)
   const tiles:Sector[]=[]
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){

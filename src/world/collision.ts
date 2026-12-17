@@ -1,0 +1,74 @@
+import type { World } from './data.ts'
+import type { Sector } from '../render/city.ts'
+import { Batch, Mat } from '../render/batch.ts'
+import { house } from '../render/houses.ts'
+import { terrain, pavement, water } from '../render/surface.ts'
+import { extent } from './geo.ts'
+
+export type CollisionLayer='terrain'|'road'|'curb'|'building'|'water'
+export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
+export type CollisionOptions={terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;water?:boolean}
+export type CollisionTile={
+  positions:Float32Array;indices:Uint32Array;ranges:CollisionRange[]
+  x:number;z:number;width:number;depth:number
+}
+
+/** Mesh collider, independent of GPU visibility and camera streaming.
+ * Coordinate triples are in the common metre space. Each range addresses indices,
+ * never bytes. Tile ownership follows building centre or lake bounding-box centre.
+ * Keep a neighbour margin for buildings spanning two tiles. Use world.lake for triggers. */
+export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):CollisionTile{
+  const {x,z,width,depth}=t
+  const b=new Batch(),ranges:CollisionRange[]=[]
+  let start=0
+  function end(layer:CollisionLayer,id?:string){
+    const count=b.indices.length-start
+    if(count)ranges.push({layer,start,count,id})
+    start=b.indices.length
+  }
+  if(options.terrain!==false){
+    terrain(b,w,x,z,x+width,z+depth,w.meta.step)
+    end('terrain')
+  }
+  if(options.roads!==false){
+    for(const patch of t.paving)if(patch.kind!==6)pavement(b,w,patch)
+    end('road')
+    if(options.curbs!==false){
+      for(const patch of t.paving)if(patch.kind===6)pavement(b,w,patch)
+      end('curb')
+    }
+  }
+  if(options.buildings!==false){
+    for(const building of t.buildings){
+      house(b,building)
+      end('building',building.uid)
+    }
+  }
+  if(options.water)for(const lake of w.lakes){
+    const e=extent(lake.xy)
+    const a=.5*(e.minX+e.maxX),d=.5*(e.minZ+e.maxZ)
+    if(a>=x&&a<x+width&&d>=z&&d<z+depth){
+      water(b,lake)
+      end('water',lake.id)
+    }
+  }
+  const positions=new Float32Array(b.positions)
+  const indices=new Uint32Array(b.indices.length)
+  let n=0
+  for(const range of ranges){
+    const first=n
+    for(let i=range.start;i<range.start+range.count;i+=3){
+      const a=b.indices[i],c=b.indices[i+1],d=b.indices[i+2]
+      const x1=positions[3*c]-positions[3*a],z1=positions[3*c+2]-positions[3*a+2],y1=positions[3*c+1]-positions[3*a+1]
+      const x2=positions[3*d]-positions[3*a],z2=positions[3*d+2]-positions[3*a+2],y2=positions[3*d+1]-positions[3*a+1]
+      const nx=y1*z2-y2*z1,ny=z1*x2-z2*x1,nz=x1*y2-x2*y1
+      if(nx*nx+ny*ny+nz*nz<1.e-16)continue
+      const m=b.surface[4*a+3]
+      const flip=ny<0&&(range.layer==='terrain'||range.layer==='water'||range.layer==='road'||
+        (range.layer==='building'&&(m===Mat.Metal||m===Mat.Ceramic||m===Mat.Slab)))
+      indices[n++]=a;indices[n++]=flip?d:c;indices[n++]=flip?c:d
+    }
+    range.start=first;range.count=n-first
+  }
+  return {x,z,width,depth,positions,indices:indices.subarray(0,n),ranges}
+}

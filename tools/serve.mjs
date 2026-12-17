@@ -5,13 +5,16 @@ import { stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve,sep,extname } from 'node:path'
 
-const root=fileURLToPath(new URL('../dist',import.meta.url))
+const kit=import.meta.url.endsWith('/servir.mjs')
+const root=resolve(fileURLToPath(new URL(kit?'./':'../dist',import.meta.url)))
+if(kit&&!existsSync(resolve(root,'index.html')))throw Error('Exemplo do pacote não encontrado')
 if(!existsSync(resolve(root,'index.html'))){
   const build=spawnSync(process.execPath,[resolve(root,'../node_modules/vite/bin/vite.js'),'build','--base=./'],{stdio:'inherit'})
   if(build.status!==0)process.exit(1)
 }
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8',
- '.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.gz':'application/gzip'}
+ '.json':'application/json','.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2','.gz':'application/gzip',
+ '.mjs':'text/javascript; charset=utf-8','.txt':'text/plain; charset=utf-8'}
 const server=createServer(async (req,res)=>{
   const fail=code=>{res.writeHead(code);res.end()}
   try{

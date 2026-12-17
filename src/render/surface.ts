@@ -1,22 +1,9 @@
-import { ShapeUtils, Vector2 } from 'three'
+import { triangles } from '../world/shell.ts'
 import { Batch, Mat } from './batch.ts'
 import { type Paving, type World, type Lake, type Zone, pavingLifts } from '../world/data.ts'
-import { clamp, type Ring } from '../world/geo.ts'
+import { clamp } from '../world/geo.ts'
 
-export function triangles(p:Ring, holes:Ring[]=[]) {
-  if(p.length===6 && !holes.length) return [[0,1,2]]
-  if(p.length===8 && !holes.length) {
-    const cross=(a:number,b:number,c:number)=>(p[b]-p[a])*(p[c+1]-p[a+1])-(p[b+1]-p[a+1])*(p[c]-p[a])
-    if(cross(0,2,4)*cross(0,4,6)>0) return [[0,1,2],[0,2,3]]
-    return [[0,1,3],[1,2,3]]
-  }
-  const vectors=(r:Ring)=>{
-    const v:Vector2[]=[]
-    for(let i=0;i<r.length;i+=2) v.push(new Vector2(r[i],r[i+1]))
-    return v
-  }
-  return ShapeUtils.triangulateShape(vectors(p),holes.map(vectors))
-}
+export { triangles }
 
 export function terrain(b:Batch,w:World,x0:number,z0:number,x1:number,z1:number,step:number){
   const cols=1+(x1-x0)/step, rows=1+(z1-z0)/step

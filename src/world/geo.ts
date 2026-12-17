@@ -126,6 +126,13 @@ export class Coordinates {
     const [lon,lat]=utm.inverse([this.origin[0]+x,this.origin[1]-z])
     return {lat,lon}
   }
+  /** Heading relative to geographic north, correcting local UTM grid convergence. */
+  trueBearing(x:number,z:number,gridDegrees:number){
+    const {lat,lon}=this.gps(x,z)
+    const n=this.fromGPS(lat+.0001,lon),s=this.fromGPS(lat-.0001,lon)
+    const meridian=Math.atan2(n.x-s.x,s.z-n.z)/rad
+    return ((gridDegrees-meridian)%360+360)%360
+  }
 }
 
 export class Ground {

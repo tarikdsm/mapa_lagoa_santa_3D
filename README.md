@@ -20,6 +20,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Copiar link com posição, ângulos e horário | C |
 | Voltar ao início, ocultar a interface, ver ajuda | R, H e ? |
 
+[Pesquisa, fontes e limites de precisão](docs/pesquisa.md) · [Guia de integração](docs/integracao.md) · [Versões e arquivos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases)
+
 ## Como o modelo foi feito
 
 Há 30.251 volumes construídos, 14 superfícies de água e 452,42 km de eixos mapeados, incluindo vias de acesso e pistas. O relevo de origem tem cerca de 30 m de resolução, interpolado numa malha de 8 m com ajustes nas margens e vias. As alturas de 25.711 edificações usam estimativas orbitais. Formas de telhados, fachadas, vegetação, mobiliário e elementos sem medições são interpretações visuais. O modelo serve para exploração e desenvolvimento de cenas. Obras e levantamentos cadastrais exigem dados de campo.
@@ -37,8 +39,20 @@ npm run dev
 
 `npm test` executa os testes de geometria e navegação. `npm run portable` compila uma versão autônoma em `output/Lagoa-Santa.html`. A versão publicada é gerada de `main` pelo [fluxo do GitHub Pages](.github/workflows/pages.yml).
 
+## Baixar uma versão
+
+O mapa online recebe as atualizações de `main`. Os pacotes são publicados em versões numeradas com somas SHA-256.
+
+| Pacote | Como usar |
+| --- | --- |
+| [Offline](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-Offline.zip) | Extraia o ZIP e abra `Lagoa-Santa.html` no navegador. |
+| [Cena 3D](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-GLB.zip) | Importe o GLB com texturas incorporadas no editor 3D. |
+| [Dados geográficos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-GIS.zip) | Abra o GeoPackage e os GeoTIFF no QGIS. |
+| [Biblioteca Three.js](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-ThreeJS.zip) | Entre em `ThreeJS` e rode `node servir.mjs --open`. O ZIP traz também o pacote de instalação para npm. |
+
 ## Reutilizar o mapa
 
+- [Módulo para Three.js](docs/integracao.md). `npm run kit` gera a biblioteca, os tipos e um exemplo isolado. `npm run test:kit` verifica iluminação, passeio, descarte da cena e uma malha de colisão. Os setores fornecem triângulos de terreno, pavimento e construções em metros.
 - `npm run export` produz `output/GLB/Lagoa-Santa.glb` com texturas incorporadas, terreno, volumes, ruas, guias, copas, água e destaques locais. O acabamento das ruas tem maior detalhe nos pontos de interesse. Materiais em movimento e efeitos de iluminação pertencem ao visualizador.
 - `npm run export -- --compacto` omite guias e detalhes próximos. `--setores` grava também blocos de até 1.024 m, com a mesma origem e um arquivo compartilhado para água e marcos locais.
 - `npm run validate` testa o GLB completo com o validador da Khronos e renderiza com GLTFLoader. O preparo de texturas e os testes visuais usam Chrome ou Chromium via Playwright.
@@ -50,7 +64,7 @@ A [base processada](public/data/) está incluída. Mantenha as atribuições e o
 
 - Eixos, água e localidades © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright) via [Geofabrik](https://download.geofabrik.de/south-america/brazil/sudeste.html). Edificações da [Overture Maps Foundation](https://docs.overturemaps.org/guides/buildings/), Google Open Buildings, Microsoft e OpenStreetMap. Base vetorial derivada disponível sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - Altura e presença estimadas com [Open Buildings Temporal V1](https://sites.research.google/gr/open-buildings/temporal), Google Research, 2023. Uso aproximado com agregações do [CNEFE 2022, IBGE](https://www.ibge.gov.br/estatisticas/sociais/populacao/38734-cadastro-nacional-de-enderecos-para-fins-estatisticos.html).
-- Relevo [GEDTM30](https://zenodo.org/records/15689805), OpenLandMap / OpenTopography. Cena orbital [CBERS-4A WPM, INPE](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/CBERS4A_WPM_PCA_RGB321_20260723_200_138) de 23/07/2026, com registro e cor ajustados. Altura de copa [Meta e WRI](https://registry.opendata.aws/dataforgood-fb-forestsv2/). [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Relevo [GEDTM30](https://doi.org/10.5069/G9BV7DT1), Y.-F. Ho e T. Hengl, 2025, OpenTopography. Cena orbital [CBERS-4A WPM, INPE](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/CBERS4A_WPM_PCA_RGB321_20260723_200_138) de 23/07/2026, com registro e cor ajustados. Altura de copa [High Resolution Canopy Height Maps v2](https://registry.opendata.aws/dataforgood-fb-forestsv2/), Meta e World Resources Institute, 2026, consulta em 17/12/2026. Source imagery for CHM © 2016 Vantor. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Horizon produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - [16 fotos de rua](public/data/360/index.json) © Túllio, 18/01/2026, via [Panoramax](https://panoramax.openstreetmap.fr/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cobrem um trecho rodoviário no sudoeste. O Street View abre em link externo.
-- Materiais, árvores e céus de [Poly Haven](https://polyhaven.com/license), CC0. [Avisos de Three.js, Proj4js, dependências e fontes](public/LICENCAS.txt).
+- Materiais, árvores e céus de [Poly Haven](https://polyhaven.com/license), CC0. [Lista de autores](docs/materiais.md). [Avisos de Three.js, Proj4js, dependências e fontes](public/LICENCAS.txt).

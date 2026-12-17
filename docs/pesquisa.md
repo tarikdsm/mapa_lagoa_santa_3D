@@ -1,0 +1,91 @@
+# Lagoa Santa em 3D · fontes, método e precisão
+
+Pesquisa e consulta de dados em 17 de dezembro de 2026. [Abrir o mapa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/) e [ver o trecho da MG-010](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg).
+
+## A área representada
+
+O retângulo tem 8.960 m de oeste a leste e 5.376 m de norte a sul, totalizando 48,16896 km². Ele engloba a Lagoa Central e a área urbana em torno dela. O horizonte estende o relevo para dar continuidade à paisagem. Só a parte interna tem o conjunto completo de geometria urbana.
+
+| Referência | Valor adotado |
+| --- | --- |
+| Sistema horizontal | WGS 84 / UTM 23S, EPSG 32723 |
+| Limites em metros | E 611968 a 620928, N 7825024 a 7830400 |
+| Origem local | E 616448, N 7827712, H ≈ 738 m |
+| Eixos | X para leste, Y para cima, Z para sul |
+| Malha principal | 1.121 × 673 amostras, passo 8 m, diagonal NO–SE |
+| Escala vertical | 1 unidade = 1 metro, sem exagero vertical |
+| Imagem de contexto | CBERS-4A WPM, 23/07/2026, pixel de 2 m |
+| Altitude do terreno condicionado | Aproximadamente 708 a 956 m |
+| Direções | A cena usa o norte da grade. O inspetor converte o azimute das ruas para norte geográfico. A diferença é próxima de 0,37° no centro. |
+
+As coordenadas GPS são convertidas pela projeção. Coordenadas com seis casas decimais ajudam a encontrar o mesmo ponto. Essa quantidade de dígitos não expressa uma precisão física de centímetros.
+
+## O que existe em Lagoa Santa
+
+A [Prefeitura contratou em 2022 um levantamento aerofotogramétrico](https://www.lagoasanta.mg.gov.br/attachments/article/8788/CONTRATO%20-%20072-2022.pdf#page=14) com previsão de ortofotos urbanas de 10 cm, modelos de terreno e superfície e curvas de nível de 1 m para a escala 1:2.000. Isso indica a existência de uma fonte potencialmente melhor para os desníveis urbanos. O contrato especifica os produtos. Não confirma a sua disponibilidade para redistribuição.
+
+O [catálogo geográfico municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services) expunha serviços e referências a ortofotos na consulta. Não foi identificado um pacote completo do MDT municipal com permissão clara para reutilização no jogo e no repositório público. A [IDE-Sisema](https://geoportal.meioambiente.mg.gov.br/) e os levantamentos regionais da [RMBH](https://www.agenciaminas.mg.gov.br/noticia/regiao-metropolitana-da-capital-tera-mapeamento-em-3d-53350) são referências complementares. O modelo distribuído não inclui os mosaicos municipais.
+
+A localização do Marco Zero é verificável na [Lei Municipal 5.487/2025](https://www.lagoasanta.mg.gov.br/legislacao-leis/category/973-leis-2025?download=32407%3Alei-n-5-487-de-13-de-janeiro-de-2025&start=140#page=1). O par −19,6280166, −43,8880824 corresponde a X ≈ 140,88 m e Z ≈ −1.589,47 m. O teste de projeção também verifica o ponto −19,651771, −43,9077683 da MG-010. O enquadramento de destaque avança cerca de 5,4 m sobre o eixo para mostrar a fachada e o canteiro.
+
+A arquitetura usa como referências públicas a [Matriz e o Centro](https://www.lagoasanta.mg.gov.br/turismo-cultura-o-que-conhecer/centro?showall=1), as [capelas históricas](https://www.lagoasanta.mg.gov.br/turismo-cultura-o-que-conhecer/capelas-historicas?showall=1) e a [orla](https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/). Os detalhes são geometrias desenhadas para a cena. Portas, toldos, placas, ferragens e coberturas têm dimensões estimadas.
+
+## Experiências em outras cidades
+
+| Projeto | Aplicação aqui |
+| --- | --- |
+| [Streets GL](https://github.com/StrandedKitty/streets-gl) | Mostra como usar vetores do OSM para gerar uma cidade navegável no navegador e detalhar objetos por proximidade. |
+| [Worldhood](https://github.com/worldhood/worldhood) | Experimentos com exploração em escala humana e dados urbanos, inclusive de Helsinque. A cena de Lagoa Santa usa uma malha comum para observador, solo e vias. |
+| [City Sample, Epic Games](https://dev.epicgames.com/documentation/unreal-engine/city-sample-project-unreal-engine-demonstration) | Referência de divisão do cenário em setores e uso de diferentes níveis de detalhe para os objetos. |
+| [GlobalBuildingAtlas](https://github.com/zhu-xlab/GlobalBuildingAtlas) | Alternativa global para alturas e sólidos simples. A restrição de uso não comercial dos dados limita sua adoção em projetos de terceiros. Nenhum desses dados foi incorporado. |
+
+Esses trabalhos serviram como referências de abordagem. O código e as malhas da cidade foram construídos neste projeto.
+
+## Produção do mundo
+
+1. **Vias e água.** Extração do [OpenStreetMap, Sudeste](https://download.geofabrik.de/south-america/brazil/sudeste.html) de 16/12/2026. O gerador preserva os nós centrais dos traçados e interpola os intervalos com curvas cúbicas. Antes da quantização, limita a diferença lateral para o segmento original a 45 cm. As coordenadas vetoriais guardam décimos de metro, e a malha do pavimento guarda centímetros. Larguras sem etiqueta usam a categoria e o número de faixas. A ciclovia e o calçadão são deslocamentos estimados do eixo da Avenida Getúlio Vargas.
+2. **Terreno.** A fonte principal é o [GEDTM30 v1.2](https://portal.opentopography.org/datasetMetadata?otCollectionID=OT.082025.4326.1), de Ho e Hengl, 2025, distribuído pelo OpenTopography, com espaçamento de um segundo de arco. O ajuste inclui interpolação cúbica, filtragem suave e uma solução de mínimos quadrados para a inclinação transversal do pavimento. A grade de 8 m dá continuidade à geometria. Detalhes menores que a resolução da fonte continuam incertos. O [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) fornece a paisagem distante e uma comparação independente da superfície, que também contém vegetação e construções.
+3. **Orla e pavimento.** Cada lagoa tem um plano. Para a Central foi adotada a cota de referência de aproximadamente 738 m a partir do produto de superfície. Um corredor suavizado acompanha o perfil longitudinal da orla. A malha se ajusta à borda vetorial nos cruzamentos com as diagonais do terreno. Os triângulos de pavimento são recortados sobre essas mesmas faces, inclusive nos entroncamentos. A geometria sob a água é apenas suporte numérico. A profundidade não foi deduzida. Pequenas pontes e passagens podem acompanhar o terreno sem tabuleiro separado.
+4. **Edificações.** A base da [Overture Maps Foundation](https://docs.overturemaps.org/guides/buildings/) de 16/12/2026 forneceu contornos do OpenStreetMap, Google Open Buildings e Microsoft ML Buildings. O processamento remove duplicações, recorta conflitos e preserva pátios. As lacunas receberam 611 contornos inferidos da presença orbital e três aproximações locais no cruzamento da MG-010. O total é de 30.251 estruturas modeladas. Um galpão pode ser subdividido em várias coberturas, e imóveis vizinhos podem formar um polígono único.
+5. **Volumes.** De cada polígono com suporte suficiente, o gerador toma o percentil 70 de alturas válidas do [Open Buildings 2.5D Temporal V1](https://sites.research.google/gr/open-buildings/temporal), ano de 2023. O produto vem de Sentinel-2 e tem resolução efetiva de 4 m. A máscara exige presença de pelo menos 0,32, altura de pelo menos 2,1 m e quatro células reamostradas cobrindo ao menos 12,5% da projeção. Há 25.711 alturas orientadas por esse produto, uma por informação explícita e 4.539 estimadas por regras locais. A fundação acompanha as cotas baixas e a cobertura tem uma folga mínima sobre o lado alto da implantação. Planos inclinados se encontram em cumeeiras recortadas pelo polígono. A tipologia do telhado é inferida. O volume calcula a integral da diferença entre telhado e solo acima da fundação, sem preencher os pátios. A cúpula da Matriz usa amostragem aproximada.
+6. **Imagem e vegetação.** O [CBERS-4A WPM, INPE](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/CBERS4A_WPM_PCA_RGB321_20260723_200_138) foi recortado, registrado e corrigido em cor. O visualizador alterna a cena com essa imagem drapeada na mesma malha. A cor do chão reduz sombras duplicadas. Do [mapa de altura de copas CHMv2](https://registry.opendata.aws/dataforgood-fb-forestsv2/) extraíram-se 68.795 máximos locais depois de afastar troncos de vias, construções e água. O valor é uma estimativa de copas, não uma contagem botânica. Os produtos são de datas diferentes.
+7. **Uso e rua.** O [CNEFE 2022 do IBGE](https://ftp.ibge.gov.br/Cadastro_Nacional_de_Enderecos_para_Fins_Estatisticos/Censo_Demografico_2022/Arquivos_CNEFE/CSV/Municipio/31_MG/3137601_LAGOA_SANTA.zip) apoia a classificação por concentração de estabelecimentos. Não se distribui um cadastro domiciliar. As fachadas genéricas têm letreiros ilustrativos. Postes, carros, fiação, palmeiras, calçadas e marcações são cenográficos, exceto onde há feição mapeada correspondente.
+
+## Imagens ao nível do solo
+
+Estão incluídos [16 panoramas de Túllio](../public/data/360/index.json), de 18/01/2026, nas duas pistas de um acesso na borda sudoeste. A seleção foi feita com o [catálogo do Panoramax](https://docs.panoramax.fr/federated-catalog/overview/). As imagens são arquivos SD originais com autoria e URL por fotografia. O alinhamento do sentido de rodagem aplica uma compensação visual de cerca de 86° na câmera. O GPS e a orientação da captura têm incerteza. Esse trecho é distinto da esquina em destaque da MG-010. A consulta ao KartaView não forneceu outra sequência útil. Não se confirmou uma cobertura adicional licenciada do Mapillary neste recorte.
+
+As [diretrizes de uso do Google](https://about.google/brand-resource-center/products-and-services/geo-guidelines/) e as [políticas das imagens de rua](https://developers.google.com/maps/documentation/streetview/policies) orientaram a separação das fotos licenciadas e do link externo. A ação Street View usa [Maps URLs](https://developers.google.com/maps/documentation/urls/guide). Não há panoramas, texturas, capturas nem malhas extraídas do Google Maps ou Google Earth no projeto. Os produtos abertos do Google Research são bases distintas.
+
+## Verificação e limites
+
+- A borda vetorial principal mede cerca de 6,47 km. A área de 1,687 km² está na ordem de grandeza descrita no [estudo de Brighenti, UFMG](https://www.rmpcecologia.com/art_pdf/Diss_Ludmila_Brighenti.pdf#page=61). O perímetro da água muda conforme a época e o nível.
+- A ciclovia modelada percorre aproximadamente 6,497 km. O registro de [uma volta a pé na orla](https://pt.wikiloc.com/trilhas-corrida/volta-orla-lagoa-santa-200414837) informa 6,49 km. São verificações de escala e extensão. Altimetria de um trajeto gravado em GPS não certifica as rampas individuais.
+- O pavimento aéreo foi comparado com o cadastro [DECEA / SBLS](https://aisweb.decea.mil.br/index.cfm?amdt=2296&codigo=SBLS&i=aerodromos). O vetor usado tem cerca de 1.827 m contra 1.840 m publicados. A diferença exemplifica a precisão cartográfica disponível.
+- O [Banco de Dados Geodésicos do IBGE](https://geoservicos.ibge.gov.br/geoserver/CGED/ows?service=WFS&version=1.0.0&request=GetCapabilities) retornou poucas referências de nível antigas no recorte. As cotas normais de Imbituba e as coordenadas históricas não são equivalentes à amostragem de um MDT global. Houve diferenças locais de vários metros. Não se aplicou uma correção global forçada a partir desses pontos.
+- Os testes automatizados conferem áreas, furos, inclinações, continuidade da água, rampas, volumes sobre terrenos inclinados, índices de colisão, movimento e coordenadas. Eles validam a consistência interna do modelo.
+
+Para elevar a precisão física, o insumo mais relevante seria o MDT municipal georreferenciado com referências horizontal e vertical e termos de reutilização. A incorporação exige conferir o registro com pontos independentes, reprojetar, respeitar as quebras de talude e refazer terreno, pavimentos e fundações em conjunto. Para as fachadas, sequências próprias ou licenciadas com sobreposição fotográfica e pontos de controle permitem reconstrução local. Uma única imagem de rua não determina a profundidade de um quarteirão.
+
+## Como refazer o processamento
+
+A distribuição inclui os dados compactados. Para executar o mapa, basta seguir o [guia inicial](../README.md). Para reconstruir as bases a partir das fontes use Python 3.11, Node.js 26, Chrome ou Chromium e internet. A partir da raiz, em um ambiente virtual, execute na ordem a seguir.
+
+```sh
+npm ci
+python -m pip install -r tools/requirements.txt
+python tools/obter.py
+python tools/extrair_osm.py
+python tools/amostras.py
+python tools/cidade.py
+python tools/pavimento.py
+python tools/panoramas.py
+python tools/materiais.py
+node tools/cozer.mjs
+npm run thumbs
+npm run check
+npm test
+npm run portable
+```
+
+Os arquivos brutos e intermediários ficam em `.cache/`. Reserve alguns GB. O PBF do Sudeste sozinho tem cerca de 860 MB. As consultas de edifícios usam as extensões `httpfs` e `spatial` do DuckDB. Versões datadas de catálogos remotos podem ser retiradas ou migradas. Para trocar uma edição, confira a partição espacial, a soma de verificação, a atribuição e a licença. Depois de trocar insumos, invalide o cache dos produtos correspondentes. O ambiente de publicação do GitHub Pages utiliza os resultados em `public/` sem acessar esses serviços.

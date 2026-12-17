@@ -1,7 +1,9 @@
 """Open GIS exports from the portable city. No raw download or external service needed."""
 from pathlib import Path
+import csv
 import gzip
 import json
+import subprocess
 import numpy as np
 import pyogrio
 import pyogrio.raw
@@ -61,6 +63,15 @@ def layer(name, kind, shapes, attrib, credit=BASE, geojson=False):
 
 def vectors():
     roofs = CITY['buildings']
+    measurements = {}
+    if Path('node_modules/tsx').is_dir():
+        subprocess.run(['node','--import','tsx','tools/medidas.ts'],check=True)
+        with (DEST/'volumes.csv').open('r',encoding='utf8') as file:
+            entries = list(csv.DictReader(file))
+        assert [b[8] for b in roofs]==[r['identificador'] for r in entries]
+        measurements = {k:[float(r[k]) for r in entries] for k in entries[0] if k!='identificador'}
+    else:
+        print('Execute npm ci antes para incluir também os volumes calculados com o telhado 3D.')
     shapes = [sh.Polygon(xy(a[0]),[xy(r) for r in a[9]]) for a in roofs]
     bounds = sh.bounds(shapes)
     x,z = (bounds[:,0]+bounds[:,2])*.5,(bounds[:,1]+bounds[:,3])*.5
@@ -76,7 +87,7 @@ def vectors():
         'fonte_altura':[HEIGHTS[a[4]] for a in roofs], 'altura_ref_m':h,
         'area_planta_m2':np.round(sh.area(shapes),2), 'solo_centro_m':terrain.round(3),
         'fundacao_m':(low-.7).round(3), 'topo_ref_m':np.maximum(terrain+h,high+2.18).round(3),
-        'acabamento':[['telha','chapa','laje'][a[3]] for a in roofs]
+        'acabamento':[['telha','chapa','laje'][a[3]] for a in roofs], **measurements
     },geojson=True)
     roads = CITY['roads']
     shapes = [sh.LineString(xy(r[6])) for r in roads]

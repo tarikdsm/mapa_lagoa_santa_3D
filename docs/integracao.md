@@ -1,0 +1,61 @@
+# Lagoa Santa em 3D para Three.js
+
+O módulo funciona sem a interface do navegador da cidade. Ele usa coordenadas locais em metros, com X para leste, Y para cima e −Z para norte. A versão testada de Three.js é 0.187.0.
+
+## Exemplo pronto
+
+Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/ThreeJS` e o pacote `.tgz` para instalação local. Na pasta ThreeJS, execute `node servir.mjs --open`. A página usa uma cena independente, com um botão para iniciar o passeio. O servidor atende somente em 127.0.0.1.
+
+## Usar com um projeto existente
+
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.1.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+
+```ts
+import * as THREE from 'three'
+import { createLagoaSanta, Survey, sectors, collisionTile } from 'lagoa-santa-3d'
+
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.06, 21000)
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true })
+renderer.setSize(innerWidth, innerHeight)
+document.body.appendChild(renderer.domElement)
+
+const city = await createLagoaSanta({ base: '/lagoa/', hour: 13.8 })
+scene.add(city.root)
+const survey = new Survey(city.world)
+const target = city.world.coords.fromGPS(-19.651771, -43.9077683)
+const h = survey.floor(target.x, target.z)
+camera.position.set(target.x, h + 2.6, target.z)
+camera.rotation.set(-0.023, -0.97, 0, 'YXZ')
+
+renderer.setAnimationLoop(ms => {
+  city.update(ms / 1000, camera.position, 'high')
+  city.prepare(renderer, camera)
+  renderer.render(scene, camera)
+})
+
+const tiles = sectors(city.world, 256)
+const tile = tiles.find(t =>
+  target.x >= t.x && target.x < t.x + t.width &&
+  target.z >= t.z && target.z < t.z + t.depth
+)!
+const mesh = collisionTile(city.world, tile)
+console.log(mesh.positions, mesh.indices, mesh.ranges)
+```
+
+## Sistema de coordenadas e colisão
+
+A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EPSG 32723. A vertical usa uma cota local estimada de 738 m. A origem fica próxima da Lagoa Central. Uma câmera ou cápsula precisa receber sua altura acima do piso.
+
+- `world.coords.fromGPS(lat, lon)` e `world.coords.gps(x, z)` convertem coordenadas. `world.coords.trueBearing(x, z, angulo)` converte o azimute da grade para norte geográfico.
+- `world.terrain.y(x,z)` interpola a mesma face triangular que o renderizador. `survey.floor` considera também o pavimento e a água. Use `world.lake` para volumes de água. Não há batimetria.
+- `world.building` e `world.surface` consultam projeções poligonais e alturas. `measureBuilding` integra a envoltória acima do terreno. `grade`, `curvature` e `section` fornecem inclinação, curvatura e perfil.
+- `collisionTile` devolve vértices XYZ em `Float32Array`, triângulos em `Uint32Array` e intervalos de índices por camada. As posições são absolutas no espaço local da cidade. Nenhuma translação adicional deve ser aplicada ao bloco. Carregue o setor vizinho também, pois a atribuição de cada construção usa o centro de seus limites.
+- A colisão inclui terreno, pavimento, guias, paredes e planos principais dos telhados. Há uma opção `{ water: true }` para incluir os planos de água. Ornamentos, copas e detalhes de fachada são visuais. A cúpula e a torre da Matriz precisam de colisores específicos se o jogo permitir escalada.
+- Setores são múltiplos de 256 m. Para uma cena com física, gere colisores estáticos por proximidade e descarte-os ao sair da área. Evite gerar uma malha para a cidade inteira em cada quadro. Um controlador para terreno plano precisa ser adaptado para inclinações, quinas, degraus e contato com superfícies oblíquas.
+
+## Ciclo de vida
+
+Use `city.update(segundos, camera.position, qualidade)` com `low`, `medium`, `high` ou `ultra`, seguido de `city.prepare(renderer,camera)` para sombras e reflexos. A raiz deve ficar sem rotação, escala ou deslocamento. Use uma PerspectiveCamera sem transformação herdada. `city.setWeather(tempestade, noite)` aceita valores de 0 a 1. `city.setHour(horaDecimal)` simula a iluminação diurna. `city.setContours(true)` exibe isolinhas. Ao sair, pare o ciclo e chame `city.dispose()`. Libere também a física criada pela aplicação hospedeira.
+
+Para distribuir a cena, mantenha os créditos visíveis do [OpenStreetMap](https://www.openstreetmap.org/copyright), as [atribuições das demais fontes](https://github.com/tarikdsm/mapa_lagoa_santa_3D#dados-e-créditos) e o acesso à base vetorial derivada. As 16 fotos são de Túllio via Panoramax sob CC BY-SA 4.0. O arquivo `public/LICENCAS.txt` acompanha o pacote.

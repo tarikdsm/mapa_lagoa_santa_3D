@@ -1,65 +1,20 @@
 import type { Building,World } from '../world/data.ts'
-import { MATRIZ, ROSARIO, profile, roofAt, type Face } from '../world/roofs.ts'
+import { MATRIZ, ROSARIO, profile, roofAt } from '../world/roofs.ts'
 import { clamp, inside, random, type Ring } from '../world/geo.ts'
 import { Batch, Frame, Mat, tint, type V } from './batch.ts'
-import { triangles } from './surface.ts'
+import { roofMesh } from '../world/shell.ts'
 
 const stucco=[0xf0e1ca,0xe1ddcd,0xece5d8,0xdcd6c9,0xb2b09f,0xb7c9c2,0xe4b584,0xceb59e,0xe6d59f,0xa1b4be,0xece0d1,0xf5edde,0xd2b099,0xa2af94,0xd6cec6,0xeddfc9]
 const grays=[0xc3c3bd,0xe5e7e6,0xe2dbce,0xdbcfba,0xd1cdc1,0xbfbdb2,0xa3adb2,0x929292]
 const clay=[0xb9623a,0xad5c41,0xb76e51,0xa65942,0x954f35,0x965438,0xb66943,0xc77b51]
 const sheets=[0xbfbab0,0xcac8c1,0xaaa9a5,0x9c9990,0x848583,0x9c9991,0xadaca5,0xe1daca]
 const paint=[0x9e3831,0x305066,0x537565,0xab6432,0x5a6954,0x3e5b74,0xd7a04f,0x665042,0x263f4a,0x1a5957]
-type P=[number,number]
-
-function clip(a:P[],f:Face,g:Face){
-  // Keep the half-plane where f is below g, adding the exact ridge intersection.
-  const out:P[]=[]
-  const gap=(p:P)=>(g.nx-f.nx)*p[0]+(g.nz-f.nz)*p[1]+g.d-f.d
-  let q=a[a.length-1],v=gap(q)
-  for(const p of a){
-    const u=gap(p)
-    if((u<0)!==(v<0)){
-      const t=v/(v-u)
-      out.push([q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t])
-    }
-    if(u>=0)out.push(p)
-    q=p;v=u
-  }
-  return out
-}
-
 export function roof(batch:Batch,b:Building) {
   const {planes,dx,dz}=profile(b)
-  const p=b.holes.length?b.xy.concat(...b.holes):b.xy
   const color=b.roof===0?clay[b.seed%8]:b.roof===1?tint(sheets[b.seed%8],1.12):sheets[(b.seed>>5)%8]
   const mat=b.roof===0?Mat.Ceramic:planes.length===1 && b.roof===2?Mat.Slab:Mat.Metal
   const add=(x:number,z:number,h:number)=>batch.point(x+b.x,h,z+b.z,color,mat,x*dx+z*dz,z*dx-x*dz)
-  const faces=triangles(b.xy,b.holes)
-  if(planes.length===1){
-    const base=batch.count
-    for(let i=0;i<p.length;i+=2) add(p[i]-b.x,p[i+1]-b.z,planes[0].d)
-    for(const [i,j,k] of faces) batch.indices.push(base+i,base+k,base+j)
-    return
-  }
-  // Clip each triangle, rather than the convex hull, so notches and courtyards survive.
-  for(const face of faces){
-    const tri=face.map((v):P=>[p[2*v]-b.x,p[2*v+1]-b.z])
-    for(const f of planes){
-      let poly=tri
-      for(const g of planes) if(f!==g && poly.length>=3) poly=clip(poly,f,g)
-      if(poly.length<3) continue
-      const first=batch.count
-      for(const [x,z] of poly)add(x,z,f.nx*x+f.nz*z+f.d)
-      for(let j=2;j<poly.length;j++){
-        const a=poly[0],v=poly[j-1],u=poly[j]
-        const signed=(v[0]-a[0])*(u[1]-a[1])-(u[0]-a[0])*(v[1]-a[1])
-        if(Math.abs(signed)>.00001) {
-          if(signed>0)batch.indices.push(first,first+j,first+j-1)
-          else batch.indices.push(first,first+j-1,first+j)
-        }
-      }
-    }
-  }
+  roofMesh(b,add,batch.indices)
 }
 
 function sides(batch:Batch,b:Building,p:Ring,c:number,style:number){

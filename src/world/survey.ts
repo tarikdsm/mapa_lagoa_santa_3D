@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { Ground, clamp, closest, lengths, along, rad, type XZ } from './geo.ts'
 import { pavingLifts, type Paving, type World, type Road, type Building } from './data.ts'
 import { profile, roofAt, MATRIZ, iconicTop } from './roofs.ts'
+import { measureBuilding } from './metrics.ts'
 
 const mod360=(a:number)=>(a%360+360)%360
 
@@ -31,11 +32,30 @@ export function roofGrade(b:Building,x:number,z:number){
 
 export function streetGrade(w:World,road:Road,s:number,span=12){
   const a=along(road.xy,road.distance,s-span*.5),b=along(road.xy,road.distance,s+span*.5)
-  const flat=Math.max(.01,Math.hypot(a.x-b.x,a.z-b.z))
+  const flat=Math.max(.01,Math.min(road.length,s+span*.5)-Math.max(0,s-span*.5))
   const delta=w.terrain.y(b.x,b.z)-w.terrain.y(a.x,a.z)
   const at=along(road.xy,road.distance,s)
   const bearing=mod360(Math.atan2(at.dx,-at.dz)/rad)
-  return {delta,flat,slope:delta/flat*100,degrees:Math.atan2(delta,flat)/rad,bearing}
+  const side=(v:number)=>w.terrain.y(at.x-v*at.dz,at.z+v*at.dx)
+  const crossfall=(side(road.width*.5)-side(-road.width*.5))*100/road.width
+  const azimuth=w.coords.trueBearing(at.x,at.z,bearing)
+  return {delta,flat,slope:delta/flat*100,degrees:Math.atan2(delta,flat)/rad,bearing,azimuth,crossfall}
+}
+
+/** Signed change of bearing and local circumradius at three equal arc stations.
+ * Return no radius for an end point or a nearly straight (quantized) line. */
+export function curvature(road:Road,s:number,leg=18){
+  const d=Math.min(leg,s,road.length-s)
+  if(d<2.5)return
+  const pos=(v:number)=>along(road.xy,road.distance,v)
+  const a=pos(s-d),b=pos(s),c=pos(s+d)
+  const u=b.x-a.x,v=b.z-a.z,p=c.x-b.x,q=c.z-b.z
+  const ab=Math.hypot(u,v),bc=Math.hypot(p,q),ac=Math.hypot(c.x-a.x,c.z-a.z)
+  if(Math.min(ab,bc,ac)<1.e-5)return
+  const det=u*q-v*p
+  const turn=Math.atan2(det,u*p+v*q)/rad
+  const radius=Math.abs(turn)<Math.max(1.15,10/d)?null:(ab*bc*ac)/(2*Math.abs(det))
+  return {turn,radius,span:d*2}
 }
 
 type Bin={patch:Paving; start:number}
@@ -131,6 +151,8 @@ export class Survey {
     const street=w.road(x,z,70)
     const floor=(water?water.level:w.terrain.y(x,z))+w.meta.origin[2]
     return {x,z,gps,structure,water,street,floor,ground:grade(w.terrain,x,z),paving:this.pavingAt(x,z),
+      shape:structure&&measureBuilding(w.terrain,structure),
+      bend:street&&curvature(street.road,street.at.at),
       road:street&&streetGrade(w,street.road,street.at.at),
       roof:structure&&roofGrade(structure,x,z)}
   }
