@@ -51,6 +51,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | --- | ---: | ---: |
 | [Capela do Rosário · do portão ao altar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rosario&hora=10.3) | 35 m | 28 s |
 | [Matriz · escadaria, cúpula e presbitério](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=matriz&hora=10.8) | 45 m | 36 s |
+| [Igreja de São Sebastião · portal, nave e vitrais](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=sebastiao&hora=15.47) | 50 m | 41 s |
 | [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
 | [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
@@ -107,6 +108,8 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [Transamerica](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=transamerica&hora=14.4) · Atravesse a torre de vidro, visite a [suíte](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=suite) e acompanhe o nascer do sol na [cobertura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=parapeito&hora=7.4).
 
 - [Feira Lagoa Artesanta](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=feira&hora=10) · veja a [curva dos toldos verdes](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=toldos&hora=11.8), entre nas passagens e compare com a [avenida livre](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=toldos&feira=0&hora=11.8). Use **L** para ligar e desligar a feira.
+
+- [São Sebastião da Várzea](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=sebastiao&hora=15.47) · caminhe sob as duas torres, entre os bancos e até os vitrais da [nave lateral](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=vitrais).
 
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 

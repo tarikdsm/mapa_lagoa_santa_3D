@@ -154,6 +154,12 @@ A [divulgação da mudança de local pela Prefeitura](https://www.lagoasanta.mg.
 
 O modelo usa as duas interseções e a geometria do eixo da via. A inclinação e a orientação mudam ao longo de cerca de 250 m. Dois alinhamentos de barracas deixam um corredor central e passagens laterais para a orla. A distribuição das bancas, as dimensões e os produtos são interpretações. A contagem é histórica. As estamparias, as pequenas pinturas, os letreiros e a marca nas saias foram desenhados para esta cena. A tecla **L** permite abrir a camada **Feira de domingo** ou deixar a rua livre. O horário da iluminação é independente da montagem virtual.
 
+## Igreja de São Sebastião na Várzea
+
+A [Arquidiocese de Belo Horizonte](https://arquidiocesebh.org.br/regiao-rensc/a-regiao/foranias-e-paroquias/) localiza a paróquia na Rua Melo Viana. O [registro fotográfico de Lagoa Santa](https://www.lagoasanta.com.br/agosto/igrejas1.htm) distingue a igreja da Várzea da homônima de Campinho. A fachada tem duas torres quadradas, telhados piramidais com cruzes, venezianas altas, três janelas sobre a entrada e pequenas aberturas sobre a faixa horizontal. O portal e as janelas foram construídos com arcos de dois centros e profundidade nas ombreiras. A [vista aérea municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7828_616_Rev_01/MapServer) serviu para conferir a orientação, as duas pontas dos campanários e as águas dos telhados na esquina com a Rua São Sebastião.
+
+O modelo substitui dois contornos contíguos que se sobrepunham à nave na reconstrução. Alturas, recuos e degraus são estimados. Os vitrais coloridos, as arcadas internas, os bancos, as luminárias e o presbitério são interpretações para a visita virtual. O percurso começa na esquina, cruza o portal, se aproxima do altar e termina na lateral. Também é possível percorrer o corredor oposto e voltar pela porta principal.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

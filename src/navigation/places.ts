@@ -95,6 +95,10 @@ export const featured:Place[]=[
   {id:'paineis',name:'Pinturas da lagoa',topic:'Feira · Arte e tecidos',view:{mode:'walk',x:-337.949,z:-1276.142,yaw:-107.972,pitch:-10,distance:1.72,fov:53}},
   {id:'quitandas',name:'Quitandas de Minas',topic:'Feira · Pão de queijo e doces',view:{mode:'walk',x:-322.416,z:-1160.549,yaw:-221.528,pitch:-12,distance:1.72,fov:53}},
   {id:'toldos',name:'Curva da feira',topic:'Av. Getúlio Vargas · Vista aérea',view:{mode:'fly',x:-334.614,z:-1221.403,yaw:137.228,pitch:-19,distance:9.573,fov:57}},
+  {id:'sebastiao',name:'Igreja de São Sebastião',topic:'Melo Viana · Várzea',aliases:['paróquia são sebastião','capela de são sebastião','igreja da várzea'],view:{mode:'walk',x:310.771,z:-372.104,yaw:27.851,pitch:16.32,distance:1.72,fov:57.16}},
+  {id:'arcos',name:'Arcos da nave',topic:'São Sebastião · Nave central',view:{mode:'walk',x:320.553,z:-389.889,yaw:77.088,pitch:10.8,distance:1.72,fov:65.6}},
+  {id:'vitrais',name:'Vitrais da Várzea',topic:'São Sebastião · Corredor lateral',view:{mode:'walk',x:333.096,z:-386.609,yaw:317.391,pitch:-5,distance:1.72,fov:73}},
+  {id:'torres',name:'Torres de São Sebastião',topic:'Várzea · Vista aérea',view:{mode:'fly',x:304.399,z:-366.693,yaw:41.212,pitch:-27,distance:23.21,fov:40}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

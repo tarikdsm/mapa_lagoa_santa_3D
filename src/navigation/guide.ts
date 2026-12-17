@@ -93,6 +93,13 @@ export const guide:Record<string,Chapter>={
     access:'Pátio e escadas laterais no modelo',
     source:'https://revistacasaejardim.globo.com/curiosidades/noticia/2023/04/clube-mineiro-cria-torre-uaiffel-replica-do-monumento-frances-e-causa-burburinho-na-web.ghtml'
   },
+  sebastiao:{
+    name:'Igreja de São Sebastião',area:'Várzea · Rua Melo Viana',stops:['sebastiao','arcos','vitrais','torres'],
+    summary:'Veja as duas torres da esquina. Suba os degraus, atravesse o portal e siga o corredor central. Pouco antes do altar, vire à direita para passar sob os arcos e ver os vitrais.',
+    description:'A foto do acervo local mostra as torres quadradas, as aberturas em ponta e as cruzes sobre os telhados. A vista aérea confirma a implantação na esquina da Rua São Sebastião. Os interiores, a ornamentação e as alturas são interpretações feitas para o passeio virtual.',
+    access:'Portal, nave e dois corredores laterais',
+    source:'https://www.lagoasanta.com.br/agosto/igrejas1.htm'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

@@ -5,6 +5,7 @@ import { collisionTile } from '../src/world/collision.ts'
 import { sectors } from '../src/render/city.ts'
 import { iateWalk } from '../src/render/sites/iate.ts'
 import { sites } from '../src/render/sites/index.ts'
+import { parishPoint } from '../src/render/sites/sebastiao.ts'
 import { chapelPoint } from '../src/render/sites/rosario.ts'
 import { gardenPoint } from '../src/render/sites/necropolis.ts'
 import { felipePoint } from '../src/render/sites/felipe.ts'
@@ -354,6 +355,21 @@ test('o mesmo raio distingue a suíte, a laje de cobertura e o teto do terraço'
   const step=.001,n=c.normal
   const predicted=c.elevation-step*(n.x+n.z)/n.y
   assert.ok(Math.abs(predicted-s.landmark(-479.1+step,-1459.25+step)!.elevation)<1e-5)
+})
+
+test('as duas naves laterais de São Sebastião comunicam com o portal e o altar',()=>{
+  for(const k of [-1,1]){
+    const path=[[0,9],[0,-14.158],[k*5.666,-14.158],[k*5.726,-17.34],[k*5.726,-4.978]]
+      .map(([u,v])=>parishPoint(u,v))
+    route(path,.208)
+    route(path.reverse(),.208)
+    for(const [u,v] of [[2.024,-3.851],[4.15,-6.566],[5.8,-1.4],[7.3,-8.312],[0,-16.54]]){
+      const [x,,z]=parishPoint(k*u,v)
+      assert.equal(s.canStand(x,z),false)
+    }
+    const [x,,z]=parishPoint(k*5.863,-1.764)
+    assert.ok(s.landmark(x,z)!.elevation>s.floor(x,z)+15)
+  }
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

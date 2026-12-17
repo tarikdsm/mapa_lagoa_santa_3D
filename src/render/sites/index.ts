@@ -21,6 +21,7 @@ import { esuites } from './esuites.ts'
 import { lagoon } from './lagoon.ts'
 import { atlantica } from './atlantica.ts'
 import { feira } from './feira.ts'
+import { sebastiao } from './sebastiao.ts'
 
 export class Landmark extends Packed {
   readonly key:string
@@ -71,6 +72,7 @@ export function sites(w:World){
   make('lagoon','Lagoon Prime e terraço',-1568.7,167.4,lagoon)
   make('atlantica','Transamerica Lagoa Santa',-1570,-105,atlantica)
   make('feira','Feira Lagoa Artesanta',-328.61,-1198.638,feira,fairAccess)
+  make('sebastiao','Igreja de São Sebastião',327,-390.514,sebastiao)
   const collection={models,access,fairAccess}
   cache.set(w,collection)
   return collection
