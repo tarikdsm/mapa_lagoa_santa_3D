@@ -1,0 +1,107 @@
+import { CanvasTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, Texture } from 'three'
+import type { FileSource } from '../world/data.ts'
+
+declare global {
+  interface Window { __lagoa?:Record<string,string> }
+}
+
+export function fileReader(base:string):FileSource {
+  return async path=>{
+    const embedded=window.__lagoa?.[path]
+    if(embedded!==undefined){
+      const raw=atob(embedded), out=new Uint8Array(raw.length)
+      for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i)
+      return out.buffer
+    }
+    const response=await fetch(new URL(path,base))
+    if(!response.ok) throw Error('Falha ao abrir '+path+' ('+response.status+')')
+    return response.arrayBuffer()
+  }
+}
+
+export async function picture(read:FileSource,path:string) {
+  const bytes=await read(path)
+  const url=URL.createObjectURL(new Blob([bytes],{type:path.endsWith('jpg')?'image/jpeg':'image/webp'}))
+  const img=new Image()
+  try{
+    img.src=url
+    await img.decode()
+    return img
+  } finally { URL.revokeObjectURL(url) }
+}
+
+export function texture(img:HTMLImageElement,mip=true){
+  const t=new Texture(img)
+  t.generateMipmaps=mip
+  t.minFilter=mip?LinearMipmapLinearFilter:LinearFilter
+  t.magFilter=LinearFilter
+  t.anisotropy=4
+  t.needsUpdate=true
+  return t
+}
+
+const shops=[
+  ['PÃO & PROSA','PADARIA   •   CAFÉ'],['MINEIRINHA','MERCEARIA'],['DROGARIA','CUIDAR BEM'],['OFICINA','MECÂNICA GERAL'],
+  ['PONTO CERTO','MATERIAIS DE CONSTRUÇÃO'],['CASA VERDE','PLANTAS & JARDIM'],['SABOR DE MINAS','ALMOÇO • MARMITEX'],
+  ['HORTIFRUTI','DO CAMPO'],['LAVANDERIA','LAGOAS'],['CAFÉ DA TARDE','PÃO DE QUEIJO'],['AUTO CENTER','PNEUS E SERVIÇOS'],
+  ['ESTAÇÃO','BARBEARIA'],['PAPELARIA','LÁPIS DE COR'],['MERCADINHO','HORTIFRUTI • BEBIDAS'],['DA VILA','CHOPERIA & GRILL'],
+  ['AÇAÍ','SORVETES   •   SUCOS'],['DENTAL','ODONTOLOGIA'],['MIX','DEPÓSITO DE BEBIDAS'],['FERRAGENS','ELÉTRICA E HIDRÁULICA'],
+  ['ÓTICA','CENTRAL'],['LAGOA PET','BANHO E TOSA'],['RESTAURANTE','COMIDA CASEIRA'],['VITRINE','MODA FEMININA'],
+  ['BOM SABOR','LANCHONETE'],['IGREJA UNIDA','LAGOA SANTA  •  MINAS GERAIS'],['DISTRIBUIDORA','DO PAULINHO'],
+  ['LAGOA SANTA','IMÓVEIS'],['TAKONO','FERRAGENS'],['TEMOS GELO','BEBIDAS GELADAS'],['R. Francisco Botelho','LAGOA SANTA'],
+  ['Av. Getúlio Vargas','ORLA DA LAGOA'],['LAGOA SANTA','MINAS GERAIS'],
+  ['PARE',''],['MG-010','CENTRO   ↑'],['CICLOVIA','COMPARTILHE A VIA'],['30','km/h'],
+  ['PRAÇA FELIPE RODRIGUES','MARCO ZERO'],['LAGOA CENTRAL','LAGOA SANTA  •  MG'],['OLHOS D’ÁGUA','LAGOA SANTA'],['NILO FIGUEIREDO','MG-010'],
+  ['13',''],['31',''],['HOTEL','HOSPEDAGEM'],['IGREJA','MATRIZ'],['PÃO TOTAL','PADARIA'],['ORLA','6 km'],['TÁXI',''],['ÔNIBUS','']
+]
+
+function lettering(){
+  const canvas=document.createElement('canvas')
+  canvas.width=2048; canvas.height=2048
+  const c=canvas.getContext('2d')!
+  c.fillStyle='#ffffff'
+  c.textAlign='center';c.textBaseline='middle'
+  for(let i=0;i<shops.length;i++){
+    const [title,line]=shops[i]
+    const x=256+i%4*512,y=Math.floor(i/4)*160
+    c.font='900 '+(line?77:100)+'px Arial, sans-serif'
+    c.fillText(title,x,y+(line?60:84),464)
+    if(line){
+      c.font='bold 35px Arial, sans-serif'
+      c.fillText(line,x,y+121,444)
+    }
+  }
+  const t=new CanvasTexture(canvas)
+  t.anisotropy=8
+  return t
+}
+
+const groundNames=['asphalt_02','asphalt_05','grass_ground','sparse_grass','concrete_pavers','concrete_pavement_02',
+                   'clay_roof_tiles_02','ceramic_roof_01','grey_plaster_03','clay_block_wall','cracked_red_ground','palm_tree_bark']
+async function surfaces(read:FileSource) {
+  const bytes=512*512*4
+  const layers=new Uint8Array(bytes*groundNames.length)
+  const c=document.createElement('canvas')
+  c.width=c.height=512
+  const ctx=c.getContext('2d',{willReadFrequently:true})!
+  await Promise.all(groundNames.map(async (n,i)=>{
+    const p=await picture(read,'arte/'+n+'.webp')
+    ctx.drawImage(p,0,0)
+    layers.set(ctx.getImageData(0,0,512,512).data,i*bytes)
+  }))
+  const tex=new DataArrayTexture(layers,512,512,groundNames.length)
+  tex.magFilter=LinearFilter;tex.minFilter=LinearMipmapLinearFilter
+  tex.generateMipmaps=true;tex.wrapS=tex.wrapT=RepeatWrapping
+  tex.needsUpdate=true;tex.anisotropy=4
+  return tex
+}
+
+export async function assets(read:FileSource) {
+  const [tiles,sky,dusk,base,sat,far,trees]=await Promise.all([
+    surfaces(read),picture(read,'arte/dia.webp'),picture(read,'arte/tarde.webp'),picture(read,'data/solo.webp'),
+    picture(read,'data/cbers.webp'),picture(read,'data/horizonte.webp'),picture(read,'arte/copas.webp')])
+  const day=texture(sky),evening=texture(dusk)
+  day.wrapS=evening.wrapS=RepeatWrapping
+  return {tiles,day,evening,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),sign:lettering()}
+}
+export type Assets=Awaited<ReturnType<typeof assets>>

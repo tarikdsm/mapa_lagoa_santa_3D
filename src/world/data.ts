@@ -1,4 +1,5 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
+import { roofAt } from './roofs.ts'
 
 export type Quality = 'low'|'medium'|'high'|'ultra'
 export const styles = ['Casa','Edifício','Comércio','Galpão','Igreja','Instituição','Hotel','Cobertura']
@@ -142,7 +143,8 @@ export class World {
   }
   surface(x:number,z:number) {
     const y=this.floor(x,z)
-    return Math.max(y,this.building(x,z)?.top??-Infinity)
+    const b=this.building(x,z)
+    return b?Math.max(y,roofAt(b,x,z)):y
   }
 }
 

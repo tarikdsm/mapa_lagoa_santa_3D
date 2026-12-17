@@ -56,10 +56,13 @@ def sides(sidewalk):
         return
     # Do not extrude artificial walls at the edge of a sector.
     g = sh.segmentize(sh.boundary(sidewalk), 2.0)
-    arr, geom = sh.get_coordinates(g, return_index=True)
+    # A MultiLineString is a single object to get_coordinates. Split every ring
+    # before pairing vertices so kerbs never connect two different blocks.
+    arr, geom = sh.get_coordinates(sh.get_parts(g), return_index=True)
     a,b = arr[:-1],arr[1:]
     same_border = np.any(((a==0) & (b==0)) | ((a==TILE)&(b==TILE)),axis=1)
-    ok = (geom[:-1]==geom[1:]) & ~same_border
+    ok = (geom[:-1]==geom[1:]) & ~same_border & np.any(a!=b,axis=1)
+    assert np.all(np.linalg.norm(a[ok]-b[ok],axis=1)<2.02)
     return np.rint(np.stack((a[ok],b[ok]),axis=1)*100).astype(np.int32)
 
 

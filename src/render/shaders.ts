@@ -1,0 +1,289 @@
+import { BackSide, DoubleSide, ShaderMaterial } from 'three'
+import { atmosphere, heavens, shadowRead, type Lighting } from './light.ts'
+
+const vertex=`
+#include <common>
+#include <logdepthbuf_pars_vertex>
+attribute vec4 surface;
+varying vec3 vPos, vNorm;
+varying vec2 vUv;
+flat varying vec4 vStyle;
+void main(){
+  vStyle=vec4(surface.rgb/255.,surface.a);
+  vPos=(modelMatrix*vec4(position,1.)).xyz;
+  vNorm=mat3(modelMatrix)*normal;
+  vUv=uv;
+  gl_Position=projectionMatrix*viewMatrix*vec4(vPos,1.);
+  #include <logdepthbuf_vertex>
+}
+`
+
+const fragment=`
+#include <logdepthbuf_pars_fragment>
+varying vec3 vPos,vNorm;
+varying vec2 vUv;
+flat varying vec4 vStyle;
+uniform highp sampler2DArray uTiles;
+uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights;
+uniform vec2 uSize;
+uniform float uPhotoMix, uContours, uDatum;
+${atmosphere}
+${shadowRead}
+
+vec3 tile(vec2 uv, float layer){return texture(uTiles,vec3(uv,layer)).rgb;}
+float lum(vec3 c){return dot(c,vec3(.28,.58,.14));}
+float lines(float uv,float w){
+  float d=fwidth(uv);
+  return (1.-smoothstep(w,w+max(.002,d),abs(fract(uv+.5)-.5)))*(1.-smoothstep(.22,.56,d));
+}
+float box2(vec2 st,vec2 center,vec2 radius){
+  vec2 d=abs(st-center)-radius;
+  vec2 f=max(fwidth(st)*.67,vec2(.002));
+  vec2 m=1.-smoothstep(-f,f,d);
+  return m.x*m.y;
+}
+vec3 panes(vec3 eye,vec3 n,vec2 p, float chance, out float lit) {
+  vec3 r=reflect(eye,n);
+  float horizon=smoothstep(-.30,.39,r.y);
+  vec3 glass=mix(vec3(.082,.106,.103),vec3(.36,.489,.553),horizon)*(.76+.38*chance);
+  float curtains=smoothstep(.55,.7,chance)*smoothstep(.18,.37,abs(p.x-.5)+.18*(1.-p.y));
+  glass+=vec3(.30,.27,.21)*curtains;
+  glass+=pow(max(dot(r,uSun),0.),90.)*.42;
+  lit=(1.-uDay)*step(.65,chance);
+  return glass;
+}
+vec3 windows(vec3 base, float kind,vec3 eye,vec3 n,out vec3 glow) {
+  bool tower=kind==4.;
+  bool business=kind==5. && vUv.y<.995;
+  vec2 f=fract(vUv);
+  float chance=hash(floor(vUv)+floor(base.rg*212.));
+  float plaster=lum(tile(vUv*1.7,8.));
+  vec3 c=base*(.54+.866*plaster);
+  float edge=smoothstep(-.07,.14,vUv.y);
+  c*=.68+.32*edge;
+  vec2 center=vec2(.5,business?.39:.514);
+  vec2 size=business?vec2(.465,.385):tower?vec2(.35,.294):vec2(.235,.213);
+  float lintel=box2(f,center+vec2(.0,-.017),size+vec2(.038,.051));
+  float frame=box2(f,center,size+vec2(.019,.021));
+  float pane=box2(f,center,size);
+  if(vUv.y<-.015 || (!business && !tower && chance<.16)) {glow=vec3(0.);return c;}
+  float lit;
+  vec3 glass=panes(eye,n,f,chance,lit);
+  float bar=lines(f.x*(business?4.:2.),.012);
+  bar=max(bar,lines((f.y-.657)*1.3,.008));
+  if(tower) bar=max(bar,lines(f.x*4.,.011));
+  vec3 iron=chance<.57?vec3(.76,.746,.673):vec3(.191,.212,.199);
+  c*=1.-.235*lintel;
+  c=mix(c,iron*.95,frame);
+  c=mix(c,mix(glass,iron,bar),pane);
+  if(tower)c*=1.-.16*lines(vUv.y,.037);
+  c+=.055*box2(f,center-vec2(0.,size.y+.024),vec2(size.x+.034,.009));
+  if(business) lit=max(lit,.53*(1.-uDay));
+  glow=vec3(1.,.748,.414)*lit*pane*(1.-bar)*(.6+.2*chance);
+  float fade=smoothstep(520.,1610.,distance(vPos,cameraPosition));
+  glow*=1.-.61*fade;
+  return mix(c,base*.824,fade);
+}
+
+void main(){
+  #include <logdepthbuf_fragment>
+  if(uMirror>.5 && vPos.y<-.01) discard;
+  vec3 dir=vPos-cameraPosition;
+  float dist=length(dir);
+  vec3 eye=dir/max(.0001,dist);
+  vec3 n=normalize(vNorm);
+  if(dot(n,eye)>0.)n=-n;
+  float m=vStyle.a;
+  vec3 c=vStyle.rgb;
+  vec3 glow=vec3(0.);
+  float gloss=0.;
+  vec2 p=vPos.xz;
+  if(m==1.){
+    vec3 ground=texture2D(uSoil,vUv).rgb;
+    if(uPhotoMix>.001){
+      vec3 photo=texture2D(uPhoto,vUv).rgb;
+      if(uPhotoMix>.99 && uContours<.01){
+        gl_FragColor=vec4(photo,1.);
+        return;
+      }
+      ground=mix(ground,photo,uPhotoMix);
+    }
+    float green=smoothstep(.003,.061,ground.g-ground.r);
+    float near=1.-smoothstep(55.,310.,dist);
+    c=ground;
+    if(near>.0){
+      vec3 grassy=tile(p/3.48,2.);
+      float pavement=lum(tile(p/5.,5.));
+      float tufts=lum(tile(p/1.84,3.));
+      float r=lum(grassy)*1.94+tufts*.86;
+      vec3 mixed=mix(vec3(.77,.73,.692)*(.39+pavement*1.2),
+        mix(ground,vec3(.405,.50,.265),.43)*r,green);
+      c=mix(c,mix(ground,mixed,.75),near);
+    }
+    c*=1.04;
+    if(uContours>0.){
+      float h=vPos.y+uDatum;
+      c=mix(c,vec3(.77,.55,.20),lines(h*.2,.021)*.45*uContours);
+      c=mix(c,vec3(.97,.845,.39),lines(h*.05,.009)*.87*uContours);
+    }
+  }else if(m==2.){
+    c=texture2D(uOuter,vUv).rgb;
+    n.y=abs(n.y);
+  }else if(m>=3.&&m<=5.){
+    c=windows(c,m,eye,n,glow);
+  }else if(m==6.){
+    vec3 t=tile(vUv/2.86,6.);
+    c*=.28+1.99*lum(t);
+    gloss=.096;
+  }else if(m==7.||m==16.||m==27.){
+    c*=.395+1.15*lum(tile(vUv/2.45,8.));
+    if(m==7.)c*=.94+.13*noise(vUv*.29);
+  }else if(m==8.||m==35.){
+    float ribs=lines(vUv[m==8.?1:0]*4.85,.076);
+    c*=(.766+.49*lum(tile(vUv/3.,8.)))*(.98-.39*ribs);
+    gloss=.162;
+  }else if(m==9.||m==32.||m==33.){
+    vec3 a=tile(p/5.4,0.);
+    float wear=lum(tile(p.yx/17.,1.));
+    float grit=lum(tile(p*.52,0.));
+    float t=.075+1.70*lum(a)+.63*wear+.455*grit;
+    float mottled=dist<160.?noise(p*.237):.5;
+    c*=t*mix(.925,1.13,mottled);
+    c=mix(c,c*vec3(.845,.875,.918),uStorm);
+    gloss=.082+.49*uStorm;
+  }else if(m==10.){
+    float t=lum(tile(p/2.95,4.));
+    c*=.357+t*1.76;
+    c*=.966+.081*noise(p*.295);
+  }else if(m==11.){
+    c*=.28+2.47*lum(tile(p/5.22,10.));
+  }else if(m==12.||m==13.){
+    c*=.608+1.08*lum(tile(p/2.59,0.));
+  }else if(m==14.||m==30.){
+    float lit;
+    vec2 q=fract(vUv/vec2(1.19,2.84));
+    vec3 glass=panes(eye,n,q,.612,lit);
+    float joint=max(lines(vUv.x/1.19,.013),lines(vUv.y/2.84,.009));
+    c=mix(glass*.686+c*.235,vec3(.18,.198,.195),joint);
+    gloss=.58;
+    if(m==30.)glow+=(1.-uDay)*vec3(.44,.322,.18)*(1.-joint);
+  }else if(m==15.){
+    glow=mix(vec3(1.,.742,.526),vec3(.14),uDay);
+  }else if(m==17.){
+    c=mix(c,tile(vUv*1.5,9.),.904);
+  }else if(m==18.||m==31.){
+    float id=floor(vUv.x+.00001);
+    vec2 at=vec2((mod(id,4.)+fract(vUv.x))*.25,1.-(floor(id/4.)+1.-vUv.y)*.078125);
+    float letters=texture2D(uSign,at).a;
+    c=mix(c,vec3(.998,.985,.934),letters);
+    glow=c*(1.-uDay)*(m==31.?.94:.45);
+  }else if(m==19.){
+    c*=.64+.561*lum(tile(vUv/vec2(.77,3.),11.))-.41*lines(vUv.x*6.,.019);
+  }else if(m==20.) {
+    c*=.18+1.42*lum(tile(vUv/vec2(1.,1.76),11.));
+  }else if(m==21.){
+    float side=abs(vUv.x-.5)*2.;
+    float len=vUv.y;
+    float cut=fract(len*38.-side*1.24);
+    float width=sqrt(sat(1.-(len-.42)*(len-.42)*3.1));
+    if(side>width|| (side>.078&&cut<.135+.26*side))discard;
+    c*=.72+.47*cut;
+  }else if(m==22.||m==28.) {
+    float weld=m==28.?max(lines((vUv.x-vUv.y)*11.,.025),lines((vUv.x+vUv.y)*11.,.025)):
+      max(lines(vUv.x*7.,.095),lines(vUv.y*1.48,.022));
+    if(weld<.33)discard;
+  }else if(m==23.||m==24.){
+    float ribs=lines((m==23.?vUv.x:vUv.y)*9.,.061);
+    c*=.934+.125*cos(vUv.x*56.55)-.33*ribs;
+    gloss=.087;
+  }else if(m==25.){
+    c*=.18+2.12*lum(tile(p/2.77,2.));
+  }else if(m==29.){
+    c*=.69+.54*noise(vUv*11.);
+  }else if(m==34.){
+    c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
+    gloss=.54;
+  }
+  float shade=m==2.?1.:visibility(vPos,n);
+  vec3 lit=light(n,shade);
+  float spec=pow(max(dot(reflect(eye,n),uSun),0.),24.);
+  vec3 outRgb=c*lit+glow+uKey*shade*spec*gloss;
+  if(m>=1. && m!=2. && uDay<.997){
+    vec2 uv=vec2(p.x,-p.y)/uSize+.5;
+    float lamps=texture2D(uLights,uv).r;
+    outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
+  }
+  gl_FragColor=vec4(finishColor(haze(outRgb,eye,dist)),1.);
+}
+`
+
+export function solid(u:Lighting){
+  return new ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:fragment,side:DoubleSide})
+}
+
+const skyVS=`
+varying vec3 vDir;
+void main(){
+  vDir=position;
+  gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*vDir,1.)).xyww;
+}
+`
+export function skyMaterial(u:Lighting) {
+  return new ShaderMaterial({uniforms:u,side:BackSide,depthWrite:false,vertexShader:skyVS,
+    fragmentShader:`
+    varying vec3 vDir;
+    ${atmosphere}
+    ${heavens}
+    void main(){gl_FragColor=vec4(sky(normalize(vDir)),1.);}
+    `})
+}
+
+export function stillWater(u:Lighting) {
+  return new ShaderMaterial({uniforms:u,side:DoubleSide,vertexShader:vertex,fragmentShader:`
+  #include <logdepthbuf_pars_fragment>
+  ${atmosphere}
+  ${heavens}
+  uniform sampler2D uReflection;
+  uniform mat4 uProjection;
+  uniform float uReflect;
+  varying vec3 vPos;
+  float chop(vec2 p,float t){
+    float a=noise(p*vec2(.74,1.73)+vec2(-t*.19,t*.366));
+    a+=.53*noise(p.yx*vec2(2.,.925)+vec2(t*.4,t*.66));
+    a+=.24*noise(p*vec2(2.3,6.62)-vec2(t*.46,t*.9));
+    return a;
+  }
+  void main(){
+    #include <logdepthbuf_fragment>
+    vec3 v=vPos-cameraPosition;
+    float dist=length(v);
+    vec3 eye=v/dist;
+    vec2 p=mat2(.91,-.424,.424,.91)*vPos.xz;
+    float far=smoothstep(28.,405.,dist);
+    float a=chop(p,uClock);
+    vec2 wave=a-vec2(chop(p+vec2(.077,0.),uClock),chop(p+vec2(0.,.077),uClock));
+    vec2 b=p/12.;
+    float c2=chop(b,uClock*.63);
+    vec2 v2=c2-vec2(chop(b+vec2(.077,0.),uClock*.63),chop(b+vec2(0.,.077),uClock*.63));
+    wave=mix(wave,v2*.51,far)*(.38+uStorm*.47);
+    a=mix(a,c2,far);
+    vec3 n=normalize(vec3(wave.x,1.,wave.y));
+    float f=.068+.932*pow(1.-sat(dot(-eye,n)),3.17);
+    vec3 r=reflect(eye,n);
+    vec3 refl=sky(r);
+    if(uReflect>.0&&abs(vPos.y)<.015){
+      vec4 uv=uProjection*vec4(vPos,1.);
+      vec2 s=uv.xy/uv.w*.5+.5+wave*vec2(.207,.205);
+      float w=smoothstep(.0,.036,min(min(s.x,s.y),min(1.-s.x,1.-s.y)));
+      refl=mix(refl,texture2D(uReflection,s).rgb,w*uReflect);
+    }
+    float broad=noise(vPos.xz/119.);
+    vec3 deep=mix(vec3(.098,.303,.302),vec3(.185,.424,.397),broad);
+    deep*=.926+.099*a;
+    deep*=uFill+uKey*.78;
+    vec3 c=mix(deep,refl,.165+.77*f);
+    c+=vec3(1.,.806,.576)*pow(sat(dot(r,uSun)),494.)*uDay;
+    gl_FragColor=vec4(finishColor(haze(c,eye,dist)),1.);
+  }
+  `})
+}
