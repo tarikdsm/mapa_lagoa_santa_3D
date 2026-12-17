@@ -52,9 +52,10 @@ function bins({positions:p,indices:t,surface:m}:Batch){
 /** Cast down from a local elevation, using the same triangle indices as the
  * exported meshes. Unlike walking decks this also hits roofs and furniture.
  * The upward normal is independent of the winding of a two-sided sheet. */
-export function below(models:Spatial<Entry>,x:number,z:number,ceiling=Infinity):SiteHit|undefined{
+export function below(models:Spatial<Entry>,x:number,z:number,ceiling=Infinity,fair=true):SiteHit|undefined{
   let top=-Infinity,best:SiteHit|undefined
   for(const e of models.near(x,z)){
+    if(!fair&&e.key==='feira')continue
     if(x<e.minX||x>e.maxX||z<e.minZ||z>e.maxZ)continue
     for(const part of e.parts){
       const {batch,layer}=part

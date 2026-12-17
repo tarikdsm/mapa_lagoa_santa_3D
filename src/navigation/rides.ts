@@ -27,5 +27,5 @@ export function circuits(w:World):Ride[]{
   insert('calcada','Lagoa Central · a pé',promenade,4620,true)
   insert('olhos','Olhos d’Água · a pé',w.olhos,106,true)
   insert('recanto','Olhos d’Água · voo',w.olhos,1029,false)
-  return list.concat(visits(),waterside())
+  return list.concat(visits(w),waterside())
 }

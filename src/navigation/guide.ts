@@ -79,6 +79,13 @@ export const guide:Record<string,Chapter>={
     access:'Alameda, piso sensorial e rampa',
     source:'https://www.lagoasanta.mg.gov.br/noticias/12201-parque-girassol-e-inaugurado-em-lagoa-santa'
   },
+  feira:{
+    name:'Feira Lagoa Artesanta',area:'Orla · Av. Getúlio Vargas',stops:['feira','bolsas','paineis','quitandas','toldos'],
+    summary:'Entre pelo lado da Rua Milton Campos e acompanhe a curva da avenida até o setor de comidas. Nas aberturas entre as barracas, procure as vistas da lagoa.',
+    description:'O cenário de domingo usa a contagem divulgada pela Prefeitura em 2013. São 90 bancas de artesanato e 15 de alimentação. Toldos e saias seguem fotos da feira. A arrumação e as peças são criações para o mapa. Para ver a avenida livre, desative a feira em Camadas.',
+    access:'Corredor e passagens a pé',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/feira-lagoa/'
+  },
   uaiffel:{
     name:'Torre UAIffel',area:'Várzea · Av. Getúlio Vargas',stops:['uaiffel','trelica','terraco'],
     summary:'Cruze o vão entre os quatro pés da torre. Siga até a areia e procure as escadas pretas que levam às tendas do terraço.',

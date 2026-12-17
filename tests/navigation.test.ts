@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { localWorld } from '../tools/local.ts'
 import { Survey, grade, circuitProfile, section, streetGrade } from '../src/world/survey.ts'
 import { along, lengths, rad } from '../src/world/geo.ts'
+import { fairPlan } from '../src/world/fair.ts'
+import { collisionTile } from '../src/world/collision.ts'
+import { sectors } from '../src/render/city.ts'
 import { pavingLifts } from '../src/world/data.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { Index, featured, home } from '../src/navigation/places.ts'
@@ -11,6 +14,30 @@ import { loadLocation, shareLocation } from '../src/navigation/links.ts'
 import { itinerary, nearestStop, nextStop, stopIndex } from '../src/navigation/itinerary.ts'
 
 const w=await localWorld(),survey=new Survey(w)
+
+test('a feira de domingo pode desaparecer sem deixar toldos nem colisões na avenida',()=>{
+  const nav=new Observer(w),s=nav.survey
+  const {slots,point,length}=fairPlan(w)
+  assert.ok(length>249&&length<251)
+  assert.equal(slots.filter(p=>p.food).length,15)
+  assert.equal(slots.filter(p=>!p.food).length,90)
+  const tile=sectors(w,256).find(t=>t.x<=-329&&t.x+256> -329&&t.z<=-1199&&t.z+256> -1199)!
+  assert.equal(s.fair,true)
+  for(const fair of [true,false]){
+    s.fair=fair
+    const data=collisionTile(w,tile,{buildings:false,landmarks:true,roads:false,terrain:false,fair})
+    assert.equal(data.ranges.some(r=>r.id==='feira'),fair)
+    const params=new URL(shareLocation(nav,10)).searchParams
+    assert.equal(loadLocation(params,w).fair,fair)
+    for(const {m,side} of slots){
+      const a=point(m,side*1.774),c=point(m),h=s.landmark(a.x,a.z)
+      assert.equal(s.canStand(a.x,a.z),!fair)
+      assert.ok(s.canStand(c.x,c.z,.83))
+      if(fair)assert.ok(h?.key==='feira'&&h.elevation>s.floor(a.x,a.z)+2.3)
+      else assert.equal(h,undefined)
+    }
+  }
+})
 
 test('o roteiro tem uma câmera única em cada parada, com acesso de ida e volta',()=>{
   const nav=new Observer(w)
@@ -157,7 +184,7 @@ test('voltas a pé pelas duas lagoas seguem o pavimento, com câmeras e links re
 test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto permitem caminhar livremente',()=>{
   const nav=new Observer(w)
   const walks=nav.rides.filter(t=>t.walk)
-  assert.ok(walks.length>=16)
+  assert.ok(walks.length>=17)
   assert.equal(new Set(nav.rides.map(r=>r.id)).size,nav.rides.length)
   for(const ride of walks){
     nav.startRide(ride.id)

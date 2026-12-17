@@ -1,4 +1,5 @@
 import { CanvasTexture } from 'three'
+import { prints } from './fair-art.ts'
 
 const texts=[
   ['O centro','Desde 1983, o CAALE guarda materiais arqueológicos e aproxima os visitantes das pesquisas na região de Lagoa Santa. O nome homenageia a arqueóloga Annette Laming Emperaire.','Prefeitura de Lagoa Santa'],
@@ -14,7 +15,7 @@ const texts=[
 /** Original interpretive panels. High-resolution text is also baked into glTF. */
 export function exhibits(){
   const canvas=document.createElement('canvas')
-  canvas.width=2048;canvas.height=1536
+  canvas.width=2048;canvas.height=2048
   const c=canvas.getContext('2d')!
   for(const [i,[title,body,ref]] of texts.entries()){
     c.save()
@@ -61,6 +62,7 @@ export function exhibits(){
     c.font='bold 21px Arial';c.fillText(ref,35,717,382);c.fillText('0'+(i+1),448,717)
     c.restore()
   }
+  prints(c)
   const tex=new CanvasTexture(canvas)
   tex.anisotropy=8
   return tex

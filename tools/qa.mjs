@@ -127,7 +127,16 @@ try{
     await ready()
     assert.equal(await ride.locator('option').count(),await page.evaluate(()=>window.lsTest.nav.rides.length))
     assert.ok(await ride.locator('optgroup').count()===2)
-    assert.ok(await ride.locator('option').count()>=20)
+    assert.ok(await ride.locator('option').count()>=21)
+    await page.keyboard.press('l')
+    await page.locator('[data-layer="fair"]').uncheck()
+    await page.keyboard.press('Escape')
+    await ready()
+    const fair=()=>page.evaluate(()=>{
+      const {city,nav}=window.lsTest
+      return [city.layers.fair,nav.survey.fair,!!city.root.children.find(m=>m.userData.site==='feira')?.visible]
+    })
+    assert.deepEqual(await fair(),[false,false,false])
     const status=()=>page.evaluate(()=>{
       const {nav:n,renderer:r}=window.lsTest
       const x=document.querySelector('.transport').getBoundingClientRect()
@@ -135,7 +144,7 @@ try{
         progress:n.tourPosition,offscreen:x.x<0||x.right>innerWidth||x.bottom>innerHeight+1,gl:r.getContext().getError()}
     })
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
-      ['rosario',360,733],['matriz',1256,755],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['feira',390,794],['rosario',360,733],['matriz',1256,755],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -145,6 +154,7 @@ try{
       const b=await status()
       assert.equal(b.mode,'tour')
       assert.equal(b.id,id)
+      if(id==='feira')assert.deepEqual(await fair(),[true,true,true])
       assert.equal(b.gl,0)
       assert.equal(b.paused,true)
       if(b.onFoot)assert.ok(Math.abs(b.altitude-1.72)<.13)

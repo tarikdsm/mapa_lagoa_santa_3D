@@ -148,6 +148,12 @@ A [Prefeitura](https://turismo.lagoasanta.mg.gov.br/index.php/turismo-onde-ficar
 
 Passe pela recepção e use **X** ou o botão de elevador que aparece ao se aproximar de cada porta. Há dois destinos virtuais, a suíte e a cobertura. Cotas relativas de +9,391 m e +14,668 m são parâmetros do modelo. Não há levantamento interno. A suíte combina móveis, banheira, revestimentos e esquadrias de imagens de diferentes acomodações. A distribuição, a posição dos elevadores, as vitrines, os letreiros de comércio, a extensão do estacionamento e a face posterior são hipóteses gráficas. O modelo não descreve condições de acesso ao prédio real.
 
+## Feira Lagoa Artesanta
+
+A [divulgação da mudança de local pela Prefeitura](https://www.lagoasanta.mg.gov.br/turismo-cultura-noticias/2396-feira-de-arte-e-artesanato-tem-nova-localizacao) descreve o trecho da Avenida Getúlio Vargas entre as ruas Milton Campos e dos Expedicionários e contabiliza 90 bancas de artesanato e 15 de alimentação em 2013. O [portal de turismo](https://turismo.lagoasanta.mg.gov.br/index.php/feira-lagoa/) e o [plano municipal de turismo, p. 70](https://www.lagoasanta.mg.gov.br/downloads/194-/1120-anexos-2026?download=36678%3Aanexo-unico#page=70) documentam a feira de domingo junto à lagoa. A foto do plano ajudou a interpretar as lonas verdes, a estrutura tubular, as saias dos balcões, as bolsas penduradas e os objetos nas bancas.
+
+O modelo usa as duas interseções e a geometria do eixo da via. A inclinação e a orientação mudam ao longo de cerca de 250 m. Dois alinhamentos de barracas deixam um corredor central e passagens laterais para a orla. A distribuição das bancas, as dimensões e os produtos são interpretações. A contagem é histórica. As estamparias, as pequenas pinturas, os letreiros e a marca nas saias foram desenhados para esta cena. A tecla **L** permite abrir a camada **Feira de domingo** ou deixar a rua livre. O horário da iluminação é independente da montagem virtual.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

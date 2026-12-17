@@ -19,14 +19,15 @@ import { recanto } from './recanto.ts'
 import { esuites } from './esuites.ts'
 import { lagoon } from './lagoon.ts'
 import { atlantica } from './atlantica.ts'
+import { feira } from './feira.ts'
 
-const cache=new WeakMap<World,{models:Site[],access:Access}>()
+const cache=new WeakMap<World,{models:Site[],access:Access,fairAccess:Access}>()
 export function sites(w:World){
   const hit=cache.get(w)
   if(hit)return hit
-  const access=new Access(),models:Site[]=[]
-  const make=(key:string,label:string,x:number,z:number,build:(b:Site)=>void)=>{
-    const model=new Site(w,access,key,label,x,z)
+  const access=new Access(),fairAccess=new Access(),models:Site[]=[]
+  const make=(key:string,label:string,x:number,z:number,build:(b:Site)=>void,channel=access)=>{
+    const model=new Site(w,channel,key,label,x,z)
     build(model);models.push(model)
   }
   make('iate','Iate Clube e píer do Joá',320.65,139.735,iate)
@@ -50,7 +51,8 @@ export function sites(w:World){
   make('esuites','eSuites SPA e pátio da orla',-1370,-193,esuites)
   make('lagoon','Lagoon Prime e terraço',-1568.7,167.4,lagoon)
   make('atlantica','Transamerica Lagoa Santa',-1570,-105,atlantica)
-  const collection={models,access}
+  make('feira','Feira Lagoa Artesanta',-328.61,-1198.638,feira,fairAccess)
+  const collection={models,access,fairAccess}
   cache.set(w,collection)
   return collection
 }

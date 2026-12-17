@@ -10,7 +10,7 @@ export function panel(f:Frame,id:number,x:number,y:number,t:number,width=.794) {
   const h=1.49*width
   f.box(x,y,t,width+.073,h+.073,.039,0x705341,Mat.Wood)
   f.box(x,y,t+.019,width+.025,h+.025,.011,0xbca681)
-  f.panel(x,y,t+.027,width,h,0xffffff,Mat.Exhibit,.246,.494,(id%4+.008)*.25,(1-Math.floor(id/4)+.006)*.5)
+  f.panel(x,y,t+.027,width,h,0xffffff,Mat.Exhibit,.246,.3705,(id%4+.008)*.25,.25+(1-Math.floor(id/4)+.006)*.375)
 }
 
 /** Curved teaching models, dimensioned to the cases. No photogrammetric claim. */

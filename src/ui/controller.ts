@@ -22,7 +22,8 @@ const hours=(v:number)=>String(Math.floor(v)).padStart(2,'0')+':'+String(Math.ro
 const modes=['orbit','fly','walk'] as const
 const layers:[Layer|'contours',string,string][]=[
   ['buildings','building','Construções'],['roads','road','Ruas e calçadas'],['trees','tree','Vegetação'],
-  ['lakes','water','Lagoas'],['details','detail','Fachadas e mobiliário'],['contours','terrain','Curvas de nível · 5 e 20 m']
+  ['lakes','water','Lagoas'],['details','detail','Fachadas e mobiliário'],['fair','market','Feira de domingo'],
+  ['contours','terrain','Curvas de nível · 5 e 20 m']
 ]
 const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
@@ -62,7 +63,7 @@ export class Explorer {
     this.world=city.world
     const w=this.world,nav=this.nav=new Observer(w)
     this.index=new Index(w)
-    this.visits=new Visits(el('visit'),nav,this.reduced)
+    this.visits=new Visits(el('visit'),nav,this.reduced,key=>this.prepareVisit(key))
     this.inspector=new Inspector(city,nav,el('guide'))
     this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement,el('minimap'),el('atlas'),p=>{
       this.close()
@@ -94,6 +95,7 @@ export class Explorer {
     el('panel').addEventListener('change',e=>{
       const t=e.target as HTMLInputElement
       if(t.dataset.layer==='contours')city.setContours(t.checked)
+      else if(t.dataset.layer==='fair')this.fair(t.checked)
       else if(t.dataset.layer)city.setLayer(t.dataset.layer as Layer,t.checked)
     })
     const ride=el<HTMLSelectElement>('ride')
@@ -103,12 +105,13 @@ export class Explorer {
       for(const r of nav.rides)if(!!r.walk===walk)group.append(new Option(r.name,r.id))
       ride.append(group)
     }
-    ride.onchange=()=>{nav.startRide(ride.value);ride.blur()}
+    ride.onchange=()=>{this.ride(ride.value);ride.blur()}
     el<HTMLInputElement>('seek').oninput=e=>{
       nav.seek(Number((e.target as HTMLInputElement).value)/1000*nav.length)
     }
     const params=new URLSearchParams(location.search)
     const state=loadLocation(params,w)
+    if(!state.fair)this.fair(false)
     if(state.view)nav.go(state.view,false)
     if(state.hour!==undefined)this.setHour(state.hour)
     if(state.satellite)city.setSatellite(true)
@@ -118,7 +121,7 @@ export class Explorer {
         void this.photo(state.photo)
         nav.comparing=state.compare
       }else{
-        nav.startRide(state.ride)
+        this.ride(state.ride)
         nav.paused=state.paused
         nav.seek(state.along??nav.tourPosition)
         if(state.speed!==undefined&&[.5,1,2,4].includes(state.speed))nav.speed=state.speed
@@ -197,10 +200,24 @@ export class Explorer {
     const n=w.districts.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b)
     return n?.name||'Lagoa Santa'
   }
-  private startVisit(id:string,auto=false){
-    this.close()
+  private fair(on:boolean){
+    const {city,nav}=this
+    nav.survey.fair=on
+    city.setLayer('fair',on)
+    if(on&&nav.mode==='walk'&&!nav.survey.canStand(nav.eye.x,nav.eye.z,.285,nav.level))nav.go(nav.view(),false)
+    if(on&&nav.mode==='fly'&&nav.survey.landmark(nav.eye.x,nav.eye.z)?.key==='feira')nav.go(nav.view(),false)
+  }
+  private ride(id:string){
+    if(id==='feira')this.prepareVisit(id)
+    this.nav.startRide(id)
+  }
+  private prepareVisit(key:string){
+    if(key==='feira'&&!this.city.layers.fair)this.fair(true)
     if(this.city.u.uPhotoMix.value)this.city.setSatellite(false)
     for(const layer of ['buildings','details'] as const)if(!this.city.layers[layer])this.city.setLayer(layer,true)
+  }
+  private startVisit(id:string,auto=false){
+    this.close()
     this.visits.show(id,auto)
   }
   visit(place:Place){
@@ -398,7 +415,7 @@ export class Explorer {
       case 'home':this.close();if(city.u.uPhotoMix.value)city.setSatellite(false);nav.go(home,!this.reduced);break
       case 'close':this.close();break
       case 'mode':this.act(modes[(modes.indexOf(nav.mode as 'orbit')+1)%3]);break
-      case 'ride':this.close();nav.startRide(arg);break
+      case 'ride':this.close();this.ride(arg);break
       case 'fly':case 'orbit':case 'walk':case 'tour':
         this.close()
         if(nav.mode!==cmd)nav.setMode(cmd)

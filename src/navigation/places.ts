@@ -90,6 +90,11 @@ export const featured:Place[]=[
   {id:'cascata',name:'Piscina do Transamerica',topic:'Cascata de pastilhas',view:{mode:'walk',level:'atlantica',x:-1576.27,z:-98.647,yaw:78.214,pitch:-4.938,distance:1.72,fov:59.61}},
   {id:'barcobertura',name:'Bar da cobertura',topic:'Pergolado de madeira',view:{mode:'walk',level:'atlantica',x:-1573.021,z:-107.445,yaw:138.535,pitch:-4,distance:1.72,fov:65}},
   {id:'parapeito',name:'Lagoa vista da cobertura',topic:'Transamerica · sol da manhã',view:{mode:'walk',level:'atlantica',x:-1566.527,z:-93.787,yaw:65.759,pitch:-8,distance:1.72,fov:49}},
+  {id:'feira',name:'Feira Lagoa Artesanta',topic:'Acesso norte · Corredor de barracas',aliases:['domingo','artesanato','horto','feira de arte e artesanato','feira da orla'],view:{mode:'walk',x:-313.268,z:-1305.572,yaw:-127.367,pitch:-3,distance:1.72,fov:60}},
+  {id:'bolsas',name:'Artesanato da orla',topic:'Bolsas e costura',view:{mode:'walk',x:-335.222,z:-1281.485,yaw:-218.602,pitch:-13,distance:1.72,fov:55}},
+  {id:'paineis',name:'Pinturas da lagoa',topic:'Feira · Arte e tecidos',view:{mode:'walk',x:-337.949,z:-1276.142,yaw:-107.972,pitch:-10,distance:1.72,fov:53}},
+  {id:'quitandas',name:'Quitandas de Minas',topic:'Feira · Pão de queijo e doces',view:{mode:'walk',x:-322.416,z:-1160.549,yaw:-221.528,pitch:-12,distance:1.72,fov:53}},
+  {id:'toldos',name:'Curva da feira',topic:'Av. Getúlio Vargas · Vista aérea',view:{mode:'fly',x:-334.614,z:-1221.403,yaw:137.228,pitch:-19,distance:9.573,fov:57}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

@@ -92,10 +92,13 @@ function hit(x:number,z:number,patch:Paving,i:number){
 export class Survey {
   private pavement=new Map<number,Patches>()
   readonly access
+  private readonly fairAccess
+  fair=true
   private readonly overhead
   constructor(readonly world:World) {
     const city=sites(world)
     this.access=city.access
+    this.fairAccess=city.fairAccess
     this.overhead=landmarkIndex(city.models)
     for(const p of world.paving)if(p.kind!==6){
       const key=p.x+p.z*16384
@@ -122,7 +125,7 @@ export class Survey {
     return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity,this.access.on(level)?.height(x,z)??-Infinity)
   }
   landmark(x:number,z:number,ceiling=Infinity){
-    return below(this.overhead,x,z,ceiling)
+    return below(this.overhead,x,z,ceiling,this.fair)
   }
   /** Highest modeled surface, in local metres. Flight and orbit queries use the
    * real roof over the pedestrian, even at a portico with no base footprint. */
@@ -150,6 +153,7 @@ export class Survey {
     if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||channel.blocked(x,z,r))return false
     const level=channel.height(x,z)
     if(storey)return Number.isFinite(level)&&level>this.world.terrain.y(x,z)
+    if(this.fair&&this.fairAccess.blocked(x,z,r))return false
     if(w.lake(x,z)&&!Number.isFinite(level))return false
     for(const id of w.forest.near(x,z,r+.57)){
       const t=w.tree(id)

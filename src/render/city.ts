@@ -18,10 +18,10 @@ import { landmarks } from './landmarks.ts'
 import { sites } from './sites/index.ts'
 import { plannedGarden } from '../world/landmark-ids.ts'
 
-export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'
+export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'|'fair'
 type Progress=(amount:number,step:string)=>void
 const next=()=>new Promise<void>(r=>setTimeout(r))
-const solidList=['terrain','buildings','roads','trees','lakes','details'] as Layer[]
+const solidList=['terrain','buildings','roads','trees','lakes','details','fair'] as Layer[]
 
 function lightTexture(w:World,kit:StreetKit){
   const a=document.createElement('canvas')
@@ -336,7 +336,8 @@ export class LagoaSanta {
     }
     for(const m of this.civic){
       const ball=m.geometry.boundingSphere!
-      m.visible=detail&&this.layers.buildings&&ball.center.distanceTo(cameraPosition)<reach+ball.radius
+      m.visible=detail&&this.layers.buildings&&(m.userData.site!=='feira'||this.layers.fair)&&
+        ball.center.distanceTo(cameraPosition)<reach+ball.radius
     }
     this.water.visible=detail&&this.layers.lakes
     this.horizon.visible=this.layers.terrain

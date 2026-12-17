@@ -16,7 +16,7 @@ export class Visits {
   at=-1
   elapsed=0
   playing=false
-  constructor(private body:HTMLElement,private nav:Observer,private reduced:boolean){}
+  constructor(private body:HTMLElement,private nav:Observer,private reduced:boolean,private prepare:(key:string)=>void){}
   get current(){return itinerary[this.at]}
   get next(){return itinerary[nextStop(this.at,1)]}
   get previous(){return itinerary[nextStop(this.at,-1)]}
@@ -56,7 +56,8 @@ export class Visits {
     this.at=i
     this.elapsed=0
     this.playing=auto
-    const {chapter,place}=this.current
+    const {chapter,place,key}=this.current
+    this.prepare(key)
     // A straight flight into an interior would cross the roof and the masonry.
     this.nav.go(place.view,false)
     if(!this.reduced)document.getElementById('world')?.animate([{opacity:.16},{opacity:1}],{duration:460,easing:'ease-out'})

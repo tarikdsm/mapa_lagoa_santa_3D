@@ -4,13 +4,36 @@ import { gardenPoint } from '../render/sites/necropolis.ts'
 import { archaeologyPoint } from '../render/sites/caale.ts'
 import { jetPoint } from '../render/sites/ppsma.ts'
 import { marketPoint } from '../render/sites/mercadao.ts'
-import { trail, type Locator } from './walk.ts'
+import { trail, type Locator, type Station } from './walk.ts'
+import { fairPlan } from '../world/fair.ts'
+import type { World } from '../world/data.ts'
+import { rad } from '../world/geo.ts'
 
 export const metric:Locator=(x,north)=>[x,0,-north]
 
+function feira(w:World){
+  const {point}=fairPlan(w),p:Station[]=[]
+  // True road bearing, plus a few slow turns to look at the tables.
+  const look=new Map([
+    [5,[0,-1]],[12.5,[2,-3]],[17.5,[41,-11]],[25,[0,-5]],[35,[-3,-2]],
+    [45,[-52,-11]],[52.5,[-28,-6]],[60,[0,-2]],[70,[0,-4]],[80,[26,-7]],
+    [90,[-21,-6]],[102.5,[-4,-2]],[107.5,[42,-10]],[115,[10,-4]],[125,[0,-1]],
+    [130,[12,-3]],[135,[-51,-10]],[145,[-13,-7]],[150,[0,-3]],[157.5,[6,-4]],
+    [165,[58,-13]],[172.5,[3,-5]],[177.5,[-49,-15]],[185,[-5,-4]],
+    [197.5,[25,-6]],[210,[3,-1]],[222.5,[-37,-11]],[230,[3,-4]],[237.5,[23,-2]]
+  ])
+  for(let d=5;d<=237.5;d+=2.5){
+    const {x,z,dx,dz}=point(d)
+    const aim=look.get(d)
+    if(aim)p.push([x,-z,Math.atan2(dx,-dz)/rad+aim[0],aim[1]])
+    else p.push([x,-z])
+  }
+  return trail('feira','Feira Lagoa Artesanta',metric,p,{pace:1.73,radius:.86})
+}
+
 /** Local walk coordinates are tied to the same frames as the architecture.
  * Gaze stations mark the facade, transition inside and individual exhibits. */
-export function visits(){
+export function visits(w:World){
   return [
     trail('rosario','Capela do Rosário',chapelPoint,[
       [-9.83,20.022,154,9],[-8.94,18.484],[-5.12,10.628,154,12],
@@ -38,6 +61,7 @@ export function visits(){
       [-2.261,-7.293,229,-13],[-2.514,-7.872,266,-5.74],[-4.447,-7.795,222,-10],
       [-5.517,-7.3,176,-9.53],[-6.055,-7.18,182,-8.64],[-6.116,-4.216,210,-19.44]
     ],{pace:.985,radius:.24}),
+    feira(w),
     trail('mercadao','Mercadão · bancas e arte',marketPoint,[
       [0,18,180,6.73],[0,8,180,12.5],[0,3.21,180,6.4],[0,-2,180,2.1],[0,-9.64,164,-3],
       [0,-19.39,211.4,-4],[0,-27.29,185,3],[0,-31.22,176,9],[0,-37.93,198,2.6],

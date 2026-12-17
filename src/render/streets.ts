@@ -1,6 +1,7 @@
 import { Batch, Frame, Mat, type V } from './batch.ts'
 import { bench, bin, bus, cables, car, iron, lightPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
 import type { Road,World } from '../world/data.ts'
+import { fairPlan, getulio } from '../world/fair.ts'
 import { Spatial, along, closest, lengths, random, type XZ } from '../world/geo.ts'
 
 type Anchor = XZ & {dx:number,dz:number}
@@ -95,6 +96,7 @@ export class StreetKit {
   readonly w:World
   constructor(w:World){
     this.w=w
+    const fair=fairPlan(w)
     this.lamps.push({x:110.4,z:-1510.5,r:11},{x:97.5,z:-1511.1,r:14})
     for(const r of w.roads) {
       const orla=r.name.includes('Getúlio Vargas')
@@ -146,6 +148,7 @@ export class StreetKit {
         if(r.kind===2&&r.width>=6.25&&s>10&&rng()<.24){
           const pos=offset(along(r.xy,r.distance,s-5.58),r.width*.5-1.011)
           const seed=Math.floor(rng()*65535)
+          if(r.id===getulio&&s-5.58>=fair.start&&s-5.58<=fair.end)continue
           if(w.road(pos.x,pos.z,4,true)?.road===r)this.add(pos,b=>car(b,w,pos.x,pos.z,pos.dx,pos.dz,autoPaint[seed%10],seed))
         }
       }

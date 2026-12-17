@@ -45,6 +45,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
 | [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
+| [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
 | [Boeing 737 · escada e cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ppsma&hora=15.47) | 27 m | 28 s |
 | [Iate Clube · píer do Joá](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=iate&hora=14.4) | 145 m | 82 s |
@@ -95,6 +96,8 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [Lagoon Prime Hotel](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=lagoon&hora=15.5) · [Saguão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=saguao) · [Amanhecer na cobertura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=rooftop&hora=6.6)
 
 - [Transamerica](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=transamerica&hora=14.4) · Atravesse a torre de vidro, visite a [suíte](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=suite) e acompanhe o nascer do sol na [cobertura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=parapeito&hora=7.4).
+
+- [Feira Lagoa Artesanta](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=feira&hora=10) · veja a [curva dos toldos verdes](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=toldos&hora=11.8), entre nas passagens e compare com a [avenida livre](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=toldos&feira=0&hora=11.8). Use **L** para ligar e desligar a feira.
 
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
