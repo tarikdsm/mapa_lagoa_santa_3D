@@ -5,9 +5,78 @@ import { along, area, closest, inside, lengths } from '../src/world/geo.ts'
 import { Batch } from '../src/render/batch.ts'
 import { roof } from '../src/render/houses.ts'
 import { roofAt } from '../src/world/roofs.ts'
-import { water } from '../src/render/surface.ts'
+import { mountains, water } from '../src/render/surface.ts'
+import { Mesh, PerspectiveCamera } from 'three'
+import { Packed } from '../src/render/batch.ts'
+import { SiteVisibility } from '../src/render/visibility.ts'
 
 const w=await localWorld()
+
+test('o anel do horizonte fecha cada emenda na grade da cidade e na grade de 50 m',()=>{
+  const b=new Batch(),{width,depth,horizon:r,step}=w.meta
+  mountains(b,w)
+  const p=b.positions,t=b.indices,key=new Map<number,number>(),refs:number[]=[]
+  const outside=(x:number,z:number)=>Math.abs(x)>width/2||Math.abs(z)>depth/2
+  for(let i=0;i<p.length;i+=3){
+    const x=p[i],z=p[i+2],v=x+r+(z+r)*(2*r+1)
+    const j=key.get(v)
+    if(j!==undefined)assert.equal(p[j+1],p[i+1])
+    else key.set(v,i)
+    refs.push(j??i)
+    if(!outside(x,z))assert.equal(p[i+1],w.terrain.y(x,z))
+    if(Math.max(Math.abs(x)-width/2,Math.abs(z)-depth/2)>=150)assert.equal(p[i+1],w.horizon.y(x,z))
+  }
+  const edges=new Map<number,number>()
+  const edge=(a:number,b:number)=>{
+    const k=Math.min(a,b)*p.length+Math.max(a,b)
+    edges.set(k,1+(edges.get(k)??0))
+  }
+  let area=0
+  for(let i=0;i<t.length;i+=3){
+    const [a,b,c]=[refs[t[i]],refs[t[i+1]],refs[t[i+2]]]
+    const tri=.5*Math.abs((p[b]-p[a])*(p[c+2]-p[a+2])-(p[c]-p[a])*(p[b+2]-p[a+2]))
+    assert.ok(tri>0)
+    area+=tri
+    edge(a,b);edge(a,c);edge(b,c)
+  }
+  assert.equal(area,4*r*r-width*depth)
+  let inner=0
+  for(const [k,n] of edges){
+    if(n===2)continue
+    assert.equal(n,1)
+    const a=Math.floor(k/p.length),b=k%p.length
+    const x=Math.abs((p[a]+p[b])*.5),z=Math.abs((p[a+2]+p[b+2])*.5)
+    if(x===r||z===r)continue
+    assert.ok((x===width/2&&z<=depth/2)||(z===depth/2&&x<=width/2))
+    assert.equal(Math.hypot(p[a]-p[b],p[a+2]-p[b+2]),step)
+    inner++
+  }
+  assert.equal(inner,2*(width+depth)/step)
+  assert.ok(t.length/3<410000)
+})
+
+test('a câmera reduz ornamentos a distância sem reordenar os índices de colisão',()=>{
+  const src=new Batch()
+  for(let i=0;i<201;i++){
+    src.box(i*.01,2,0,.04,.02,.02,0xffffff)
+    src.box(i*.01,1,0,.04,4.54,.04,0x815633)
+  }
+  const model=new Packed(src),mesh=new Mesh(model.finish()!),visibility=new SiteVisibility()
+  const camera=new PerspectiveCamera(66,1,.06,8100)
+  visibility.add(mesh)
+  camera.position.set(0,0,2500)
+  visibility.prepare(camera,900)
+  assert.equal(mesh.geometry.drawRange.count,201*24)
+  camera.position.set(0,0,3)
+  visibility.prepare(camera,900)
+  assert.equal(mesh.geometry.drawRange.count,model.indices.length)
+  assert.deepEqual(Array.from(model.indices),src.indices)
+  assert.deepEqual(Array.from(mesh.geometry.index!.array).sort((a,b)=>a-b),src.indices.sort((a,b)=>a-b))
+  assert.equal(mesh.geometry.attributes.surface.array,model.surface)
+  assert.equal(mesh.geometry.attributes.uv.array,model.uv)
+  visibility.clear()
+  mesh.geometry.dispose()
+})
 
 test('coordenadas métricas da MG-010, Marco Zero e limites', ()=>{
   for (const [lat,lon] of [[-19.651771,-43.9077683],[-19.628016625821353,-43.88808240602823]]){

@@ -16,4 +16,4 @@ export { featured, home, Index, type View, type Place, type Mode } from './navig
 export { loadLocation, shareLocation } from './navigation/links.ts'
 export { guide, type Chapter } from './navigation/guide.ts'
 export { itinerary, nearestStop, nextStop, stopIndex } from './navigation/itinerary.ts'
-export { sites } from './render/sites/index.ts'
+export { sites, type Landmark } from './render/sites/index.ts'

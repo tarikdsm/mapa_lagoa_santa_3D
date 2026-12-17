@@ -32,15 +32,15 @@ async function start(){
   const canvas=el<HTMLCanvasElement>('world')
   const renderer=new WebGLRenderer({canvas,powerPreference:'high-performance',antialias:true,logarithmicDepthBuffer:true})
   const gl=renderer.getContext()
-  if(renderer.capabilities.maxTextureSize<4480)throw Error('O adaptador gráfico não comporta a textura de 4480 pixels.')
+  const {maxTextureSize}=renderer.capabilities
   const dbg=gl.getExtension('WEBGL_debug_renderer_info')
   const hardware=dbg?String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)):''
   const software=/swiftshader|llvmpipe|software|basic render/i.test(hardware)
   const laptop=/intel|mobile|adreno|mali/i.test(hardware)
   const read=fileReader(new URL('./',document.baseURI).href)
-  const photos=new PhotoRoom(read)
+  const photos=new PhotoRoom(read,maxTextureSize)
   const warm=prepareViewer(renderer)
-  const city=await createLagoaSanta({read,progress})
+  const city=await createLagoaSanta({read,progress,maxTextureSize})
   await warm.ready
   const scene=new Scene()
   scene.add(city.root)

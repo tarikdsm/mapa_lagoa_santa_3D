@@ -129,8 +129,9 @@ export class Passes {
       this.a.redraw=true
       this.lastRevision=revision
     }
-    const doA=sun&&near&&this.a.configure(u,center,alt<58?196:416,ultra?3072:high?2048:1024,false)
-    const doB=sun&&this.b.configure(u,farCenter,alt>510?4340:alt>210?2820:1500,ultra?4096:high?3072:quality==='medium'?2048:1024,true)
+    const limit=renderer.capabilities.maxTextureSize
+    const doA=sun&&near&&this.a.configure(u,center,alt<58?196:416,Math.min(limit,ultra?3072:high?2048:1024),false)
+    const doB=sun&&this.b.configure(u,farCenter,alt>510?4340:alt>210?2820:1500,Math.min(limit,ultra?4096:high?3072:quality==='medium'?2048:1024),true)
     const surfaces=items.pools.filter(m=>m.visible)
     let plane=items.water.visible&&quality!=='low'?mirrorLevel(w,eye):undefined
     // Give a courtyard priority only inside it. From the shore the larger
@@ -201,7 +202,7 @@ export class Passes {
         cam.updateMatrixWorld()
         u.uProjection.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
         const width=ultra?1184:high?800:490
-        this.mirror.setSize(width,Math.max(256,Math.round(width/camera.aspect)))
+        this.mirror.setSize(width,Math.min(limit,Math.max(256,Math.round(width/camera.aspect))))
         renderer.setRenderTarget(this.mirror)
         u.uMirror.value=1
         renderer.render(frame,cam)

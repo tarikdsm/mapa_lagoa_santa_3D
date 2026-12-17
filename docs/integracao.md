@@ -43,6 +43,10 @@ const mesh = collisionTile(city.world, tile)
 console.log(mesh.positions, mesh.indices, mesh.ranges)
 ```
 
+No código atual da branch principal, passe `maxTextureSize: renderer.capabilities.maxTextureSize` nas opções de `createLagoaSanta` para adequar as imagens ao limite da placa. A textura de solo e a vista orbital continuam cobrindo a mesma extensão projetada. O visualizador já faz esse ajuste. A versão 0.4.0 corresponde à API anterior.
+
+As malhas estáticas de `sites(world).models` contêm coordenadas `Float64Array`, UVs `Float32Array`, cores e materiais `Uint8Array` e índices `Uint16Array` ou `Uint32Array`. Leia esses buffers como dados compartilhados. Para editar em outro projeto, copie-os primeiro. A preparação da câmera reordena uma cópia dos índices para deixar de desenhar ornamentos pequenos a distância. Consulte `survey.landmark` para obter o índice da face na malha completa.
+
 ## Sistema de coordenadas e colisão
 
 A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EPSG 32723. A vertical usa uma cota local estimada de 738 m. A origem fica próxima da Lagoa Central. Uma câmera ou cápsula precisa receber sua altura acima do piso.

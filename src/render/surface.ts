@@ -29,31 +29,57 @@ export function terrain(b:Batch,w:World,x0:number,z0:number,x1:number,z1:number,
   skirt(start,rows,cols); skirt(start+cols-1,rows,cols)
 }
 
+/** Match the inner terrain at every boundary sample. Beyond the 135 m
+ * transition use the actual 50 m grid, including its origin, on both axes.
+ * North/south strips also cover the corners, sharing the exact side seams. */
 export function mountains(b:Batch,w:World) {
   const halfX=w.meta.width/2,halfZ=w.meta.depth/2,limit=w.meta.horizon
-  function patch(side:number,sign:number) {
-    const hw=side===0?halfX:halfZ, hd=side===0?halfZ:halfX
-    const coord:number[]=[]
-    for(let x=-hw;x<=hw;x+=w.meta.step) coord.push(x)
-    if(side===0){
-      for(let d=50;d<limit-hw;d+=50) {coord.unshift(-hw-d);coord.push(hw+d)}
-      coord.unshift(-limit);coord.push(limit)
-    }
-    const n=coord.length
-    for(let j=0;j<=Math.ceil((limit-hd)/50);j++){
-      const v=Math.min(limit,hd+j*50)*sign
-      for(let i=0;i<n;i++){
-        const x=side?v:coord[i], z=side?coord[i]:v
-        const dx=Math.max(0,Math.abs(x)-halfX),dz=Math.max(0,Math.abs(z)-halfZ)
-        const dist=Math.hypot(dx,dz)
-        const t=clamp(dist/135,0,1)
-        const y=w.terrain.y(x,z)*(1-t)+w.horizon.y(x,z)*t
-        const id=b.point(x,y,z,0xffffff,Mat.Horizon,x/(limit*2)+.5,.5-z/(limit*2))
-        if(i&&j)b.indices.push(id-n-1,id-1,id,id-n-1,id,id-n)
+  const stride=w.horizon.step
+  function outside(half:number){
+    const a=[half,half+50,half+100,half+150]
+    for(let x=stride*Math.ceil((half+166)/stride);x<limit;x+=stride)a.push(x)
+    a.push(limit)
+    return a
+  }
+  function inside(half:number,coarse:boolean){
+    const r=coarse?stride:w.meta.step
+    const line=[-half]
+    for(let i=1-Math.ceil(half/r);i*r<half;i++)line.push(i*r)
+    line.push(half)
+    return line
+  }
+  for(const side of [0,1]){
+    const hw=side===0?halfX:halfZ,hd=side===0?halfZ:halfX
+    const outer=side===0?outside(hw).slice(1):[]
+    const edge=outer.map(x=>-x).reverse()
+    const rows=outside(hd)
+    const bands=[false,true].map(coarse=>[...edge,...inside(hw,coarse),...outer])
+    for(const sign of [-1,1]){
+      let prev:number[]|undefined,start=0
+      for(const d of rows){
+        const row=bands[d-hd>=150?1:0],id=b.count,v=d*sign
+        for(const u of row){
+          const x=side?v:u,z=side?u:v
+          const dist=Math.hypot(Math.max(0,Math.abs(x)-halfX),Math.max(0,Math.abs(z)-halfZ))
+          const t=clamp(dist/135,0,1)
+          const y=w.terrain.y(x,z)*(1-t)+w.horizon.y(x,z)*t
+          b.point(x,y,z,0xffffff,Mat.Horizon,x/(limit*2)+.5,.5-z/(limit*2))
+        }
+        if(prev){
+          let i=0,j=0
+          // Stitch unequally spaced rows without skirts, T junctions or holes.
+          while(i+1<prev.length||j+1<row.length){
+            if(j+1<row.length&&(i+1===prev.length||row[j]+row[j+1]<=prev[i]+prev[i+1])){
+              b.indices.push(start+i,id+j,id+j+1);j++
+            }else{
+              b.indices.push(start+i,id+j,start+i+1);i++
+            }
+          }
+        }
+        prev=row;start=id
       }
     }
   }
-  for(const s of [-1,1]) {patch(0,s);patch(1,s)}
 }
 
 const materials = [Mat.Asphalt,Mat.Paver,Mat.Earth,Mat.Paver,Mat.Cycle,Mat.Runway,Mat.Plaster]

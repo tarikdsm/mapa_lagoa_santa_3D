@@ -99,7 +99,7 @@ export class Atlas {
   private grab?:{x:number;z:number;start:XZ;scale:number}
   mode:'map'|'satellite'='map'
   open=false
-  constructor(readonly w:World,readonly nav:Observer,readonly photo:HTMLImageElement,
+  constructor(readonly w:World,readonly nav:Observer,readonly photo:HTMLImageElement|HTMLCanvasElement,
     readonly mini:HTMLCanvasElement,readonly large:HTMLCanvasElement,readonly jump:(point:XZ|Place|'photo')=>void){
     this.paper=basemap(w)
     large.addEventListener('pointerdown',e=>{

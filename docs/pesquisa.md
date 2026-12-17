@@ -69,6 +69,12 @@ O [gerador de árvores](../tools/arvores.mjs) reduz troncos e ramos dos três [m
 
 O raio de troca nominal é 29, 48 ou 64 m, em qualidade média, alta ou ultra, com ajuste pela altura da árvore. A qualidade baixa usa somente as vistas leves. O pequizeiro, o jamelão da academia e as árvores floridas das praças possuem galhos próprios. As espécies, os diâmetros e as árvores complementares dos passeios são escolhas de modelagem. As posições do CHMv2 indicam as copas e podem diferir da base real dos troncos.
 
+## Detalhe por distância
+
+O horizonte conserva cada vértice na fronteira da área urbana. Na faixa externa de 150 m há uma transição suave. Depois dela, os anéis usam a grade de 50 m alinhada à origem da fonte do horizonte. Um teste confere a área projetada, todas as arestas interiores e cada segmento de 8 m no contato com a cidade. O recorte jogável preserva a malha de terreno integral.
+
+Nos marcos, o visualizador considera a distância até a superfície da esfera que envolve a construção, a projeção da câmera e a resolução de desenho. Um triângulo só entra nas faixas de descarte quando ocupa pouca área **e** sua maior aresta também é curta. Abaixo de 90 m o modelo de cada marco está completo. O índice de renderização usa uma cópia separada da malha disponível à consulta física e à exportação.
+
 ## Verificação e limites
 
 - A borda vetorial principal mede cerca de 6,43 km. A área de 1,685 km² está na ordem de grandeza descrita no [estudo de Brighenti, UFMG](https://www.rmpcecologia.com/art_pdf/Diss_Ludmila_Brighenti.pdf#page=61). O perímetro da água muda conforme a época e o nível.

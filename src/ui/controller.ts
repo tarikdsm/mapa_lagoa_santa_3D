@@ -65,7 +65,7 @@ export class Explorer {
     this.index=new Index(w)
     this.visits=new Visits(el('visit'),nav,this.reduced,key=>this.prepareVisit(key))
     this.inspector=new Inspector(city,nav,el('guide'))
-    this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement,el('minimap'),el('atlas'),p=>{
+    this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement|HTMLCanvasElement,el('minimap'),el('atlas'),p=>{
       this.close()
       if(p==='photo')this.photo(0)
       else if('view' in p)this.visit(p)

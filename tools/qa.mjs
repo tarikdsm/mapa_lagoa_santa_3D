@@ -29,6 +29,11 @@ try{
       Object.defineProperty(navigator,'getGamepads',{value:()=>[pad,null]})
     })
   }
+  const maxTexture=Number(process.env.LIMITE_TEXTURA||0)
+  if(maxTexture)await page.addInitScript(size=>{
+    const p=WebGL2RenderingContext.prototype,original=p.getParameter
+    p.getParameter=function(k){return k===this.MAX_TEXTURE_SIZE?size:original.call(this,k)}
+  },maxTexture)
   const requests=[]
   if(url.protocol==='file:')await page.route(/^https?:/,async r=>{requests.push(r.request().url());await r.abort()})
   const delay=ms=>page.waitForTimeout(ms)
@@ -52,6 +57,18 @@ try{
   await ready()
   await delay(720)
   console.log('Inicial',await coords())
+  if(maxTexture){
+    const sizes=await page.evaluate(()=>{
+      const {city,renderer}=window.lsTest
+      return [renderer.capabilities.maxTextureSize,...['sat','land','day','sign','exhibit'].map(key=>{
+        const image=city.graphics[key].image
+        return Math.max(image.width,image.height)
+      })]
+    })
+    console.log('Limite de textura, satélite, solo, céu, letreiros e atlas',sizes)
+    assert.equal(sizes[0],maxTexture)
+    assert.ok(sizes.every(n=>n>0&&n<=maxTexture))
+  }
   await snap('inicio')
   if(mode==='lifts'||mode==='all'){
     await page.evaluate(()=>window.dispatchEvent(new Event('gamepadconnected')))

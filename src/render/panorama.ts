@@ -22,7 +22,7 @@ export class PhotoRoom {
   private box=new Mesh(new BoxGeometry(2,2,2),this.material)
   private counter=0
   loading=false
-  constructor(readonly read:FileSource) {
+  constructor(readonly read:FileSource,private limit=Infinity) {
     this.box.frustumCulled=false
     this.scene.add(this.box)
   }
@@ -32,7 +32,7 @@ export class PhotoRoom {
     try {
       const img=await picture(this.read,'data/360/'+p.id+'.jpg')
       if(current!==this.counter)return
-      const map=texture(img,false)
+      const map=texture(img,false,this.limit)
       map.wrapS=RepeatWrapping
       const u=this.material.uniforms
       u.image.value?.dispose()

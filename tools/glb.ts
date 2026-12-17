@@ -1,7 +1,7 @@
 /** Indexed glTF 2.0 writer. Geometry remains sectorized and in metre coordinates.
  * Uses core glTF without mandatory compression, instancing or custom shaders. */
 import { openSync, writeSync, closeSync } from 'node:fs'
-import { Mat, type Batch } from '../src/render/batch.ts'
+import { Mat, type MeshData } from '../src/render/batch.ts'
 import type { Images } from './glb-textures.ts'
 import type { World } from '../src/world/data.ts'
 
@@ -145,7 +145,7 @@ export class GLB {
     this.colors.set(key,index)
     return index
   }
-  add(group:string,name:string,b:Batch,override?:number,extras?:Json){
+  add(group:string,name:string,b:MeshData,override?:number,extras?:Json){
     if(!b.indices.length)return
     const {surface:c,positions:p,indices:t,uv}=b
     const perMaterial=new Map<number,number[]>()

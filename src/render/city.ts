@@ -7,7 +7,8 @@ import { clamp, extent, type XZ } from '../world/geo.ts'
 import { assets, fileReader, type Assets } from './assets.ts'
 import { lighting, sunlight } from './light.ts'
 import { solid, stillWater, skyMaterial, glassMaterial } from './shaders.ts'
-import { Batch, Mat } from './batch.ts'
+import { Batch, Mat, type MeshData } from './batch.ts'
+import { SiteVisibility } from './visibility.ts'
 import { terrain, mountains, water, leisure, pavement } from './surface.ts'
 import { house, dress } from './houses.ts'
 import { grove, foliage } from './forest.ts'
@@ -23,9 +24,9 @@ type Progress=(amount:number,step:string)=>void
 const next=()=>new Promise<void>(r=>setTimeout(r))
 const solidList=['terrain','buildings','roads','trees','lakes','details','fair'] as Layer[]
 
-function lightTexture(w:World,kit:StreetKit){
+function lightTexture(w:World,kit:StreetKit,limit:number){
   const a=document.createElement('canvas')
-  const halfSize=3
+  const halfSize=Math.max(3,w.meta.width/limit,w.meta.depth/limit)
   a.width=Math.ceil(w.meta.width/halfSize);a.height=Math.ceil(w.meta.depth/halfSize)
   const c=a.getContext('2d')!
   c.fillStyle='#000';c.fillRect(0,0,a.width,a.height)
@@ -77,7 +78,7 @@ interface Block {
   tile:Sector; land:Mesh; houses:Mesh|null; roads:Mesh|null; forest:Mesh|null
 }
 type Detail={key:number; meshes:Mesh[]; x:number; z:number; span:number; tier:number; d:number; used:number}
-export type SceneOptions = { base?:string; read?:FileSource; progress?:Progress; hour?:number }
+export type SceneOptions = { base?:string; read?:FileSource; progress?:Progress; hour?:number; maxTextureSize?:number }
 
 export class LagoaSanta {
   readonly root=new Group()
@@ -108,17 +109,18 @@ export class LagoaSanta {
   private pending=true
   private storm=0
   private readonly civic:Mesh[]=[]
+  private readonly visibility=new SiteVisibility()
   hour=13.8
   water!:Mesh
   horizon!:Mesh
   sky!:Mesh
-  constructor(readonly world:World,readonly graphics:Assets){
+  constructor(readonly world:World,readonly graphics:Assets,limit=Infinity){
     this.root.name='Lagoa Santa • UTM 23S'
     this.u=lighting(graphics)
     this.u.uSize.value.set(world.meta.width,world.meta.depth)
     this.u.uDatum.value=world.meta.origin[2]
     this.streets=new StreetKit(world)
-    this.u.uLights.value=lightTexture(world,this.streets)
+    this.u.uLights.value=lightTexture(world,this.streets,limit)
     this.solids=solid(this.u)
     this.foliage=foliage(this.u)
     this.foliageDepth=foliage(this.u,true)
@@ -139,7 +141,7 @@ export class LagoaSanta {
     this.root.add(obj);this.blocks.push(obj)
     return obj
   }
-  private compile(b:Batch,layer:string,material:Material=this.solids){
+  private compile(b:MeshData,layer:string,material:Material=this.solids){
     const geo=b.finish()
     return geo?this.append(geo,material,layer):null
   }
@@ -192,6 +194,7 @@ export class LagoaSanta {
       if(model){
         model.userData.site=site.key
         model.userData.fineLeaves=site.surface.some((s,j)=>j%4===3&&s===Mat.Shoot)
+        this.visibility.add(model)
         this.civic.push(model)
       }
       if(site.pool.count){
@@ -345,6 +348,7 @@ export class LagoaSanta {
   }
   /** Optional: enable shadows and planar reflection just before the host renderer draws the scene. */
   prepare(renderer:WebGLRenderer,camera:PerspectiveCamera){
+    this.visibility.prepare(camera,renderer.domElement.height)
     this.passes.render(renderer,this,camera,this.currentQuality,this.revision,this.u.uClock.value)
   }
   get settled(){return !this.pending}
@@ -354,6 +358,7 @@ export class LagoaSanta {
     this.root.clear()
     this.blocks.length=this.trees.length=this.nearby.length=this.tiles.length=this.civic.length=this.pools.length=0
     this.details.clear()
+    this.visibility.clear()
     this.passes.dispose()
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
@@ -365,10 +370,10 @@ export async function createLagoaSanta(options:SceneOptions={}){
   const {progress}=options
   const read=options.read??fileReader(new URL(options.base??'./',document.baseURI).href)
   progress?.(.06,'Lendo as coordenadas')
-  const [w,a]=await Promise.all([loadWorld(read).then(w=>{progress?.(.29,'Preparando as texturas');return w}),assets(read)])
+  const [w,a]=await Promise.all([loadWorld(read).then(w=>{progress?.(.29,'Preparando as texturas');return w}),assets(read,options.maxTextureSize)])
   progress?.(.39,'Triangulando o terreno')
   await next()
-  const scene=new LagoaSanta(w,a)
+  const scene=new LagoaSanta(w,a,options.maxTextureSize)
   scene.hour=options.hour??13.8
   await scene.build(progress)
   progress?.(.97,'Iluminando a cidade')

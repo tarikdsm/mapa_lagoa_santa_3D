@@ -1,4 +1,5 @@
 import type { World } from '../../world/data.ts'
+import { Packed } from '../batch.ts'
 import { Access, Site } from './site.ts'
 import { iate } from './iate.ts'
 import { lund } from './lund.ts'
@@ -21,14 +22,32 @@ import { lagoon } from './lagoon.ts'
 import { atlantica } from './atlantica.ts'
 import { feira } from './feira.ts'
 
-const cache=new WeakMap<World,{models:Site[],access:Access,fairAccess:Access}>()
+export class Landmark extends Packed {
+  readonly key:string
+  readonly label:string
+  readonly x:number
+  readonly z:number
+  readonly glass:Packed
+  readonly pool:Packed
+  constructor(b:Site){
+    super(b)
+    this.key=b.key
+    this.label=b.label
+    this.x=b.x
+    this.z=b.z
+    this.glass=new Packed(b.glass)
+    this.pool=new Packed(b.pool)
+  }
+}
+
+const cache=new WeakMap<World,{models:Landmark[],access:Access,fairAccess:Access}>()
 export function sites(w:World){
   const hit=cache.get(w)
   if(hit)return hit
-  const access=new Access(),fairAccess=new Access(),models:Site[]=[]
+  const access=new Access(),fairAccess=new Access(),models:Landmark[]=[]
   const make=(key:string,label:string,x:number,z:number,build:(b:Site)=>void,channel=access)=>{
     const model=new Site(w,channel,key,label,x,z)
-    build(model);models.push(model)
+    build(model);models.push(new Landmark(model))
   }
   make('iate','Iate Clube e píer do Joá',320.65,139.735,iate)
   make('lund','Praça Doutor Lund',-269.28,-1598.9,lund)

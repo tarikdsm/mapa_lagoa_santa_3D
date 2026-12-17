@@ -32,8 +32,20 @@ export async function picture(read:FileSource,path:string) {
   } finally { URL.revokeObjectURL(url) }
 }
 
-export function texture(img:HTMLImageElement,mip=true){
-  const t=new Texture(img)
+/** Stay within the active WebGL limits without cropping the geographic rectangle. */
+export function fitRaster(img:HTMLImageElement|HTMLCanvasElement,limit=Infinity) {
+  const scale=limit/Math.max(img.width,img.height)
+  if(scale>=1)return img
+  const c=document.createElement('canvas')
+  c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale))
+  const g=c.getContext('2d')!
+  g.imageSmoothingQuality='high'
+  g.drawImage(img,0,0,c.width,c.height)
+  return c
+}
+
+export function texture(img:HTMLImageElement,mip=true,limit=Infinity){
+  const t=new Texture(fitRaster(img,limit))
   t.generateMipmaps=mip
   t.minFilter=mip?LinearMipmapLinearFilter:LinearFilter
   t.magFilter=LinearFilter
@@ -58,7 +70,7 @@ const shops=[
   ['IATE CLUBE','CLUBE NÁUTICO JOÁ'],['PRAÇA DR. LUND','LAGOA SANTA • MG'],['SOBRADO DE MAMACA',''],['E. M. DR. LUND','']
 ]
 
-export function lettering(){
+export function lettering(limit=Infinity){
   const canvas=document.createElement('canvas')
   canvas.width=2048; canvas.height=3200
   const c=canvas.getContext('2d')!
@@ -74,7 +86,7 @@ export function lettering(){
       c.fillText(line,x,y+121,444)
     }
   }
-  const t=new CanvasTexture(canvas)
+  const t=new CanvasTexture(fitRaster(canvas,limit) as HTMLCanvasElement)
   t.anisotropy=8
   return t
 }
@@ -99,18 +111,19 @@ async function surfaces(read:FileSource) {
   return tex
 }
 
-export async function assets(read:FileSource) {
+export async function assets(read:FileSource,limit=Infinity) {
+  const tex=(img:HTMLImageElement)=>texture(img,true,limit)
   const [tiles,sky,dusk,base,sat,far,trees,mural,gallery,parts,ramos]=await Promise.all([
     surfaces(read),picture(read,'arte/dia.webp'),picture(read,'arte/tarde.webp'),picture(read,'data/solo.webp'),
     picture(read,'data/cbers.webp'),picture(read,'data/horizonte.webp'),picture(read,'arte/copas.webp'),
     picture(read,'arte/abobada.webp'),picture(read,'arte/galeria.webp'),
     read('arte/arvores.bin.gz').then(crownParts),picture(read,'arte/ramos.webp')])
-  const branches=texture(ramos)
+  const branches=tex(ramos)
   branches.flipY=false
   branches.anisotropy=2
-  const day=texture(sky),evening=texture(dusk)
+  const day=tex(sky),evening=tex(dusk)
   day.wrapS=evening.wrapS=RepeatWrapping
-  return {tiles,day,evening,crowns:new Crowns(parts),branches,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),
-          sign:lettering(),mural:texture(mural),gallery:texture(gallery),exhibit:exhibits()}
+  return {tiles,day,evening,crowns:new Crowns(parts),branches,land:tex(base),sat:tex(sat),far:tex(far),trees:tex(trees),
+          sign:lettering(limit),mural:tex(mural),gallery:tex(gallery),exhibit:exhibits()}
 }
 export type Assets=Awaited<ReturnType<typeof assets>>

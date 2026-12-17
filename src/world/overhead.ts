@@ -1,5 +1,5 @@
-import { Mat, type Batch } from '../render/batch.ts'
-import type { Site } from '../render/sites/site.ts'
+import { Mat, type Packed } from '../render/batch.ts'
+import type { Landmark } from '../render/sites/index.ts'
 import { rad, Spatial, type Bounds } from './geo.ts'
 
 type Layer='solid'|'pool'|'glass'
@@ -7,13 +7,13 @@ export type SiteHit={
   key:string; name:string; layer:Layer; triangle:number; material:number
   elevation:number; degrees:number; normal:{x:number;y:number;z:number}
 }
-type Part={batch:Batch;layer:Layer;index?:Spatial<number>}
+type Part={batch:Packed;layer:Layer;index?:Spatial<number>}
 type Entry=Bounds & {key:string;name:string;parts:Part[]}
 
 // One shared, lazy index for each landmark. The bounding boxes are computed
 // from the mesh, since eaves, piers and overhangs can be outside cadastral rings.
-const catalogue=new WeakMap<Site[],Spatial<Entry>>()
-export function landmarkIndex(models:Site[]){
+const catalogue=new WeakMap<Landmark[],Spatial<Entry>>()
+export function landmarkIndex(models:Landmark[]){
   const hit=catalogue.get(models)
   if(hit)return hit
   const list=new Spatial<Entry>(64)
@@ -35,7 +35,7 @@ export function landmarkIndex(models:Site[]){
 
 // A primitive index is much smaller than a second copy of every mesh.
 // Cover every intersected bin, even for a centimetre-wide sliver at an edge.
-function bins({positions:p,indices:t,surface:m}:Batch){
+function bins({positions:p,indices:t,surface:m}:Packed){
   const out=new Spatial<number>(2)
   for(let i=0;i<t.length;i+=3){
     const mat=m[t[i]*4+3]

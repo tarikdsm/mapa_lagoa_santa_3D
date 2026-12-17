@@ -77,18 +77,42 @@ export class Batch {
       if(cap && j>1 && j<n) this.indices.push(start+1,id-1,id+1,start,id,id-2)
     }
   }
-  finish(){
-    if(!this.indices.length) return null
-    const geo=new BufferGeometry()
-    geo.setAttribute('position',new BufferAttribute(new Float32Array(this.positions),3))
-    geo.setAttribute('uv',new BufferAttribute(new Float32Array(this.uv),2))
-    geo.setAttribute('surface',new BufferAttribute(new Uint8Array(this.surface),4,false))
-    geo.setIndex(new BufferAttribute(this.count>65534?new Uint32Array(this.indices):new Uint16Array(this.indices),1))
-    geo.computeVertexNormals()
-    geo.computeBoundingBox()
-    geo.computeBoundingSphere()
-    return geo
+  finish(){return geometry(this)}
+}
+
+/** Static survey data. Keep the author's double precision coordinates for
+ * ray tests and glTF export, share packed UVs and colours with WebGL. */
+export class Packed {
+  readonly positions:Float64Array
+  readonly uv:Float32Array
+  readonly surface:Uint8Array
+  readonly indices:Uint16Array|Uint32Array
+  readonly count:number
+  constructor(b:Batch){
+    this.count=b.count
+    this.positions=new Float64Array(b.positions)
+    this.uv=new Float32Array(b.uv)
+    this.surface=new Uint8Array(b.surface)
+    this.indices=b.count>65534?new Uint32Array(b.indices):new Uint16Array(b.indices)
   }
+  finish(){return geometry(this)}
+}
+export type MeshData=Batch|Packed
+
+function geometry(data:MeshData){
+  if(!data.indices.length)return null
+  const geo=new BufferGeometry()
+  const uv=data.uv instanceof Float32Array?data.uv:new Float32Array(data.uv)
+  const surface=data.surface instanceof Uint8Array?data.surface:new Uint8Array(data.surface)
+  const index=data.count>65534?new Uint32Array(data.indices):new Uint16Array(data.indices)
+  geo.setAttribute('position',new BufferAttribute(new Float32Array(data.positions),3))
+  geo.setAttribute('uv',new BufferAttribute(uv,2))
+  geo.setAttribute('surface',new BufferAttribute(surface,4,false))
+  geo.setIndex(new BufferAttribute(index,1))
+  geo.computeVertexNormals()
+  geo.computeBoundingBox()
+  geo.computeBoundingSphere()
+  return geo
 }
 
 /** Local frame of a façade. Positive depth points out into the street. */
