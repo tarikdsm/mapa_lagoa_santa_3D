@@ -44,6 +44,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 
 - [Parque Girassol](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=girassol&hora=14.3) · atravesse o Horto Florestal e explore o [jardim sensorial](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=brinquedos).
 
+- [Torre UAIffel](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=uaiffel&hora=16.7) · atravesse os arcos e suba ao terraço em frente à lagoa.
+
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
 ## Como o modelo foi feito

@@ -79,6 +79,13 @@ export const guide:Record<string,Chapter>={
     access:'Alameda, piso sensorial e rampa',
     source:'https://www.lagoasanta.mg.gov.br/noticias/12201-parque-girassol-e-inaugurado-em-lagoa-santa'
   },
+  uaiffel:{
+    name:'Torre UAIffel',area:'Várzea · Av. Getúlio Vargas',stops:['uaiffel','trelica','terraco'],
+    summary:'Cruze o vão entre os quatro pés da torre. Siga até a areia e procure as escadas pretas que levam às tendas do terraço.',
+    description:'Uma réplica de 30 metros se destacou na orla em 2023. Fotos do clube inspiraram a malha de aço, os arcos, as tendas e o pátio. O passeio virtual reconstitui essa fase do local, com posição e dimensões dos apoios aproximadas.',
+    access:'Pátio e escadas laterais no modelo',
+    source:'https://revistacasaejardim.globo.com/curiosidades/noticia/2023/04/clube-mineiro-cria-torre-uaiffel-replica-do-monumento-frances-e-causa-burburinho-na-web.ghtml'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

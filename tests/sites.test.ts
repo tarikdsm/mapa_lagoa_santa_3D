@@ -9,6 +9,7 @@ import { chapelPoint } from '../src/render/sites/rosario.ts'
 import { gardenPoint } from '../src/render/sites/necropolis.ts'
 import { felipePoint } from '../src/render/sites/felipe.ts'
 import { hortoPoint } from '../src/render/sites/horto.ts'
+import { towerPoint } from '../src/render/sites/uaiffel.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -133,6 +134,15 @@ test('portão do Iate, galeria, jardim e ponta do píer formam um acesso contín
   for(let i=0;i<60*6;i++)nav.update(1/60,{...neutral,forward:1})
   assert.ok(nav.eye.x>251)
   assert.ok(Math.abs(nav.eye.y-2.25)<.002)
+})
+
+test('a base vazada da UAIffel e as duas escadas comunicam orla, pátio e terraço',()=>{
+  route([[-27,0],[0,0],[10,0],[32,0],[19,0],[10,0],[10,-11],[4.924,-11],[4.924,-19.86],
+    [23.924,-19.86],[23.924,-10]].map(([s,t])=>towerPoint(s,t)),.32)
+  for(const x of [-4,4])for(const z of [-4,4]){
+    const [a,,d]=towerPoint(x,z)
+    assert.equal(s.canStand(a,d),false)
+  }
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

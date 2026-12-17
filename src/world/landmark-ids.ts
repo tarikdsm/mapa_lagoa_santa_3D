@@ -10,8 +10,9 @@ export const PADARIA='a1724555-646e-4f3a-9f7a-d10a6a163599'
 export const LOJAS='6f30286a-b318-4e98-8a3b-dbd8ffca6318'
 // Small raster envelope at the corner of the main church forecourt.
 export const ADRO='104876cd-7397-4e16-b3a9-7c17b7cb73ee'
-export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO])
-export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO])
+const varzea=['efaf6932-14b4-41d1-905c-fe602907e4c0','5e107bf3-5396-44ea-a77d-d6979c458900']
+export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea])
+export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
@@ -56,6 +57,10 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if(x>229&&x<332&&z> -155&&z< -83){
+    const s=(x-264)*.92192-(z+113)*.38737,t=-(x-264)*.38737-(z+113)*.92192
+    if(s>=-15-t*.35&&s<=56&&t>=-25&&t<=17)return true
+  }
   if(x>174&&x<263&&z>=-1566&&z< -1470){
     const s=(x-206.42)*.67347-(z+1537.69)*.73922
     const t=-(x-206.42)*.73922-(z+1537.69)*.67347

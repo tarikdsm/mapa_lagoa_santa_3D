@@ -74,6 +74,14 @@ O relevo regional gerava uma depressão lateral na praça. O ajuste de transiç�
 
 A [notícia da Prefeitura](https://www.lagoasanta.mg.gov.br/noticias/12201-parque-girassol-e-inaugurado-em-lagoa-santa) e a [galeria de Rômulo Almeida, Sedese/MG](https://www.agenciaminas.mg.gov.br/multimidia/galeria/minas-cada-vez-mais-inclusiva-parque-girassol-chega-a-lagoa-santa-e-avanca-para-16-cidades-4774) documentam a abertura do Parque Girassol no Horto Florestal em maio de 2026, os painéis, as rampas e os brinquedos sobre o piso multicolorido. O ponto do OpenStreetMap situa a área de brincar. A [ortofoto municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_616_Rev_01/MapServer) mostra a passagem da avenida para o bosque. As copas escondem parte dos caminhos e a implantação do equipamento recente foi estimada. O visitante pode atravessar a faixa, entrar pelo portão, passar pelos bancos e subir a rampa. Os aparelhos são estáticos.
 
+## Torre UAIffel e pátio da Várzea
+
+[Vista a partir da areia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=uaiffel&hora=16.7) · [Passagem sob os arcos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=trelica) · [Terraço](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=terraco)
+
+O [Estado de Minas](https://www.em.com.br/app/noticia/gerais%2C1462946/amp.html) descreve a estrutura metálica de 30 m. O [endereço divulgado para um evento no clube](https://www.sympla.com.br/evento/forro-na-torre/2505422) é Av. Getúlio Vargas, 5000. As [fotos do local publicadas pela Casa e Jardim](https://revistacasaejardim.globo.com/curiosidades/noticia/2023/04/clube-mineiro-cria-torre-uaiffel-replica-do-monumento-frances-e-causa-burburinho-na-web.ghtml) orientam o perfil, as quatro treliças independentes, os três balcões, a bandeira, os arcos, o conjunto de tendas e a relação entre a torre e a lagoa.
+
+A [ortofoto municipal da quadra em obras](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7827_616_Rev_01/MapServer), os contornos da edificação lateral e o CBERS-4A orientam a implantação. A base da torre é estimada. A areia, mesas, terraço, escadas, pórtico e vegetação representam uma configuração possível de evento. Os pavimentos altos da réplica são visíveis em voo. A visita a pé no mapa não indica abertura nem condições de acesso físico à propriedade.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

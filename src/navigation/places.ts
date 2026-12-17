@@ -44,6 +44,9 @@ export const featured:Place[]=[
   {id:'horto',name:'Horto Florestal',topic:'Alameda · Parque Girassol',view:{mode:'walk',x:208.031,z:-1536.222,yaw:132.333,pitch:-2,distance:1.72,fov:64}},
   {id:'brinquedos',name:'Jardim sensorial',topic:'Brinquedos do Parque Girassol',view:{mode:'walk',x:206.938,z:-1512.868,yaw:125.48,pitch:-8,distance:1.72,fov:63}},
   {id:'foguete',name:'Foguete do Girassol',topic:'Parque sensorial',view:{mode:'walk',x:210.625,z:-1506.669,yaw:157.34,pitch:-11,distance:1.72,fov:62}},
+  {id:'uaiffel',name:'Torre UAIffel',topic:'Av. Getúlio Vargas · Várzea',view:{mode:'fly',x:307.94,z:-131.691,yaw:247.4,pitch:8.8,distance:7.63,fov:48}},
+  {id:'trelica',name:'Sob a torre',topic:'Arcos e treliças · UAIffel',view:{mode:'walk',x:257.077,z:-110.347,yaw:66.42,pitch:26,distance:1.72,fov:80}},
+  {id:'terraco',name:'Terraço da Várzea',topic:'UAIffel · Vista para a lagoa',view:{mode:'walk',x:289.051,z:-101.984,yaw:291.7,pitch:14.3,distance:1.72,fov:62}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){
