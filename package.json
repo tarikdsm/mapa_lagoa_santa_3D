@@ -1,0 +1,31 @@
+{
+  "name": "lagoa-santa-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lagoa Santa, MG · mundo aberto navegável em escala métrica",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5199",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build --base=./",
+    "test": "tsx --test tests/*.test.ts",
+    "play": "node tools/serve.mjs --open",
+    "preview": "vite preview --host 127.0.0.1",
+    "portable": "npm run build && node tools/portable.mjs",
+    "export": "tsx tools/export.ts"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@fontsource-variable/space-grotesk": "^5.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.187.0",
+    "playwright": "1.66.0",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vite": "8.4.4"
+  }
+}
