@@ -1,0 +1,409 @@
+import type { WebGLRenderer } from 'three'
+import { clamp, type XZ } from '../world/geo.ts'
+import type { Quality, World } from '../world/data.ts'
+import type { LagoaSanta, Layer } from '../render/city.ts'
+import { PhotoRoom } from '../render/panorama.ts'
+import { Input, editing } from '../navigation/input.ts'
+import { Observer } from '../navigation/observer.ts'
+import { featured, home, Index, roadPlace, type Place } from '../navigation/places.ts'
+import { Atlas } from './atlas.ts'
+import { icon } from './icons.ts'
+import { Inspector, esc, heading, num, button } from './inspect.ts'
+import { controls, credits, photoLink } from './help.ts'
+
+export const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
+const actions=(k:string)=>document.querySelectorAll<HTMLElement>(`[data-act="${k}"]`)
+const active=(k:string,on:boolean)=>actions(k).forEach(b=>{b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})
+const clean=(s:string)=>s.split(' · MG-010')[0]
+const hours=(v:number)=>String(Math.floor(v)).padStart(2,'0')+':'+String(Math.round(v*60)%60).padStart(2,'0')
+const modes=['orbit','fly','walk'] as const
+const layers:[Layer|'contours',string,string][]=[
+  ['buildings','building','Construções'],['roads','road','Ruas e calçadas'],['trees','tree','Vegetação'],
+  ['lakes','water','Lagoas'],['details','detail','Fachadas e mobiliário'],['contours','terrain','Curvas de nível · 5 e 20 m']
+]
+const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
+const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
+  KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
+  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo'}
+type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'
+const tips={
+  orbit:'Arraste para girar  ·  Role para aproximar  ·  Clique para inspecionar',
+  fly:'W A S D para voar  ·  Q e E para altura  ·  Shift para acelerar',
+  walk:'W A S D para andar  ·  Arraste para olhar  ·  Espaço para pular',
+  tour:'',photo:''
+}
+
+export class Explorer {
+  readonly nav:Observer
+  readonly index:Index
+  readonly atlas:Atlas
+  readonly inspector:Inspector
+  readonly input:Input
+  readonly world:World
+  readonly reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  panel:Panel=''
+  hidden=false
+  quality:Quality
+  private results:Place[]=[]
+  private selected=0
+  private lastMode=''
+  private lastHud=-1
+  private timer=0
+  private tipTimer=0
+  private thumbnails=new Map<string,string>()
+  private lastAction=0
+  constructor(readonly city:LagoaSanta,readonly renderer:WebGLRenderer,readonly photos:PhotoRoom,
+    readonly resize:()=>void,initial:Quality){
+    this.quality=initial
+    this.world=city.world
+    const w=this.world,nav=this.nav=new Observer(w)
+    this.index=new Index(w)
+    this.inspector=new Inspector(city,nav,el('guide'))
+    this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement,el('minimap'),el('atlas'),p=>{
+      this.close()
+      if(p==='photo')this.photo(0)
+      else if('view' in p)this.visit(p)
+      else {
+        if(nav.mode==='walk')nav.setMode('walk',p)
+        else nav.go({mode:'orbit',x:p.x,z:p.z,distance:clamp(nav.mode==='orbit'?nav.radius*.24:nav.altitude*1.46,86,428),
+          pitch:-33,yaw:nav.bearing},!this.reduced)
+        this.note(this.placeName(p))
+      }
+    })
+    this.input=new Input(el('world'),nav,(x,y)=>this.tap(x,y),code=>this.act(byAct[code]),()=>{this.lastAction=performance.now()})
+    document.addEventListener('click',e=>{
+      const t=e.target as HTMLElement
+      const control=t.closest<HTMLElement>('[data-act]')
+      if(control){
+        const a=control.dataset.act!
+        this.act(a)
+        if(control instanceof HTMLButtonElement)control.blur()
+      }else if(t===el('overlay'))this.close()
+    })
+    document.addEventListener('keydown',e=>this.key(e))
+    document.addEventListener('fullscreenchange',()=>el('fullscreen-icon').innerHTML=icon(document.fullscreenElement?'shrink':'expand',18))
+    el('panel').addEventListener('change',e=>{
+      const t=e.target as HTMLInputElement
+      if(t.dataset.layer==='contours')city.setContours(t.checked)
+      else if(t.dataset.layer)city.setLayer(t.dataset.layer as Layer,t.checked)
+    })
+    el<HTMLInputElement>('seek').oninput=e=>{
+      nav.tourPosition=Number((e.target as HTMLInputElement).value)/1000*nav.length
+      nav.tour(0,true)
+    }
+    const params=new URLSearchParams(location.search)
+    const place=featured.find(v=>v.id===params.get('lugar'))
+    if(place)nav.go(place.view,false)
+    const lat=Number(params.get('lat')),lon=Number(params.get('lon'))
+    if(lat&&lon){
+      const p=w.coords.fromGPS(lat,lon)
+      if(Math.abs(p.x)<w.meta.width*.5&&Math.abs(p.z)<w.meta.depth*.5){
+        nav.go({...home,...p,yaw:Number(params.get('rumo'))||0,distance:Number(params.get('distancia'))||132,pitch:-39},false)
+      }
+    }
+    if(params.get('hora'))this.setHour(Number(params.get('hora')))
+    if(params.get('limpo')==='1')this.toggleHud(true)
+    if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')
+  }
+
+  get paused(){return this.panel==='map'||this.panel==='help'||this.panel==='credits'||this.panel==='search'}
+  get activePhoto(){return this.nav.mode==='photo'&&!this.nav.comparing}
+  get recent(){return performance.now()-this.lastAction<420}
+  art(id:string,url:string){this.thumbnails.set(id,url)}
+  note(text:string){
+    const pop=el('toast')
+    pop.textContent=text;pop.classList.add('visible')
+    clearTimeout(this.timer)
+    this.timer=window.setTimeout(()=>pop.classList.remove('visible'),2540)
+  }
+  key(e:KeyboardEvent){
+    if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return
+    if(e.key==='Escape'){
+      if(this.panel)this.close()
+      else if(this.hidden)this.toggleHud(false)
+      else if(this.nav.mode==='tour')this.act('stop')
+      else if(this.nav.mode==='photo')this.act('close-photo')
+      else this.act('home')
+      e.preventDefault();return
+    }
+    if(this.panel==='search'&&['ArrowUp','ArrowDown','Enter'].includes(e.key)){
+      if(!this.results.length)return
+      if(e.key==='Enter'){this.visit(this.results[this.selected]);return}
+      this.selected=clamp(this.selected+(e.key==='ArrowDown'?1:-1),0,this.results.length-1)
+      document.querySelectorAll('.hit').forEach((p,i)=>{
+        p.classList.toggle('selected',i===this.selected)
+        if(i===this.selected)p.scrollIntoView({block:'nearest'})
+      })
+      e.preventDefault();return
+    }
+    if(editing(e.target)){
+      if(e.target instanceof HTMLInputElement&&e.target.type==='range'&&!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.target.blur()
+      else return
+    }
+    if(e.repeat && !['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(e.code))return
+    if(e.code==='Enter'&&e.target instanceof HTMLButtonElement)return
+    const action=e.key==='?'?'help':e.key==='/'?'search':byAct[e.code]
+    if(action){e.preventDefault();this.act(action)}
+  }
+
+  private placeName(p:XZ) {
+    const {world:w}=this
+    const lake=w.lake(p.x,p.z)
+    if(lake)return lake.name||'Lagoa'
+    const r=w.road(p.x,p.z,37)
+    if(r?.road.name)return clean(r.road.name)
+    const n=w.districts.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b)
+    return n?.name||'Lagoa Santa'
+  }
+  visit(place:Place){
+    this.close()
+    this.nav.go(place.view,!this.reduced)
+    this.note(place.name)
+  }
+
+  private toggleHud(hide:boolean){
+    this.close()
+    this.hidden=hide;el('hud').hidden=hide;el('show').hidden=!hide
+  }
+  close(){
+    this.panel=''
+    this.input.setActive(true)
+    el('panel').hidden=el('overlay').hidden=el('map-window').hidden=true
+    el('panel').innerHTML='';el('modal').innerHTML=''
+    el('hud').classList.remove('only-map')
+    document.body.classList.remove('measuring')
+    this.atlas.open=false
+    for(const n of ['search','layers','measure','time','help','map'])active(n,false)
+    this.lastAction=performance.now()
+  }
+  private open(panel:Panel,content='',again=false){
+    if(!again&&panel===this.panel){this.close();return false}
+    if(this.hidden)this.toggleHud(false)
+    this.close()
+    this.panel=panel
+    this.input.setActive(!this.paused)
+    active(panel,true)
+    if(panel==='map'){
+      el('map-window').hidden=false
+      el('hud').classList.add('only-map')
+      this.atlas.show()
+    }else if(panel==='help'||panel==='credits'){
+      el('overlay').hidden=false;el('modal').innerHTML=content
+      el('modal').scrollTop=0
+      el('modal').querySelector('button')?.focus()
+    }else{
+      const p=el('panel')
+      p.classList.toggle('searching',panel==='search')
+      p.innerHTML=content;p.hidden=false
+      if(panel==='measure')document.body.classList.add('measuring')
+    }
+    return true
+  }
+  private showSearch(){
+    const nav=this.nav,g=nav.location
+    const body=heading('Explorar a cidade')+`<div class="field row">${icon('search',18)}<input id="query" placeholder="Rua, bairro ou coordenadas GPS" aria-label="Buscar um lugar" type="search" autocomplete="off" spellcheck="false"></div>
+      <div class="list-title" id="list-title"></div><div class="scroller" id="results"></div>`+
+      `<div class="row action">${button('photo','panorama','Fotos 360°')}${button('map','map','Abrir mapa')}</div>`+
+      photoLink(g.lat,g.lon,nav.bearing)
+    if(!this.open('search',body))return
+    const input=el<HTMLInputElement>('query')
+    const render=()=>{
+      this.results=this.index.search(input.value)
+      this.selected=0
+      const empty=!input.value.trim()
+      el('list-title').textContent=empty?'Lugares em destaque':this.results.length?'Resultados':'Fora do recorte ou sem resultado'
+      const content=this.results.map(({id,name,topic},i)=>{
+        const img=id&&this.thumbnails.get(id)
+        return `<button class="hit${!i&&!empty?' selected':''}" data-act="hit:${i}">
+          ${img?`<img alt="" src="${img}">`:`<span class="pin-glyph">${icon('pin',17)}</span>`}
+          <div><strong>${esc(name)}</strong><small>${esc(topic)}</small></div>${icon('next',15)}</button>`
+      }).join('')
+      el('results').innerHTML=content||'<p>Experimente “Getúlio Vargas” ou -19.651771, -43.907768.</p>'
+      el('results').scrollTop=0
+    }
+    input.oninput=render;render();input.focus()
+  }
+
+  private layerPanel(again=false){
+    const {city}=this
+    const photo=city.u.uPhotoMix.value===1
+    const toggles=layers.map(([k,i,n])=>{
+      const on=k==='contours'?city.u.uContours.value:city.layers[k]
+      return `<label>${icon(i,17)}${n}<input type="checkbox" data-layer="${k}" ${on?'checked':''} ${photo&&k!=='contours'?'disabled':''}></label>`
+    }).join('')
+    const settings=Object.entries(quality).map(([k,v])=>`<button class="${this.quality===k?'active':''}" data-act="quality:${k}">${v}</button>`).join('')
+    const content=heading('Camadas')+`
+      <div class="segmented"><button class="${photo?'':'active'}" data-act="model">Mundo 3D</button>
+        <button class="${photo?'active':''}" data-act="satellite">Satélite</button></div>
+      <h3>${photo?'CBERS-4A · 23 jul 2026':'Exibir no mapa'}</h3>
+      ${photo?'<p>Imagem do INPE com pixels de 2 m sobre o mesmo relevo da cidade.</p>':''}
+      ${toggles}
+      <div class="rule"></div><h3>Qualidade gráfica</h3>
+      <div class="segmented">${settings}</div>
+      <div class="row action">${button('credits','info','Dados e créditos')}${button('close','check','Pronto','control')}</div>`
+    this.open('layers',content,again)
+  }
+
+  setHour(val:number){
+    if(!Number.isFinite(val))return
+    const h=Math.round(clamp(val,5,21)*60)/60
+    this.city.setHour(h)
+    el('sun').innerHTML=icon(h<6||h>17.9?'moon':h>16.3||h<7.1?'sunset':'sun',20)
+    el('hour').textContent=hours(h)
+    if(this.panel==='time'){
+      el('clock').textContent=hours(h)
+      el<HTMLInputElement>('daytime').value=String(Math.round(h*60))
+    }
+  }
+  private timePanel(){
+    const val=this.city.hour
+    const html=heading('Luz do dia')+`<div id="clock">${hours(val)}</div>
+      <input aria-label="Horário" type="range" id="daytime" min="300" max="1260" step="1" value="${Math.round(val*60)}">
+      <div class="detail"><span>05:00</span><span>13:00</span><span>21:00</span></div>
+      <div class="row action">${button('hour:10','sun','Manhã')}${button('hour:17.1','sunset','Tarde')}${button('hour:19','moon','Noite')}</div>
+      <div class="rule"></div><p>Hora simulada em Lagoa Santa, com a posição aproximada do Sol em julho.</p>`
+    if(this.open('time',html)){
+      el<HTMLInputElement>('daytime').oninput=e=>this.setHour(Number((e.target as HTMLInputElement).value)/60)
+    }
+  }
+
+  private tap(x:number,y:number){
+    if(this.hidden||this.nav.mode==='photo'||this.nav.transition)return
+    if(this.panel&&this.panel!=='measure'&&this.panel!=='inspect'){this.close();return}
+    const p=this.inspector.pick(x,y)
+    if(!p){if(this.panel==='inspect')this.close();return}
+    if(this.panel==='measure'){
+      if(this.inspector.path.length>=80){this.note('O traçado tem 80 pontos. Salve o perfil para iniciar outro.');return}
+      const last=this.inspector.path.at(-1)
+      if(!last||Math.hypot(last.x-p.x,last.z-p.z)>.06)this.inspector.path.push(p)
+      this.measurePanel(true)
+    }else{
+      if(this.nav.mode==='tour')this.nav.paused=true
+      this.open('inspect',this.inspector.inspect(p),true)
+    }
+  }
+
+  private measurePanel(again=false){
+    if(this.open('measure',this.inspector.report(),again)){
+      this.inspector.chart()
+      actions('undo').forEach(b=>(b as HTMLButtonElement).disabled=!this.inspector.path.length)
+    }
+  }
+
+  async photo(i:number){
+    this.close()
+    this.nav.photo(i)
+    const p=this.world.panoramas[this.nav.photoIndex]
+    const n=this.nav.photoIndex+1
+    const src=el<HTMLAnchorElement>('photo-author')
+    src.textContent='© '+p.author+' · '+p.date.split('-').reverse().join('/')
+    src.href=p.source
+    el('photo-index').textContent=n+' / '+this.world.panoramas.length
+    el('photo-title').textContent='Rod. Embaixador José Aparecido de Oliveira'
+    try{await this.photos.set(p)}catch{this.nav.leavePhoto();this.note('Não foi possível abrir esta foto.')}
+  }
+
+  act(command:string){
+    this.lastAction=performance.now()
+    const {nav,city,inspector:i}=this
+    const cmd=command.split(':')[0],arg=command.split(':')[1]
+    if(this.panel==='map'&&['in','out'].includes(cmd)){this.atlas.change(cmd==='in'?1.55:1/1.55);return}
+    switch(cmd){
+      case 'hide':this.toggleHud(!this.hidden);break
+      case 'show':this.toggleHud(false);break
+      case 'home':this.close();if(city.u.uPhotoMix.value)city.setSatellite(false);nav.go(home,!this.reduced);break
+      case 'close':this.close();break
+      case 'mode':this.act(modes[(modes.indexOf(nav.mode as 'orbit')+1)%3]);break
+      case 'fly':case 'orbit':case 'walk':case 'tour':
+        this.close()
+        if(nav.mode!==cmd)nav.setMode(cmd)
+        break
+      case 'north':nav.north();break
+      case 'in':nav.zoom(-1.58);break
+      case 'out':nav.zoom(1.58);break
+      case 'search':this.showSearch();break
+      case 'hit':this.visit(this.results[+arg]);break
+      case 'map':this.open('map');break
+      case 'zoomin':this.atlas.change(1.58);break
+      case 'zoomout':this.atlas.change(1/1.58);break
+      case 'locate':this.atlas.locate();break
+      case 'vector':case 'sat-map':
+        this.atlas.mode=cmd==='vector'?'map':'satellite'
+        active('vector',cmd==='vector');active('sat-map',cmd==='sat-map')
+        el('map-source').textContent=cmd==='vector'?'© OpenStreetMap · Overture':'© INPE · CBERS-4A · jul 2026'
+        break
+      case 'time':this.timePanel();break
+      case 'hour':this.setHour(Number(arg));break
+      case 'layers':this.layerPanel();break
+      case 'satellite':case 'model':city.setSatellite(cmd==='satellite');this.layerPanel(true);break
+      case 'quality':this.quality=arg as Quality;this.resize();this.layerPanel(true);break
+      case 'help':this.open('help',controls());break
+      case 'credits':this.open('credits',credits());break
+      case 'measure':i.path=[];this.measurePanel();break
+      case 'undo':i.path.pop();this.measurePanel(true);break
+      case 'reset-path':i.path=[];this.measurePanel(true);break
+      case 'start-line':i.path=i.target?[i.target]:[];this.measurePanel(true);break
+      case 'section-file':i.export(true);break
+      case 'point-file':i.export(false);break
+      case 'stand':this.close();nav.setMode('walk',i.target);break
+      case 'around':
+        if(i.target)this.visit(roadPlace(this.placeName(i.target),i.target,nav.bearing))
+        break
+      case 'copy':{
+        if(!i.target)break
+        const gps=this.world.coords.gps(i.target.x,i.target.z)
+        navigator.clipboard.writeText(gps.lat.toFixed(7)+', '+gps.lon.toFixed(7)).then(()=>this.note('Coordenadas copiadas'),()=>this.note('Selecione as coordenadas no painel.'))
+        break
+      }
+      case 'full':
+        if(document.fullscreenElement)void document.exitFullscreen()
+        else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>this.note('Tela cheia indisponível neste navegador.'))
+        break
+      case 'pause':nav.paused=!nav.paused;break
+      case 'stop':nav.setMode('fly');break
+      case 'speed':nav.speed=nav.speed>=4?.5:nav.speed*2;break
+      case 'photo':void this.photo(0);break
+      case 'next-photo':void this.photo(nav.photoIndex+1);break
+      case 'prev-photo':void this.photo(nav.photoIndex-1);break
+      case 'close-photo':nav.leavePhoto();break
+      case 'compare':nav.comparing=!nav.comparing;break
+    }
+  }
+
+  tick(t:number,dt:number){
+    const {nav,city}=this
+    if(!this.paused)nav.update(dt,this.input.sample())
+    if(this.lastMode!==nav.mode){
+      this.lastMode=nav.mode
+      const photo=nav.mode==='photo',tour=nav.mode==='tour'
+      document.body.classList.toggle('touring',tour)
+      document.body.classList.toggle('photograph',photo)
+      el('modes').hidden=photo||tour;el('tour').hidden=!tour;el('photo-panel').hidden=!photo
+      for(const m of modes)active(m,m===nav.mode)
+      const tip=el('hint')
+      tip.textContent=tips[nav.mode];tip.classList.remove('fade')
+      clearTimeout(this.tipTimer)
+      this.tipTimer=window.setTimeout(()=>tip.classList.add('fade'),9400)
+    }
+    if(!this.hidden){
+      const angle=nav.yaw*180/Math.PI
+      el('rose').style.transform=`rotate(${-angle}deg)`
+      this.inspector.draw(nav.camera,this.panel)
+    }
+    if(t-this.lastHud<.09||this.hidden)return
+    this.lastHud=t
+    if(this.atlas.open){this.atlas.render(true);return}
+    this.atlas.render()
+    const {lat,lon}=nav.location
+    el('where').textContent=this.placeName(nav.looking)
+    el('gps').textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · '+num(nav.altitude,0)+' m'
+    el('gps').title='Latitude e longitude do ponto central · altura da câmera sobre o solo'
+    if(nav.mode==='tour'){
+      el('pause').innerHTML=icon(nav.paused?'tour':'pause',19)
+      el('speed').textContent=String(nav.speed).replace('.',',')+'×'
+      el('road-distance').textContent=num(nav.tourPosition/1000,2)+' / '+num(nav.length/1000)+' km'
+      el<HTMLInputElement>('seek').value=String(Math.round(1000*nav.tourPosition/nav.length))
+    }
+    if(nav.mode==='photo')el('compare').textContent=nav.comparing?'Voltar à foto':'Comparar em 3D'
+  }
+}

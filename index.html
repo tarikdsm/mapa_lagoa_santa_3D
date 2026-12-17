@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14272c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23162e37'/%3E%3Ccircle cx='23' cy='13' r='6' fill='%23ffd089'/%3E%3Cpath d='M3 21Q12 16 20 21T37 21M6 26Q12 21 20 26T35 26M9 31Q13 28 20 31T32 31' stroke='%2396e5cf' stroke-width='2.6' fill='none'/%3E%3C/svg%3E">
+  <title>Lagoa Santa 3D · Minas Gerais</title>
+  <style>body{margin:0;background:#12272f;color:#fff;font-family:sans-serif} [hidden]{display:none!important}</style>
+</head>
+<body>
+  <main id="stage">
+    <canvas id="world" tabindex="0" aria-label="Mundo 3D de Lagoa Santa. Use o mouse ou W, A, S e D para navegar. Pressione a tecla de interrogação para obter ajuda."></canvas>
+    <canvas id="guide" aria-hidden="true"></canvas>
+    <div id="stick" hidden></div>
+    <section id="loading" aria-live="polite">
+      <div class="splash">
+        <div class="mark"></div>
+        <span class="kicker">MINAS GERAIS &nbsp; / &nbsp; BRASIL</span>
+        <h1>Lagoa Santa</h1>
+        <div class="line"><div id="progress"></div></div>
+        <div class="row"><span id="progress-text">Abrindo a cidade</span><span id="percent">0%</span></div>
+        <div id="problem" hidden></div>
+      </div>
+    </section>
+    <div id="hud" hidden>
+      <header class="row" id="header">
+        <div class="group">
+          <button class="brand glass" data-act="home" title="Voltar à vista inicial (R)">
+            <span class="mark"></span><div><strong>Lagoa Santa</strong><small>MINAS GERAIS · BRASIL</small></div>
+          </button>
+          <button class="search glass" data-act="search" title="Buscar rua, bairro ou coordenada (/)">
+            <i data-icon="search" data-size="19"></i><span>Buscar um lugar</span><kbd>/</kbd>
+          </button>
+        </div>
+        <div class="group" id="tools">
+          <button class="glass time" data-act="time" title="Horário e luz">
+            <i id="sun" data-icon="sun" data-size="19"></i><span id="hour">13:48</span><i class="chev" data-icon="down" data-size="14"></i>
+          </button>
+          <div class="glass cluster">
+            <button data-act="layers" title="Camadas e qualidade (L)" aria-label="Camadas e qualidade"><i data-icon="layers"></i></button>
+            <button data-act="measure" title="Medir distâncias e inclinações (G)" aria-label="Medir relevo"><i data-icon="ruler"></i></button>
+            <button data-act="help" title="Controles e ajuda (?)" aria-label="Ajuda"><i data-icon="help"></i></button>
+            <button data-act="full" title="Tela cheia (F)" aria-label="Tela cheia"><i id="fullscreen-icon" data-icon="expand" data-size="18"></i></button>
+          </div>
+        </div>
+      </header>
+      <nav class="right" aria-label="Controles de visualização">
+        <button data-act="north" class="glass compass" aria-label="Orientar para o norte" title="Orientar para o norte (N)">
+          <div id="rose"><b>N</b><svg viewBox="0 0 36 36" width="32" height="32"><path fill="#ff886e" d="M18 2 11 19 18 16 25 19Z"/><path fill="#cce1e0" d="M18 34 11 19 18 16 25 19Z"/></svg></div>
+        </button>
+        <div class="glass vertical">
+          <button data-act="in" title="Aproximar (+)" aria-label="Aproximar"><i data-icon="plus"></i></button>
+          <button data-act="out" title="Afastar (-)" aria-label="Afastar"><i data-icon="minus"></i></button>
+        </div>
+        <button data-act="photo" title="Ver fotos 360° das ruas" class="glass square pano" aria-label="Fotos 360°"><i data-icon="panorama" data-size="21"></i><small>360°</small></button>
+        <button data-act="hide" title="Ocultar a interface (H)" class="glass square" aria-label="Ocultar interface"><i data-icon="hide" data-size="18"></i></button>
+      </nav>
+      <div class="glass inset" id="inset">
+        <button data-act="map" title="Abrir o mapa (M)" id="small-button" aria-label="Abrir mapa da cidade">
+          <canvas id="minimap"></canvas><span class="corner"><i data-icon="expand" data-size="13"></i></span>
+        </button>
+        <div class="where">
+          <div class="row"><i data-icon="pin" data-size="15"></i><strong id="where">Lagoa Central</strong></div>
+          <span id="gps"></span>
+        </div>
+      </div>
+      <div class="bottom" id="modes">
+        <div id="hint" class="tip"></div>
+        <nav class="glass switch" aria-label="Modo de navegação">
+          <button data-act="orbit" title="Orbitar (1)"><i data-icon="orbit"></i><span>Órbita</span></button>
+          <button data-act="fly" title="Voo livre (2)"><i data-icon="fly" data-size="19"></i><span>Voar</span></button>
+          <button data-act="walk" title="Caminhar (3)"><i data-icon="walk"></i><span>A pé</span></button>
+          <span class="divider"></span>
+          <button data-act="tour" class="play" title="Passeio automático pela orla (P)"><i data-icon="tour" data-size="18"></i><span>Passeio</span></button>
+        </nav>
+      </div>
+      <div class="bottom" id="tour" hidden>
+        <div class="glass transport">
+          <div class="row"><strong>Volta na Lagoa Central</strong><span id="road-distance"></span><button data-act="stop" aria-label="Encerrar passeio" title="Sair do passeio (Esc)"><i data-icon="cross" data-size="17"></i></button></div>
+          <div class="row"><button data-act="pause" id="pause" aria-label="Pausar ou continuar"><i data-icon="pause"></i></button>
+            <input type="range" id="seek" aria-label="Posição no passeio" min="0" max="1000" step="1"><button data-act="speed" id="speed">1×</button>
+          </div>
+        </div>
+      </div>
+      <div class="bottom" id="photo-panel" hidden>
+        <div class="glass photos">
+          <div class="row"><strong id="photo-title">Rodovia · 360°</strong>
+            <button data-act="close-photo" aria-label="Fechar fotos" title="Voltar ao mapa 3D (Esc)"><i data-icon="cross" data-size="18"></i></button></div>
+          <div class="row"><button data-act="prev-photo" title="Foto anterior" aria-label="Foto anterior"><i data-icon="back"></i></button>
+            <span id="photo-index"></span><button data-act="next-photo" title="Próxima foto" aria-label="Próxima foto"><i data-icon="next"></i></button>
+            <button class="chip active" data-act="compare" id="compare">Comparar em 3D</button>
+          </div>
+          <small><a href="#" target="_blank" rel="noopener" id="photo-author"></a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · Panoramax</small>
+        </div>
+      </div>
+      <div class="lower">
+        <button class="map-button glass" data-act="map" title="Mapa e teletransporte (M)"><i data-icon="map" data-size="18"></i> Mapa <kbd>M</kbd></button>
+        <button class="glass square" data-act="home" title="Vista inicial (R)" aria-label="Vista inicial"><i data-icon="home" data-size="18"></i></button>
+      </div>
+      <div id="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <button data-act="credits">Dados e créditos</button></div>
+      <aside id="panel" class="glass panel" aria-label="Ferramentas" hidden></aside>
+      <div id="overlay" hidden>
+        <section class="glass modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading"></section>
+      </div>
+      <section class="glass map-window" id="map-window" hidden>
+        <header class="row">
+          <strong>Mapa da cidade</strong>
+          <div class="segmented"><button data-act="vector" class="active">Mapa</button><button data-act="sat-map">Satélite</button></div>
+          <button class="round" data-act="close" aria-label="Fechar o mapa"><i data-icon="cross"></i></button>
+        </header>
+        <div class="map-fill">
+          <canvas id="atlas" aria-label="Mapa de Lagoa Santa. Clique para ir ao local."></canvas>
+          <div class="glass vertical">
+            <button data-act="zoomin" aria-label="Aproximar mapa"><i data-icon="plus"></i></button>
+            <button data-act="zoomout" aria-label="Afastar mapa"><i data-icon="minus"></i></button>
+            <button data-act="locate" aria-label="Centralizar na câmera"><i data-icon="spot"></i></button>
+          </div>
+          <span id="scale"></span>
+          <span class="map-attr" id="map-source">© OpenStreetMap · Overture</span>
+        </div>
+        <footer class="row"><span id="map-help">Clique para ir ao local · Arraste para mover</span><span id="map-gps"></span></footer>
+      </section>
+    </div>
+    <button id="show" class="glass square" data-act="show" title="Mostrar interface (H)" aria-label="Mostrar interface" hidden><i data-icon="eye"></i></button>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

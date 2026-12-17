@@ -1,0 +1,76 @@
+import { along, rad, type XZ } from '../world/geo.ts'
+import type { World } from '../world/data.ts'
+
+export type Mode='orbit'|'fly'|'walk'|'tour'|'photo'
+export type View={mode:'orbit'|'fly'|'walk';x:number;z:number;yaw:number;pitch:number;distance:number;fov?:number}
+export type Place = {name:string;topic:string;view:View;id?:string;key?:string}
+
+export const home:View={mode:'orbit',x:-500,z:-447,yaw:12.4,pitch:-30,distance:2190,fov:58}
+export const featured:Place[]=[
+  {id:'geral',name:'Lagoa Central',topic:'Visão geral',view:home},
+  {id:'mg',name:'MG-010 · Francisco Botelho',topic:'Rua Acadêmico Nilo Figueiredo',view:{mode:'fly',x:-1937.74,z:1021.33,yaw:64.44,pitch:-1.33,distance:2.63,fov:80}},
+  {id:'orla',name:'Avenida Getúlio Vargas',topic:'Calçadão da orla',view:{mode:'walk',x:-1086.6,z:49.1,yaw:-28,pitch:-1,distance:1.72}},
+  {id:'matriz',name:'Igreja Matriz',topic:'Nossa Senhora da Saúde',view:{mode:'fly',x:-235,z:-1613,yaw:-19,pitch:14,distance:2.92,fov:59}},
+  {id:'praca',name:'Praça Felipe Rodrigues',topic:'Marco Zero · Várzea',view:{mode:'orbit',x:146,z:-1557,yaw:195,pitch:-27,distance:113}},
+  {id:'centro',name:'Centro',topic:'Praça Doutor Lund',view:{mode:'orbit',x:-284,z:-1597,yaw:161,pitch:-26,distance:235}},
+  {id:'olhos',name:'Lagoa Olhos d’Água',topic:'Dr. Lund',view:{mode:'orbit',x:-2228,z:633,yaw:34,pitch:-28,distance:584}},
+  {id:'joa',name:'Joá',topic:'Leste da cidade',view:{mode:'orbit',x:1239,z:-108,yaw:-73,pitch:-25,distance:710}},
+  {id:'rosario',name:'Capela do Rosário',topic:'Rua do Rosário',view:{mode:'fly',x:-496,z:-1443,yaw:45,pitch:5,distance:2.94}},
+  {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
+]
+export function normalize(s:string){
+  return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,' ').replace(/\s+/g,' ').trim()
+}
+export function roadPlace(name:string,p:XZ,yaw=18,topic='Via'){
+  return {name,topic,view:{...home,...p,yaw,distance:133,pitch:-31}}
+}
+export function bearing(a:number,b:number) {return Math.atan2(a,-b)/rad}
+
+export class Index {
+  readonly places:Place[]=[...featured]
+  constructor(readonly world:World){
+    const catalog=new Set(featured.map(p=>normalize(p.name)))
+    const put=(place:Place)=>{
+      const key=normalize(place.name)
+      if(!key||catalog.has(key))return
+      catalog.add(key)
+      this.places.push(place)
+    }
+    for(const f of world.districts){
+      put({name:f.name,topic:'Bairro',view:{...home,x:f.x,z:f.z,yaw:-18,pitch:-41,distance:695}})
+    }
+    for(const p of world.points){
+      put({name:p.name,topic:'Ponto de interesse',view:{...home,x:p.x,z:p.z,yaw:-20,pitch:-32,distance:95}})
+    }
+    for(const b of world.buildings) if(b.name) {
+      put({name:b.name,topic:'Edificação',view:{...home,x:b.x,z:b.z,yaw:42,pitch:-31,distance:68+b.height*1.7}})
+    }
+    for(const lake of world.lakes){
+      if(lake.name)put({name:lake.name,topic:'Lagoa',view:{...home,x:(lake.minX+lake.maxX)*.5,z:(lake.minZ+lake.maxZ)*.5,distance:Math.sqrt(lake.area)*2.15}})
+    }
+    for(const r of [...world.roads].sort((a,b)=>b.length-a.length)){
+      if(!r.name)continue
+      const a=along(r.xy,r.distance,r.length*.5)
+      put(roadPlace(r.name,{x:a.x,z:a.z},bearing(a.dx,a.dz)+16,'Rua ou avenida'))
+    }
+    for(const place of this.places)place.key=normalize(place.name+' '+place.topic)
+  }
+  search(query:string):Place[]{
+    const q=normalize(query)
+    if(!q)return featured
+    const gps=query.trim().match(/^(-?\d{1,2}[.,]\d{2,})[ ,;]+(-?\d{1,3}[.,]\d{2,})$/)
+    if(gps) {
+      const lat=Number(gps[1].replace(',','.')),lon=Number(gps[2].replace(',','.'))
+      const p=this.world.coords.fromGPS(lat,lon)
+      if(Math.abs(p.x)<=this.world.meta.width/2 && Math.abs(p.z)<=this.world.meta.depth/2){
+        return [roadPlace(lat.toFixed(6)+', '+lon.toFixed(6),p,0,'Coordenadas GPS')]
+      }
+      return []
+    }
+    const terms=q.split(' ').filter(s=>!['av','r','praca.', 'de','da','do'].includes(s))
+    return this.places.filter(p=>terms.every(s=>p.key!.includes(s))).map(p=>{
+      const title=normalize(p.name)
+      return {p,rank:title===q?-100:title.startsWith(q)?-50:p.id?-10:title.indexOf(terms[0]??'')+8}
+    }).sort((a,b)=>a.rank-b.rank).slice(0,24).map(a=>a.p)
+  }
+}

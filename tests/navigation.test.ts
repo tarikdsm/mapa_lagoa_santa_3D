@@ -1,0 +1,135 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { localWorld } from '../tools/local.ts'
+import { Survey, grade, circuitProfile, section, streetGrade } from '../src/world/survey.ts'
+import { along, lengths, rad } from '../src/world/geo.ts'
+import { pavingLifts } from '../src/world/data.ts'
+import { Observer, neutral } from '../src/navigation/observer.ts'
+import { Index, featured, home } from '../src/navigation/places.ts'
+
+const w=await localWorld(),survey=new Survey(w)
+
+test('inclinação, vetor normal e sentido de queda das duas faces da célula',()=>{
+  const g=w.terrain
+  for(let x=-4479.32;x<4478;x+=173.19)for(let z=-2687.15;z<2687;z+=163.16){
+    if(Math.abs((x-z)/8-Math.round((x-z)/8))<.00003)continue
+    const sample=grade(g,x,z)
+    assert.ok(Math.abs(sample.normal.length()-1)<1e-7)
+    assert.ok(sample.downhill>=0&&sample.downhill<360)
+    const d=sample.downhill*rad,r=.00001
+    const delta=g.y(x,z)-g.y(x+Math.sin(d)*r,z-Math.cos(d)*r)
+    assert.ok(Math.abs(delta/r-sample.slope/100)<.0001)
+    assert.ok(Math.abs(Math.cos(sample.degrees*rad)-sample.normal.y)<1e-7)
+  }
+})
+
+test('colisão de passeio e asfalto coincide com o centro de milhares de triângulos desenhados',()=>{
+  let n=0
+  for(const p of w.paving)if(p.kind!==6){
+    const {indices:t,coords:v}=p
+    for(let i=0;i<t.length;i+=57){
+      let x=p.x,z=p.z
+      for(let j=0;j<3;j++){x+=v[2*t[i+j]]/300;z+=v[1+2*t[i+j]]/300}
+      assert.equal(survey.pavingAt(x,z),p.kind)
+      if(!w.lake(x,z))assert.ok(Math.abs(survey.floor(x,z)-w.terrain.y(x,z)-pavingLifts[p.kind])<1e-5)
+      n++
+    }
+  }
+  assert.ok(n>45000)
+  const point=survey.inspect(-1940.31,1026.12)
+  assert.equal(point.paving,0)
+  assert.ok(point.road!.bearing>26&&point.road!.bearing<30)
+  assert.ok(Math.abs(streetGrade(w,point.street!.road,point.street!.at.at).degrees)<14)
+})
+
+test('margens, ilhas e perfis respeitam o plano da água',()=>{
+  let checks=0
+  for(const lake of w.lakes)for(const ring of [lake.xy,...lake.holes]){
+    const p=ring.concat(ring.slice(0,2))
+    const d=lengths(p)
+    for(let s=0;s<d.at(-1)!;s+=.91){
+      const {x,z}=along(p,d,s)
+      assert.ok(w.terrain.y(x,z)<lake.level, lake.id)
+      checks++
+    }
+  }
+  assert.ok(checks>10000)
+  const water=section(w,[{x:-595,z:-268},{x:-250,z:-358}])
+  assert.equal(water.peak,0)
+  assert.equal(water.ascent,0)
+  assert.ok(water.samples.every(p=>p.h===738))
+  const crossing=section(w,[{x:-1700,z:-275},{x:200,z:-275}])
+  assert.ok(crossing.samples.filter(p=>p.h===738).length>80)
+  assert.ok(crossing.total>crossing.horizontal)
+  assert.ok(Math.abs(crossing.ascent-crossing.descent-crossing.delta)<1e-6)
+})
+
+test('orla completa sem trechos submersos, circuito fechado e passeio contínuo',()=>{
+  const p=circuitProfile(w)
+  assert.ok(p.total>=6496&&p.total<=6501)
+  assert.ok(p.samples.every(a=>a.h>738))
+  assert.ok(p.peak<12)
+  assert.ok(Math.abs(p.ascent-p.descent)<1e-5)
+  const nav=new Observer(w)
+  nav.setMode('tour')
+  nav.tourPosition=nav.length-.2
+  nav.tour(1/20)
+  assert.ok(nav.tourPosition>0&&nav.tourPosition<1)
+  nav.jump()
+  const s=nav.tourPosition
+  nav.tour(1)
+  assert.equal(nav.tourPosition,s)
+  nav.jump()
+  for(let n=0;n<1420;n++) {
+    nav.tour(.3)
+    assert.ok(nav.altitude>=1.29)
+    assert.ok(Number.isFinite(nav.camera.matrixWorld.determinant()))
+  }
+})
+
+test('entrada a pé só em solo livre, salto e limites do voo',()=>{
+  const nav=new Observer(w)
+  for(const p of [{x:-595,z:-268},...w.buildings.filter(b=>b.source===3)]){
+    assert.ok(!survey.canStand(p.x,p.z))
+    nav.setMode('walk',p)
+    nav.complete()
+    assert.ok(survey.canStand(nav.eye.x,nav.eye.z))
+  }
+  const y=nav.eye.y
+  nav.jump()
+  for(let i=0;i<23;i++)nav.update(1/60,neutral)
+  assert.ok(nav.eye.y>y+.7)
+  for(let i=0;i<100;i++)nav.update(1/60,neutral)
+  assert.ok(Math.abs(nav.eye.y-y)<1e-6)
+  for(let i=0;i<100;i++)nav.update(.05,{...neutral,forward:1,boost:true})
+  assert.ok(survey.canStand(nav.eye.x,nav.eye.z))
+  nav.setMode('fly')
+  nav.pan(1e5,-1e4)
+  assert.ok(Math.abs(nav.eye.x)<4480&&Math.abs(nav.eye.z)<2688)
+  assert.ok(nav.altitude>=.68)
+})
+
+test('busca por GPS, ruas e pontos de interesse, 360° e retorno',()=>{
+  const nav=new Observer(w),index=new Index(w)
+  assert.equal(index.search('MG-010 Francisco Botelho')[0].id,'mg')
+  assert.ok(index.search('getulio vargas').some(p=>p.id==='orla'))
+  for(const text of ['-19.651771, -43.9077683','-19,651771; -43,9077683']){
+    const match=index.search(text)[0]
+    assert.ok(match&&Math.abs(match.view.x+1940.31)<.02)
+  }
+  assert.equal(index.search('-15.61234, -45.4321').length,0)
+  for(const a of featured){
+    nav.go(a.view,true)
+    nav.complete()
+    assert.ok(nav.altitude>0)
+  }
+  nav.go(home,false)
+  nav.photo(-1)
+  assert.equal(nav.photoIndex,w.panoramas.length-1)
+  nav.photo(0)
+  assert.equal(nav.photoIndex,0)
+  assert.ok(Math.abs(nav.bearing-w.panoramas[0].yaw)<.01)
+  nav.leavePhoto()
+  assert.equal(nav.mode,home.mode)
+  assert.equal(nav.focus.x,home.x)
+})

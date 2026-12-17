@@ -18,14 +18,19 @@ const views={
   avenida:[-1966,2.15,1074,30,-3.2,55,14.8],
   lagoa:[43,3.1,-1511,210,-.8,59,14.5],
   centro:[-509,97,-1278,-4,-20,57,10.4],
+  matriz:[-237,2.8,-1617,-16,10.8,58,14.6],
+  capela:[-496,2.9,-1443,45,6.4,56,14.5],
+  praca:[75,32,-1512,45,-21,52,11.6],
   orla:[-1048,7,120,28,-2.7,55,14],
   por:[-1038,150,50,40,-19,55,17.04],
   noite:[-1170,195,-47,61,-17,54,19],
   alto:[-500,2850,-400,0,-89.96,60,13.8]
 }
-const names=process.argv.slice(2)
+const thumbnails=process.argv.includes('--vistas')
+const names=process.argv.slice(2).filter(a=>a!=='--vistas')
 if(process.env.VIEW)views.custom=process.env.VIEW.split(',').map(Number)
 const settings={width:Number(process.env.W||1400),height:Number(process.env.H||815),q:process.env.Q||'high'}
+if(thumbnails)Object.assign(settings,{width:640,height:448})
 let fail=false
 try {
   const page=await browser.newPage()
@@ -50,6 +55,29 @@ try {
     const map=await createLagoaSanta()
     sc.add(map.root)
     console.log('Cenário',Math.round(performance.now()-start)+' ms')
+    window.thumbnails=async ()=>{
+      const {Observer}=await import('/src/navigation/observer.ts')
+      const {featured}=await import('/src/navigation/places.ts')
+      const nav=new Observer(map.world)
+      const previews={}
+      nav.resize(width,height)
+      map.setHour(10.1)
+      const small=document.createElement('canvas')
+      small.width=160;small.height=112
+      const pen=small.getContext('2d')
+      pen.imageSmoothingEnabled=true;pen.imageSmoothingQuality='high'
+      for(const p of featured){
+        nav.go(p.view,false)
+        nav.camera.updateMatrixWorld()
+        do{map.update(3,nav.eye,q)}while(!map.settled)
+        map.prepare(rend,nav.camera)
+        rend.render(sc,nav.camera)
+        pen.drawImage(rend.domElement,0,0,160,112)
+        previews[p.id]=small.toDataURL('image/webp',.86)
+        if(gl.getError())throw Error(p.id+' erro gráfico')
+      }
+      return previews
+    }
     window.view=async ([x,height,z,yaw,pitch,fov,hour],key)=>{
       const ground=map.world.floor(x,z)
       console.log(key,'solo',ground.toFixed(1),map.world.road(x,z,48)?.road?.name||'',map.world.building(x,z)?.uid||'')
@@ -69,7 +97,12 @@ try {
       return png
     }
   },settings)
-  for(const name of (names.length?names:Object.keys(views))){
+  if(thumbnails){
+    const previews=await page.evaluate(()=>window.thumbnails())
+    if(!fail)await writeFile(resolve('public/arte/vistas.json'),JSON.stringify(previews)+'\n')
+    console.log(Object.keys(previews).length+' vistas')
+  }
+  for(const name of (names.length||thumbnails?names:Object.keys(views))){
     if(!views[name]) throw Error('Vista inexistente '+name)
     const png=await page.evaluate(([def,key])=>window.view(def,key),[views[name],name])
     await writeFile(resolve(dir,name+'.jpg'),Buffer.from(png.split(',')[1],'base64'))

@@ -1,0 +1,203 @@
+import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from 'three'
+import { roadTypes, sources, origins, styles } from '../world/data.ts'
+import { area, type XZ } from '../world/geo.ts'
+import { section } from '../world/survey.ts'
+import type { Observer } from '../navigation/observer.ts'
+import type { LagoaSanta } from '../render/city.ts'
+import { canvasSize } from './atlas.ts'
+import { icon } from './icons.ts'
+
+export const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+export const num=(n:number,d=1)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})
+export const dist=(d:number)=>d>=1000?num(d/1000,2)+' km':num(d)+' m'
+export const row=(label:string,value:string)=>`<div class="detail"><span>${label}</span><b>${value}</b></div>`
+export const metrics=(a:string,b:string,c:string,d:string)=>`<div class="metrics"><div><small>${a}</small><b>${b}</b></div><div><small>${c}</small><b>${d}</b></div></div>`
+export const close=`<button data-act="close" class="round" title="Fechar (Esc)" aria-label="Fechar">${icon('cross',18)}</button>`
+export const heading=(title:string)=>`<div class="header"><h2 id="modal-heading">${title}</h2>${close}</div>`
+export const button=(act:string,img:string,text:string,cl='secondary')=>`<button data-act="${act}" class="${cl}">${icon(img,16)}${text}</button>`
+export function streetUrl(lat:number,lon:number,heading:number,pitch=0){
+  const view=lat.toFixed(7)+'%2C'+lon.toFixed(7)
+  return `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${view}&heading=${heading.toFixed(2)}&pitch=${pitch.toFixed(2)}&fov=90`
+}
+
+export function download(name:string,data:string,type='application/geo+json'){
+  const url=URL.createObjectURL(new Blob([data],{type}))
+  const a=document.createElement('a')
+  a.download=name;a.href=url;a.click()
+  setTimeout(()=>URL.revokeObjectURL(url),6500)
+}
+
+const dirs=['N','NE','L','SE','S','SO','O','NO']
+const cardinal=(angle:number)=>dirs[Math.round(angle/45)%8]
+const pavement=['Asfalto','Calçada','Estrada de terra','Passeio','Ciclovia','Pista']
+export class Inspector {
+  private ray=new Raycaster()
+  private projection=new Vector3()
+  private drawing=false
+  target?:XZ
+  path:XZ[]=[]
+  measure?:ReturnType<typeof section>
+  constructor(readonly city:LagoaSanta,readonly nav:Observer,readonly guide:HTMLCanvasElement){}
+  pick(x:number,y:number):XZ|undefined {
+    const {camera}=this.nav
+    this.ray.setFromCamera(new Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
+    this.ray.far=14600
+    const scene=this.city.blocks.filter(m=>m.visible&&(m.material===this.city.solids||m===this.city.water))
+    const hit=this.ray.intersectObjects(scene,false)[0]
+    return hit&&{x:hit.point.x,z:hit.point.z}
+  }
+  inspect(p:XZ) {
+    const {nav}=this
+    this.target=p
+    const {x,z}=p
+    const {gps:g,structure:b,street,water,ground,floor,road,roof,paving}=nav.survey.inspect(x,z)
+    const address=street?.road.name||''
+    const w=this.city.world
+    const tag=b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
+    const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
+    const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
+    const feature=b&&roof?[
+      row('Uso provável',styles[b.kind]),row('Área da projeção',num(b.size-b.holes.reduce((s,h)=>s+Math.abs(area(h)),0),0)+' m²'),
+      row('Altura de referência',num(b.height)+' m'),
+      row('Inclinação no telhado',num(roof.degrees)+'°'),
+      row('Contorno',sources[b.source]),row('Altura',origins[b.origin])
+    ].join(''):water?[
+      row('Espelho d’água',num(water.area/10000,2)+' ha'),row('Nível no modelo',num(water.level+w.meta.origin[2])+' m'),
+      row('Contorno','OpenStreetMap')
+    ].join(''):street&&road?[
+      row('Superfície',pavement[paving]||'Solo'),
+      row('Via mais próxima',roadTypes[street.road.kind]),
+      row('Distância ao eixo',dist(street.at.distance)),
+      row('Largura adotada',num(street.road.width)+' m'),
+      row('Direção do eixo',num(road.bearing)+'° · '+cardinal(road.bearing)),
+      row('Rampa nessa direção',num(road.slope)+'% · '+num(road.degrees)+'°'),
+      row('Trecho amostrado',num(road.flat)+' m')
+    ].join(''):''
+    const coords=g.lat.toFixed(6)+', '+g.lon.toFixed(6)
+    const h=water?water.level+w.meta.origin[2]:floor
+    return `<div class="inspection"><div class="header"><span class="mini-kicker">${tag}</span>${close}</div>
+      <h2>${esc(title)}</h2>
+      ${address&&b?`<p>${esc(address)}</p>`:''}
+      <button class="gps-copy" data-act="copy" title="Copiar coordenadas">${coords} ${icon('copy',14)}</button>
+      ${metrics(water?'Cota da água':'Altitude do solo',num(h)+' m',water?'Superfície':'Inclinação do solo',water?'Plana':num(ground.degrees)+'°')}
+      ${water?'':row('Declive do terreno',num(ground.slope)+'%'+score)}
+      ${feature}
+      <div class="rule"></div>
+      <p>${b?'Forma e acabamento aproximados. A altura de referência pode diferir da altura em cada fachada.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Inclinações locais são estimativas.'}</p>
+      <div class="row action">${button('stand','walk','A pé aqui','control')}${button('around','orbit','Orbitar')}</div>
+      <div class="row action">${button('start-line','ruler','Medir daqui')}${button('point-file','download','GeoJSON')}</div>
+      <a target="_blank" rel="noopener" class="link" href="${streetUrl(g.lat,g.lon,nav.bearing)}">Abrir no Street View ${icon('external',14)}</a></div>`
+  }
+  report(){
+    this.measure=section(this.city.world,this.path)
+    const {horizontal,total,ascent,descent,delta,peak,degrees}=this.measure
+    return `<div class="measuring">${heading('Perfil do terreno')}
+      <p>${this.path.length<1?'Clique no terreno para definir o primeiro ponto.':this.path.length===1?'Clique em outro ponto para medir o trecho.':'Clique para adicionar outro ponto ou arraste para ajustar a câmera.'}</p>
+      ${this.path.length<2?'':`
+        ${metrics('Sobre a superfície',dist(total),'Desnível',num(delta)+' m')}
+        <canvas id="profile-chart" aria-label="Gráfico da altitude ao longo do traçado"></canvas>
+        ${row('Distância horizontal',dist(horizontal))}
+        ${row('Ângulo entre as pontas',num(degrees)+'°')}
+        ${row('Acumulado','↗ '+num(ascent)+' m &nbsp; ↘ '+num(descent)+' m')}
+        ${row('Maior rampa',num(peak)+'%')}
+        <div class="row action">${button('section-file','download','Salvar GeoJSON','control')}</div>`}
+      <div class="row action">${button('undo','undo','Desfazer')}${button('reset-path','cross','Limpar')}</div>
+      <div class="rule"></div>
+      <p>O perfil segue o terreno e a superfície da água. As cotas são aproximadas, com base no GEDTM30.</p>
+    </div>`
+  }
+  chart(){
+    const canvas=document.getElementById('profile-chart') as HTMLCanvasElement|null
+    if(!canvas||!this.measure)return
+    const {c,width,height}=canvasSize(canvas)
+    const {horizontal,samples:p}=this.measure
+    if(!p.length||horizontal<=0)return
+    let high=-Infinity,low=Infinity
+    for(const {h} of p){high=Math.max(high,h);low=Math.min(low,h)}
+    const bottom=height-18,top=12
+    const first=8,last=width-61
+    c.textBaseline='middle';c.font='540 10px Grotesk'
+    c.strokeStyle='#ffffff29';c.fillStyle='#a7c3c1'
+    for(const y of [top,bottom]){
+      c.beginPath();c.moveTo(first,y);c.lineTo(last,y);c.stroke()
+      c.fillText(num(y===top?high:low)+' m',last+6,y)
+    }
+    const gradient=c.createLinearGradient(0,top,0,bottom)
+    gradient.addColorStop(0,'#9cedce61');gradient.addColorStop(1,'#9cedce03')
+    c.beginPath();c.lineWidth=1.8;c.strokeStyle='#9cedce'
+    for(const [i,q] of p.entries()){
+      const x=first+(last-first)*q.s/horizontal
+      const y=bottom-(bottom-top)*((q.h-low)/Math.max(.08,high-low))
+      if(i)c.lineTo(x,y)
+      else c.moveTo(x,y)
+    }
+    c.stroke();c.lineTo(last,bottom);c.lineTo(first,bottom);c.closePath()
+    c.fillStyle=gradient;c.fill()
+  }
+  export(line=false){
+    const {world:w}=this.city
+    const gps=(p:XZ,h?:number)=>{
+      const g=w.coords.gps(p.x,p.z)
+      return [g.lon,g.lat,...(h===undefined?[]:[h])]
+    }
+    if(line&&this.measure){
+      const {samples,horizontal,total,ascent,descent,peak,delta,degrees}=this.measure
+      const feature={type:'Feature',geometry:{type:'LineString',coordinates:samples.map(p=>gps(p))},
+        properties:{distancia_m:total,horizontal_m:horizontal,subida_m:ascent,descida_m:descent,rampa_max_percent:peak,
+          desnivel_m:delta,inclinacao_graus:degrees,cotas_aproximadas_m:samples.map(p=>+p.h.toFixed(3)),origem:'GEDTM30, malha de 8 m'}}
+      download('perfil-lagoa-santa.geojson',JSON.stringify(feature))
+    }else if(this.target){
+      const p=this.target,info=this.nav.survey.inspect(p.x,p.z)
+      const b=info.structure,a=b||info.water
+      const geometry=a?{type:'Polygon',coordinates:[a.xy,...a.holes].map(r=>{
+        const coords:number[][]=[]
+        for(let i=r.length-2;i>=0;i-=2)coords.push(gps({x:r[i],z:r[i+1]}))
+        coords.push(coords[0])
+        return coords
+      })}:{type:'Point',coordinates:gps(p)}
+      const props={nome:a?.name||info.street?.road.name,utm23s:[p.x+w.meta.origin[0],w.meta.origin[1]-p.z],
+        superficie_m:info.floor,declive_percentual:info.water?0:info.ground.slope,id:b?.uid??info.water?.id,
+        altura_m:b?.height,origem_altura:b&&origins[b.origin],origem:b?sources[b.source]:info.water?'OpenStreetMap':'GEDTM30',
+        atribuicao:'© OpenStreetMap contributors, Overture Maps Foundation, Google Research, Microsoft · ODbL 1.0'}
+      download('lagoa-santa.geojson',JSON.stringify({type:'Feature',geometry,properties:props}))
+    }
+  }
+  draw(camera:PerspectiveCamera,mode:string){
+    const show=mode==='inspect'&&this.target||mode==='measure'&&this.path.length
+    if(!show&&!this.drawing)return
+    const {c,width,height}=canvasSize(this.guide)
+    c.clearRect(0,0,width,height)
+    this.drawing=!!show
+    if(!show)return
+    const w=this.city.world
+    const project=(p:XZ)=>{
+      const h=mode==='inspect'&&this.city.layers.buildings&&!this.city.u.uPhotoMix.value?w.surface(p.x,p.z):w.floor(p.x,p.z)
+      const q=this.projection.set(p.x,h+.26,p.z).project(camera)
+      if(q.z>1||q.z< -1)return
+      return {x:width*(q.x+1)*.5,z:height*(1-q.y)*.5}
+    }
+    const points=mode==='measure'?this.path:[this.target!]
+    if(mode==='measure'&&this.measure){
+      c.lineJoin='round';c.lineCap='round'
+      c.beginPath()
+      let start=true
+      for(const t of this.measure.samples){
+        const p=project(t)
+        if(!p){start=true;continue}
+        if(start)c.moveTo(p.x,p.z)
+        else c.lineTo(p.x,p.z)
+        start=false
+      }
+      c.lineWidth=5;c.strokeStyle='#0b202aab';c.stroke()
+      c.lineWidth=2.5;c.strokeStyle='#ffda86';c.stroke()
+    }
+    for(const t of points){
+      const p=project(t)
+      if(!p)continue
+      c.beginPath();c.arc(p.x,p.z,6,0,Math.PI*2)
+      c.shadowColor='#0008';c.shadowBlur=7
+      c.fillStyle='#ffcf73';c.strokeStyle='#fffef8';c.lineWidth=2.5;c.fill();c.stroke();c.shadowBlur=0
+      c.beginPath();c.arc(p.x,p.z,13,0,Math.PI*2);c.strokeStyle='#ffde9a99';c.lineWidth=1.6;c.stroke()
+    }
+  }
+}
