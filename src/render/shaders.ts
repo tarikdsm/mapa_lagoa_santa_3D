@@ -204,6 +204,28 @@ void main(){
     w/=max(.001,dot(w,vec3(1.)));
     vec3 leaves=tile(p0.zy,12.)*w.x+tile(p0.xz,12.)*w.y+tile(p0.xy,12.)*w.z;
     c=leaves*(.39+c*1.943)*(.84+.27*noise(vPos.xz*2.713));
+  }else if(m==36.||m==37.){
+    vec2 q=vUv*23.;
+    float grout=max(lines(q.x,.032),lines(q.y,.033));
+    float shimmer=noise(vUv*vec2(1.6,16.)+vec2(0.,uClock*1.51));
+    c=c*(.72+.44*noise(floor(q)))+grout*vec3(.18,.187,.183);
+    if(m==37.){
+      c=mix(c,vec3(.159,.329,.54),.261+shimmer*.21);
+      c+=.166*pow(shimmer,4.);
+      glow+=(1.-uDay)*vec3(.031,.109,.265)*(.62+shimmer);
+    }
+    gloss=.68;
+  }else if(m==38.){
+    float band=lines(vUv.x,.021);
+    c*=.933+.105*lum(tile(vUv*.14,8.))-.096*band;
+    glow+=vec3(.204,.202,.181)*(1.-uDay);
+  }else if(m==39.){
+    float seam=max(lines(vUv.x*2.,.0094),lines(vUv.y*2.,.0094));
+    c*=(.444+1.16*lum(tile(vUv/3.8,5.)))*(.945+.11*noise(floor(vUv*2.)))*(1.-seam*.152);
+    gloss=.12;
+  }else if(m==40.){
+    c*=.68+noise(vUv*5.)*.5;
+    gloss=.86;
   }else if(m==34.){
     c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
     gloss=.54;

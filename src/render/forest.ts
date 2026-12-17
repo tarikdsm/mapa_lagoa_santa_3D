@@ -1,6 +1,7 @@
 import { Box3, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, Float32BufferAttribute, ShaderMaterial, Sphere, Vector3 } from 'three'
 import { atmosphere, type Lighting } from './light.ts'
 import type { World } from '../world/data.ts'
+import { sites } from './sites/index.ts'
 
 /** Four separately baked views of each CC0 tree, positioned at a local canopy maximum. */
 export function grove(w:World, indices:number[]){
@@ -12,7 +13,8 @@ export function grove(w:World, indices:number[]){
   const bbox=new Box3()
   const v=new Vector3()
   for(const [j,i] of indices.entries()){
-    const {x,z,height,seed}=w.tree(i),y=w.terrain.y(x,z)
+    const {x,z,height,seed}=w.tree(i)
+    const y=i<0?Math.max(w.terrain.y(x,z),sites(w).access.height(x,z)):w.terrain.y(x,z)
     pos.set([x,y,z,height],j*4)
     variant[j]=seed
     bbox.expandByPoint(v.set(x,y+height*.5,z))

@@ -67,11 +67,11 @@ export class Observer {
   }
   private orbit(){
     this.bounds(this.focus)
-    this.focus.y=this.world.surface(this.focus.x,this.focus.z)
+    this.focus.y=this.survey.surface(this.focus.x,this.focus.z)
     this.pitch=clamp(this.pitch,-89.97*rad,-6.1*rad)
     const d=this.radius*Math.cos(this.pitch)
     this.eye.set(this.focus.x-Math.sin(this.yaw)*d,this.focus.y-this.radius*Math.sin(this.pitch),this.focus.z+Math.cos(this.yaw)*d)
-    const ground=this.world.surface(this.eye.x,this.eye.z)+1.2
+    const ground=this.survey.surface(this.eye.x,this.eye.z)+1.2
     if(this.eye.y<ground){
       this.eye.y=ground
       this.pitch=-Math.atan2(ground-this.focus.y,d)
@@ -102,7 +102,7 @@ export class Observer {
       this.eye.set(p.x,this.survey.floor(p.x,p.z)+this.eyeLevel,p.z)
     }else{
       const {x,z}=this.focus
-      this.eye.set(x,Math.max(w.floor(x,z)+view.distance,w.surface(x,z)+.74),z)
+      this.eye.set(x,Math.max(w.floor(x,z)+view.distance,this.survey.surface(x,z)+.74),z)
     }
     const length=from.distanceTo(this.eye)
     if(smooth && length>=3 && this.camera.aspect>0){
@@ -122,7 +122,7 @@ export class Observer {
     this.eye.lerpVectors(t.from,t.to,s)
     const arc=4*s*(1-s)
     this.eye.y+=t.arc*arc
-    if(q<.97)this.eye.y=Math.max(this.eye.y,this.world.surface(this.eye.x,this.eye.z)+.8)
+    if(q<.97)this.eye.y=Math.max(this.eye.y,this.survey.surface(this.eye.x,this.eye.z)+.8)
     this.yaw=lerpAngle(t.rotation[0],t.rotation[2],s)
     this.pitch=mix(t.rotation[1],t.rotation[3],s)-Math.min(.337,t.arc*.0024)*arc
     this.fov(mix(t.rotation[4],t.fov,s))
@@ -232,7 +232,7 @@ export class Observer {
   }
   private clampFlight(){
     this.bounds(this.eye)
-    const y=this.world.surface(this.eye.x,this.eye.z)
+    const y=this.survey.surface(this.eye.x,this.eye.z)
     this.eye.y=clamp(this.eye.y,y+.69,6300)
   }
   jump(){

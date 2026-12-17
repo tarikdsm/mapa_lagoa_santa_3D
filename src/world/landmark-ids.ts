@@ -4,5 +4,24 @@ export const IATE='b9896cf0-4c1b-4b54-a15f-df044e49a77a'
 export const LONA='5db78571-3581-417d-88d5-3fe9d89d568f'
 export const MAMACA='03e064d9-6d6c-458b-831c-f91048bc00e6'
 export const ESCOLA='966d21aa-79ee-4b45-9429-d2145d2ed68f'
-export const replaced=new Set([IATE])
-export const accessible=new Set([IATE])
+export const replaced=new Set([IATE,LONA])
+export const accessible=new Set([IATE,LONA])
+
+/** The older canopy raster misses trees visible around public plazas, while
+ * retaining trees that stand in the way of new stairs and restored gateways.
+ * These visual additions are independent of the count in the canopy dataset. */
+export const planted=[
+  [-301.1,-1609.3,9.31,356],[-300.57,-1601.66,8.9,343],[-297.368,-1595.19,7.816,745],
+  [-294.81,-1589.47,9.28,346],[-290.91,-1582.26,7.65,345],[-288.03,-1576.98,8.72,349],
+  [-285.16,-1616.28,8.69,722],[-277.16,-1617.2,9.65,329],[-265.1,-1617.99,8.08,349],
+  [-254.91,-1619.05,8.668,379],[-245.135,-1619.62,8.47,318],
+  [-253.08,-1609.241,13.6,356],[-254.62,-1601.96,12.03,383],
+  [-239.844,-1605.936,10.71,353],[-268.95,-1574.03,9.62,743],
+  [-251.57,-1587.56,9.08,355],[-245.29,-1592.858,8.557,759]
+].map(([x,z,height,seed])=>({x,z,height,seed}))
+
+export function plannedGarden(x:number,z:number) {
+  if(x>=296&&x<331&&Math.abs(z-139.6)<9.6)return true
+  if(z>=-1621&&z< -1576&&x> -304&&x< -235)return true
+  return false
+}

@@ -23,7 +23,7 @@ if(split)mkdirSync(dir+'/setores',{recursive:true})
 
 function crown(b:Batch,w:World,i:number){
   const {x,z,height:h,seed}=w.tree(i)
-  const y=w.terrain.y(x,z)+h*.48-.055
+  const y=Math.max(w.terrain.y(x,z),i<0?sites(w).access.height(x,z):-Infinity)+h*.48-.055
   const species=seed%3
   const height=h*(species===1?1.034:1.255),width=height*(.75+seed%383/1070)
   const color=seed%2?0xeee8df:0xffffff

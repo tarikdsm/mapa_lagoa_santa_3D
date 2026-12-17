@@ -46,7 +46,12 @@ const specs:Record<number,Spec>={
   [Mat.Runway]:{name:'Pista',image:'asphalt_02',repeat:[6,6],gain:1.1},
   [Mat.Blacktop]:{name:'Pátio',image:'asphalt_02',repeat:[5.4,5.4],gain:1.09},
   [Mat.Solar]:{name:'Painel solar',rough:.29,metal:.23},
-  [Mat.Blind]:{name:'Portão',image:'sheet',repeat:[2.44,1.32]}
+  [Mat.Blind]:{name:'Portão',image:'sheet',repeat:[2.44,1.32]},
+  [Mat.Mosaic]:{name:'Pastilhas cerâmicas',rough:.38},
+  [Mat.Fountain]:{name:'Espelho da fonte',rough:.17,metal:.23},
+  [Mat.Canvas]:{name:'Membrana tensionada',rough:.77},
+  [Mat.Stone]:{name:'Pedra clara',image:'grey_plaster_03',repeat:[2.8,2.8],gain:1.2},
+  [Mat.Bronze]:{name:'Bronze patinado',metal:.74,rough:.35}
 }
 
 function linear(input:number){

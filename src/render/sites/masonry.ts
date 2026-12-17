@@ -5,7 +5,7 @@ import { Site } from './site.ts'
 export type Pair=[number,number]
 
 /** Prism described in local facade coordinates. Points can trace circular ends
- * or reentrant corners. Lower and upper ends may follow a slope. */
+ * or reentrant corners. */
 export function prism(f:Frame,outline:Pair[],base:number,top:number,color:number,
                       mat:number=Mat.Plaster,roofColor=color,roof:number=mat,edges=false) {
   const b=f.b

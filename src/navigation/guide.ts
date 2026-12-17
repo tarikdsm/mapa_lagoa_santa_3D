@@ -2,6 +2,13 @@ export type Chapter={
   name:string; area:string; summary:string; description:string; source:string; access:string; stops:string[]
 }
 export const guide:Record<string,Chapter>={
+  lund:{
+    name:'Praça Dr. Lund',area:'Centro',stops:['lund','fonte','teatro'],
+    summary:'Do busto sobre a fonte, atravesse o platô e desça os degraus centrais até o palco sob a lona.',
+    description:'As plantas da reforma indicam o palco a 757,45 m e o platô a 760,20 m. A escadaria azul marca o espelho d’água. A membrana curva fica suspensa por uma treliça e um mastro de pouco mais de 13 m. Mobiliário, cores e plantio são aproximações.',
+    access:'Praça e palco a pé',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/centro/'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

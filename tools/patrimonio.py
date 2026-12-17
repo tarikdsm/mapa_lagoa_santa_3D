@@ -1,0 +1,49 @@
+"""Small local constraints from the approved design levels of civic spaces.
+
+The regional terrain is a support surface. Thin architectural elements, steps and
+walkable terraces belong to the scene geometry and keep their own elevations.
+"""
+import numpy as np
+from scipy.interpolate import RBFInterpolator
+from geo import ZERO
+
+
+def praca_lund(y, x, z):
+    # Municipal works package CP 004/2020, sheets 1 (platô) and 4 (sections).
+    # UTM alignment from numbered reference points. Local metres along the
+    # north edge of the square, then south. Grades between controls are inferred.
+    dx, dz = x + 269.28, z + 1598.90
+    s, t = .997477*dx-.07099*dz, .07099*dx+.997477*dz
+    dist = np.hypot(s/47, t/39)
+    sel = dist < 2.57
+    uv = np.column_stack([s[sel], t[sel]])
+    u, v = uv.T
+    # Subgrade accounts for the thickness of road, plaza and frontage paving.
+    pts = np.array([
+        [-36,-9,762.04], [-34,-19,762.03], [-24,-21,761.71],
+        [-12,-21,760.98], [-2,-21,760.49], [5,-21,760.03],
+        [15,-21,759.26], [25,-21,758.34], [36,-21,757.46],
+        [38,-10,757.08], [39,-4,756.99], [32,3,756.98],
+        [23,9,757.02], [12,15,757.33], [2,21,757.47],
+        [-11,31,757.13], [-17,27,757.28], [-23,20,758.28],
+        [-27,12,759.95], [-32,1,761.39],
+        [-23.81,-9.44,761.94], [-19,1,759.85], [-13,-8,759.86],
+        [0,0,759.69], [0,-12,759.97], [9,-9,759.64],
+        [24,-10,758.44], [12,1,758.37], [2,11,757.96],
+        [-10,9,759.46], [-11.68,22.64,757.06], [-5,21,757.14], [-18,21,757.24],
+        # Surrounding street constraints transition to GEDTM outside the centre.
+        [-30,-28,762.25], [0,-28,760.58], [34,-28,758.12],
+        [-37,0,761.76], [-24,26,758.32], [-12,34,757.27],
+        [17,18,756.69], [45,-4,756.73], [46,-18,757.22],
+    ])
+    interp = RBFInterpolator(pts[:, :2], pts[:, 2]-ZERO, smoothing=2.1, kernel='thin_plate_spline')
+    proposed = interp(uv)
+    # Keep the 8 m support triangles below the exposed faces of the stage.
+    r = np.hypot(u+11.68, v-22.64)
+    proposed = np.minimum(proposed, 757.14-ZERO + np.maximum(0, r-7.7)*.297)
+    # Match GEDTM gradually. Avoid extrapolating the local grade into other blocks.
+    mix = np.clip((dist[sel]-.94)/1.63, 0, 1)
+    mix = mix*mix*(3-2*mix)
+    adjusted = proposed*(1-mix) + y[sel]*mix
+    print('Praça Dr. Lund · ajuste em m', np.round(np.percentile(adjusted-y[sel], [0, 50, 100]), 2))
+    y[sel] = adjusted

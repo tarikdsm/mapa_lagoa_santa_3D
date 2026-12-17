@@ -15,6 +15,7 @@ import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
 import { landmarks } from './landmarks.ts'
 import { sites } from './sites/index.ts'
+import { planted, plannedGarden } from '../world/landmark-ids.ts'
 
 export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'
 type Progress=(amount:number,step:string)=>void
@@ -60,10 +61,10 @@ export function sectors(w:World,span=512):Sector[]{
   for(const p of w.paving)at(p.x,p.z).paving.push(p)
   for(let i=0;i<w.trees.length;i+=4){
     const t=w.tree(i)
-    // Within the Iate garden the detected crowns are represented by individual palms.
-    if(t.x>=296&&t.x<331&&Math.abs(t.z-139.6)<9.6)continue
+    if(plannedGarden(t.x,t.z))continue
     at(t.x,t.z).canopy.push(i)
   }
+  for(const [index,t] of planted.entries())at(t.x,t.z).canopy.push(-index-1)
   for(const z of w.zones) {
     const e=extent(z.xy)
     at(e.minX,e.minZ).zones.push(z)

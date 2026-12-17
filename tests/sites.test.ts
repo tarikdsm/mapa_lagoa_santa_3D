@@ -27,6 +27,14 @@ function route(axis:V[],max=.4){
   }
 }
 
+test('cotas da Praça Dr. Lund seguem os cortes de projeto e a passagem pelo palco é contínua',()=>{
+  const high=s.floor(-269.28,-1598.9),low=s.floor(-279.355,-1575.483)
+  assert.ok(Math.abs(high+738-760.2)<.001)
+  assert.ok(Math.abs(low+738-757.45)<.001)
+  assert.ok(Math.abs(high-low-2.75)<.001)
+  route([[-274,0,-1559],[-279.355,0,-1575.483],[-275.51,0,-1591.18],[-269.28,0,-1598.9],[-269,0,-1624]],.31)
+  route([[-249,0,-1586],[-259,0,-1599]],.26)
+})
 test('portão do Iate, galeria, jardim e ponta do píer formam um acesso contínuo',()=>{
   route([[335.41,0,142.21],...iateWalk])
   assert.ok(w.lake(235,122.902))

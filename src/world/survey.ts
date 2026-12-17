@@ -117,6 +117,12 @@ export class Survey {
     const lift=pavingLifts[this.pavingAt(x,z)]??0
     return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity,this.access.height(x,z))
   }
+  surface(x:number,z:number){
+    const w=this.world,level=this.access.height(x,z)
+    const body=w.building(x,z)
+    if(body&&accessible.has(body.uid)&&Number.isFinite(level))return this.floor(x,z)
+    return Math.max(w.surface(x,z),level)
+  }
   canStand(x:number,z:number,r=.285) {
     const w=this.world
     if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||this.access.blocked(x,z,r))return false

@@ -1,5 +1,6 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
 import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
+import { planted } from './landmark-ids.ts'
 
 export type Quality = 'low'|'medium'|'high'|'ultra'
 export const styles = ['Casa','Edifício','Comércio','Galpão','Igreja','Instituição','Hotel','Cobertura']
@@ -119,6 +120,7 @@ export class World {
     }
   }
   tree(i:number){
+    if(i<0)return planted[-1-i]
     return {x:this.trees[i]*.5-this.meta.width*.5,z:this.trees[i+1]*.5-this.meta.depth*.5,
       height:this.trees[i+2]*.1,seed:this.trees[i+3]}
   }
