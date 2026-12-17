@@ -47,6 +47,9 @@ export const featured:Place[]=[
   {id:'uaiffel',name:'Torre UAIffel',topic:'Av. Getúlio Vargas · Várzea',view:{mode:'fly',x:307.94,z:-131.691,yaw:247.4,pitch:8.8,distance:7.63,fov:48}},
   {id:'trelica',name:'Sob a torre',topic:'Arcos e treliças · UAIffel',view:{mode:'walk',x:257.077,z:-110.347,yaw:66.42,pitch:26,distance:1.72,fov:80}},
   {id:'terraco',name:'Terraço da Várzea',topic:'UAIffel · Vista para a lagoa',view:{mode:'walk',x:289.051,z:-101.984,yaw:291.7,pitch:14.3,distance:1.72,fov:62}},
+  {id:'ppsma',name:'Boeing 737-200 · PP-SMA',topic:'Mercadão Internacional · antigo avião da VASP',view:{mode:'walk',x:-2498.879,z:1443.658,yaw:14,pitch:8.57,distance:1.72,fov:50}},
+  {id:'escada737',name:'Escada do PP-SMA',topic:'Mercadão · acesso à cabine',view:{mode:'walk',x:-2494.825,z:1430.922,yaw:-29.431,pitch:16.99,distance:1.72,fov:59}},
+  {id:'cabine',name:'Cabine do PP-SMA',topic:'Mercadão · interior interpretativo',view:{mode:'walk',x:-2498.706,z:1422.893,yaw:60.57,pitch:-16.2,distance:1.72,fov:86}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

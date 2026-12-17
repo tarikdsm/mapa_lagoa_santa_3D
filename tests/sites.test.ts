@@ -10,6 +10,7 @@ import { gardenPoint } from '../src/render/sites/necropolis.ts'
 import { felipePoint } from '../src/render/sites/felipe.ts'
 import { hortoPoint } from '../src/render/sites/horto.ts'
 import { towerPoint } from '../src/render/sites/uaiffel.ts'
+import { jetPoint } from '../src/render/sites/ppsma.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -143,6 +144,14 @@ test('a base vazada da UAIffel e as duas escadas comunicam orla, pátio e terra�
     const [a,,d]=towerPoint(x,z)
     assert.equal(s.canStand(a,d),false)
   }
+})
+
+test('escada, porta e corredor do PP-SMA estão ligados ao pátio a pé nos dois sentidos',()=>{
+  const path=[[4.48,-10],[4.48,0],[22.311,0]].map(([s,t])=>jetPoint(s,t))
+  route(path,.267)
+  route(path.reverse(),.267)
+  const [x,,z]=jetPoint(18,0)
+  assert.ok(Math.abs(s.floor(x,z)-49.094)<.001)
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

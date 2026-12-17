@@ -49,6 +49,29 @@ def praca_lund(y, x, z):
     y[sel] = adjusted
 
 
+def mercadao(y, x, z):
+    # The 30 m DTM averages the slope across an industrial hall. Two estimated
+    # level beds support the building and the aircraft in the lower courtyard.
+    # Preserve the overall fall to the east and feather into the street levels.
+    dx, dz = x+2575.25, z-1389.90
+    s, t = .986682*dx+.16266*dz, .16266*dx-.986682*dz
+    edge = np.maximum.reduce([(-s-39)/35, (s-105)/40, (-t-68)/31, (t-6)/29])
+    region = edge < 1
+    u, v = s[region], t[region]
+    taper = np.clip(edge[region], 0, 1)
+    fraction = 1-taper*taper*(3-2*taper)
+    # Ramp on the eastern side of the hall. Keep the aircraft supported on
+    # its landing gear without tilting the cabin or creating an abrupt ridge.
+    east = np.clip((u-39)/30, 0, 1)
+    court = np.clip((v+68)/27, 0, 1)
+    low = 46.37+1.84*(1-court*court*(3-2*court))
+    target = 50.42+(low-50.42)*east
+    predicted = y[region]+(target-y[region])*fraction
+    print('Mercadão · ajuste estimado em m',
+          np.round(np.percentile(predicted-y[region], [0, 50, 100]), 2))
+    y[region] = predicted
+
+
 def praca_felipe(y, x, z):
     # Narrow park at a junction on the lakeshore. GEDTM smooths a local trough
     # through the paving. Keep its regional gradient but damp the crossfall on

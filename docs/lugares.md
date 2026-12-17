@@ -82,6 +82,16 @@ O [Estado de Minas](https://www.em.com.br/app/noticia/gerais%2C1462946/amp.html)
 
 A [ortofoto municipal da quadra em obras](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7827_616_Rev_01/MapServer), os contornos da edificação lateral e o CBERS-4A orientam a implantação. A base da torre é estimada. A areia, mesas, terraço, escadas, pórtico e vegetação representam uma configuração possível de evento. Os pavimentos altos da réplica são visíveis em voo. A visita a pé no mapa não indica abertura nem condições de acesso físico à propriedade.
 
+## Mercadão Internacional · avião PP-SMA
+
+[Pátio do avião](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=ppsma&hora=14.6) · [Escada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=escada737) · [Cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=cabine)
+
+O [Mapa Cultural municipal](https://mapacultural.lagoasanta.mg.gov.br/espaco/38/) confirma o prefixo, que também consta na [ficha da aeronave no AirHistory](https://www.airhistory.net/photo/334168/PP-SMA). A planta da [Boeing, seção 2.2.2, página 31](https://www.boeing.com/content/dam/boeing/v2/airports/acaps/737CL_REV_E.pdf#page=31) fixa as proporções do 737-200. O comprimento de referência é 30,53 m, a envergadura é 28,35 m e o diâmetro externo horizontal da fuselagem é 3,76 m. O modelo tem seções elípticas sucessivas, asas afiladas com diedro, empenagem, trem de pouso, janelas abertas, escada e corredor atravessável. As [fotos de 2023 do Estado de Minas](https://www.em.com.br/app/noticia/turismo/2023/03/06/interna_turismo%2C1465479/mercadao-internacional-mais-novo-empreendimento-turistico-e-um-sucesso.shtml) e de [Pelas Estradas de Minas](https://pelasestradasdeminas.com.br/mercadao-internacional-lagoa-santa-mg/) orientam a pintura envelhecida, os suportes sem turbinas e o jardim.
+
+O ajuste usa a imagem CBERS e três polígonos do conjunto de edificações que, pela forma e disposição, parecem corresponder às asas e à fuselagem. Os contornos originais permanecem na fonte de dados. A cabine é uma interpretação de época, com assentos, bagageiros e painel simplificado para o passeio. A porta e o corredor foram dimensionados para a câmera. Não há confirmação de que o interior físico esteja nesse estado ou seja visitável.
+
+O piso do galpão e o pátio usam patamares locais estimados, definidos em [patrimonio.py](../tools/patrimonio.py). Os dois pontos de referência são 50,42 m e 46,37 m acima da cota adotada para a Lagoa Central. A maior mudança da grade é de aproximadamente 3,3 m nessa área.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

@@ -245,6 +245,14 @@ void main(){
     c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
     gloss=.54;
   }
+  if(m==46.){
+    vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
+    float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;
+    float streak=noise(q*vec2(20.24,.45)+vec2(0.,aged));
+    c=mix(c,vec3(.241,.218,.158),smoothstep(.485,.779,aged+.128*streak)*.44);
+    c*=.893+.212*noise(q*vec2(46.,3.21));
+    gloss=.19;
+  }
   if(m==45.){
     glow+=c*mix(.755,.146,uDay);
     gloss=.394;
@@ -258,6 +266,7 @@ void main(){
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
+  if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+246.)<13.&&abs(vPos.z+1658.)<17.)outRgb=sanctuaryLight(vPos,n,m,c,outRgb);
   if(length(vPos.xz-vec2(-250.41,-1698.54))<2.4){

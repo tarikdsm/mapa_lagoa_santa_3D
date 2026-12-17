@@ -86,6 +86,13 @@ export const guide:Record<string,Chapter>={
     access:'Pátio e escadas laterais no modelo',
     source:'https://revistacasaejardim.globo.com/curiosidades/noticia/2023/04/clube-mineiro-cria-torre-uaiffel-replica-do-monumento-frances-e-causa-burburinho-na-web.ghtml'
   },
+  ppsma:{
+    name:'Boeing 737-200 · PP-SMA',area:'Mercadão Internacional',stops:['ppsma','escada737','cabine'],
+    summary:'Dê a volta no avião até a porta da frente. Suba a escada e vire à direita para percorrer o corredor entre as poltronas.',
+    description:'O antigo avião da VASP está representado no pátio, com a faixa azul desgastada e as asas sem motores. As dimensões seguem o desenho técnico da Boeing. A cabine recria uma configuração de época para o passeio virtual. O acesso real pode ser diferente.',
+    access:'Pátio, escada e cabine no mapa',
+    source:'https://mapacultural.lagoasanta.mg.gov.br/espaco/38/'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

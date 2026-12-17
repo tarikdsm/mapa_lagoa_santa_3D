@@ -9,6 +9,24 @@ float lampFalloff(vec3 ray, vec3 n, float size){
   float d2=dot(ray,ray);
   return size/(size+d2)*(.22+.78*max(0.,dot(ray,n)*inversesqrt(d2+.006)));
 }
+vec3 aircraftLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
+  vec2 tangent=vec2(.8709359,-.4913966);
+  vec2 normal=vec2(tangent.y,-tangent.x);
+  vec2 u=p.xz-vec2(-2503.1,1425.372);
+  float s=dot(u,tangent),x=dot(u,normal),t=abs(x),y=p.y-49.094;
+  if(s<1.9||s>24.28||t>1.742||y<-.019||y>2.224||mat==46.)return scene;
+  if(mat==15.)return vec3(1.288,1.277,1.15);
+  vec3 v=vec3(dot(n.xz,tangent),n.y,dot(n.xz,normal));
+  float windows=lampFalloff(vec3(.0,1.034-y,sign(x)*1.745-x),v,1.14);
+  float arch=lampFalloff(vec3(4.48-s,.912-y,-1.77-x),v,1.64);
+  float roof=lampFalloff(vec3(.0,2.05-y,sign(x)*.42-x),v,.82);
+  float wall=1.-smoothstep(1.41,1.89,t);
+  vec3 light=vec3(.397,.388,.359)*(.747+.21*wall+.086*v.y);
+  light+=vec3(.81,.919,1.)*uDay*(.572*windows+.625*arch);
+  light+=vec3(1.,.831,.659)*(.734*roof);
+  light*=.79+.21*smoothstep(.0,.26,y);
+  return c*light+scene*.119;
+}
 vec3 chapelLight(vec3 p, vec3 n, float mat, vec3 base, vec3 scene){
   vec2 tangent=vec2(${chapel.dx},${chapel.dz});
   vec2 outToStreet=vec2(tangent.y,-tangent.x);

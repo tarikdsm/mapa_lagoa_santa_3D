@@ -11,8 +11,11 @@ export const LOJAS='6f30286a-b318-4e98-8a3b-dbd8ffca6318'
 // Small raster envelope at the corner of the main church forecourt.
 export const ADRO='104876cd-7397-4e16-b3a9-7c17b7cb73ee'
 const varzea=['efaf6932-14b4-41d1-905c-fe602907e4c0','5e107bf3-5396-44ea-a77d-d6979c458900']
-export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea])
-export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea])
+// Three apparent roofs fit the fuselage and both wings of the PP-SMA.
+const plane=['4928b121-bf04-434d-a54c-fb4bc69dfd46','65e766e3-3f13-4c64-b802-5eca469a0f0e',
+  'e1c9675f-6cb4-49a4-9951-946a23163a73']
+export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea,...plane])
+export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
@@ -57,6 +60,7 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if(x>=-2512&&x< -2474&&z>=1399&&z<=1433)return true
   if(x>229&&x<332&&z> -155&&z< -83){
     const s=(x-264)*.92192-(z+113)*.38737,t=-(x-264)*.38737-(z+113)*.92192
     if(s>=-15-t*.35&&s<=56&&t>=-25&&t<=17)return true
