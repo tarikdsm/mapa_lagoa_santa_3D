@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Lagoa Santa, MG · mundo aberto navegável em escala métrica",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5199",
     "check": "tsc --noEmit",
@@ -16,9 +18,10 @@
     "export": "tsx tools/export.ts"
   },
   "dependencies": {
-    "three": "0.187.0",
     "@fontsource-variable/manrope": "^5.2.8",
-    "@fontsource-variable/space-grotesk": "^5.2.8"
+    "@fontsource-variable/space-grotesk": "^5.2.8",
+    "proj4": "2.23.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

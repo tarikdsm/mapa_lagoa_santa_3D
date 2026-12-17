@@ -18,6 +18,8 @@ CACHE = Path(".cache")
 CACHE.mkdir(exist_ok=True)
 SUD = 'https://download.geofabrik.de/south-america/brazil/sudeste/sudeste-261216.osm.pbf'
 DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S20_00_W044_00_DEM/Copernicus_DSM_COG_10_S20_00_W044_00_DEM.tif'
+GEDTM = ('https://opentopography.s3.sdsc.edu/raster/GEDTM30/GEDTM30_be/'
+         'gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif')
 INPE = 'https://data.inpe.br/bdc/data/CB4A-WPM-PCA-FUSED/v001/200/138/2026/7/CBERS4A_WPM_PCA_RGB321_20260723_200_138.tif'
 CHM = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/'
 OB = 'https://storage.googleapis.com/open-buildings-temporal-data/v1/'
@@ -108,14 +110,17 @@ def osm():
     with path.open('rb') as fd:
         md5 = hashlib.file_digest(fd, 'md5').hexdigest()
     # This checksum detects interrupted transfers of the dated Geofabrik extract.
-    if md5 != requests.get(SUD+'.md5', timeout=30).text.split()[0]:
+    if md5 != '4762436724c9a71edb4a2c155973e825':
         raise ValueError('Arquivo PBF incompleto. Confira o extrato e o checksum do Geofabrik.')
 
 
 if __name__ == "__main__":
     steps = {'heights': heights, 'trees': trees, 'buildings': buildings,
              'sat': lambda: crop_cog(INPE, 'inpe.tif', [1, 2, 3]),
-             'dem': lambda: fetch(DEM, 'dem.tif'), 'osm': osm}
+             'sat-far': lambda: crop_cog(INPE, 'inpe-far.tif', [1, 2, 3],
+                                          (605248,7816512,627648,7838912), factor=8),
+             'dem': lambda: fetch(DEM, 'dem.tif'), 'osm': osm,
+             'dtm': lambda: crop_cog(GEDTM, 'gedtm.tif', [1], (604900,7816000,628000,7839400))}
     for key in sys.argv[1:] or steps:
         print(key, flush=True)
         steps[key]()
