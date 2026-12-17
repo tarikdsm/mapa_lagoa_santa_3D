@@ -1,4 +1,5 @@
 import { chapel } from './sites/rosario.ts'
+import { sanctuary } from './sites/dome.ts'
 
 /** Local light in rooms. The outdoor sun shadow map alone cannot give back
  * light from the wooden floor, candles or the opal glass sconces. Distances
@@ -57,5 +58,54 @@ vec3 chapelLight(vec3 p, vec3 n, float mat, vec3 base, vec3 scene){
   // Soft highlight roll-off keeps the white and gold carving distinct at noon.
   vec3 excess=max(vec3(.0),lighted-.762);
   return lighted-excess+excess/(1.+excess*3.05);
+}
+
+// A cool ring of windows lights the ground level. Warm indirect light
+// follows the gallery cornice and the pointed chancel arch above the altar.
+vec3 sanctuaryLight(vec3 p, vec3 n, float mat, vec3 base, vec3 scene){
+  vec2 tangent=vec2(${sanctuary.dx},${sanctuary.dz});
+  vec2 normal=vec2(tangent.y,-tangent.x);
+  vec2 d=p.xz-vec2(${sanctuary.x},${sanctuary.z});
+  vec3 q=vec3(dot(d,tangent),p.y-${sanctuary.y},dot(d,normal));
+  float x=abs(q.x),y=q.y,t=q.z,r=length(q.xz);
+  float sphere=dot(q/vec3(11.54,10.939,11.86),q/vec3(11.54,10.939,11.86));
+  float arch=8.76-8.76*pow(x/5.8,1.37);
+  float axial=t>0.?min(arch,7.61-7.61*pow(x/5.8,1.37)):arch;
+  if(y<-.008||t>15.66||t< -13.19||(mat!=41.&&mat!=44.&&mat!=43.&&sphere>.997&&y>axial-.022))return scene;
+  if(mat==15.)return vec3(1.32,1.184,.857);
+  if(mat==42.)return base*vec3(.924,1.174,1.37)+uDay*vec3(.241,.321,.341);
+  if(mat==41.)return base*vec3(1.032,.98,.911)*(.961+.095*uDay)+vec3(.052,.045,.033);
+  vec3 v=vec3(dot(n.xz,tangent),n.y,dot(n.xz,normal));
+  float perimeter=smoothstep(6.,10.8,r);
+  float altar=smoothstep(4.5,12.5,-t);
+  float chandelier=lampFalloff(vec3(0.,6.35,-4.181)-q,v,11.);
+  float ring=lampFalloff(vec3(0.,9.96,.0)-q,v,9.);
+  float chapel=lampFalloff(vec3(0.,5.8,-9.4)-q,v,6.81);
+  float ground=max(0.,y-.68*altar);
+  float sky=smoothstep(2.86,4.88,y);
+  float joint=smoothstep(.08,.68,ground);
+  float under=smoothstep(7.8,9.,r)*(1.-smoothstep(2.41,3.,y));
+  vec3 color=base;
+  if(mat==16.)color=mix(color,vStyle.rgb,.741);
+  vec3 light=vec3(1.,.976,.944)*(.534+.229*uDay+.122*v.y-.117*under);
+  light+=vec3(.402,.626,.996)*perimeter*uDay*(.366-.221*sky);
+  light+=vec3(1.,.716,.381)*(.563*chandelier+.386*ring+altar*(.186+.564*chapel));
+  light+=vec3(.978,.881,.766)*sky*.072;
+  float ao=mix(.648,1.,mix(joint,1.,max(0.,v.y)));
+  if(y<.064&&t<9.1&&t> -5.32){
+    float rows=abs(fract((t+4.91)/1.018+.5)-.5);
+    float inside=smoothstep(.753,1.165,x)*(1.-smoothstep(4.477,4.902,x))+smoothstep(6.,6.376,x);
+    ao*=1.-inside*(.517-.229*smoothstep(.141,.489,rows));
+  }
+  vec3 result=color*light*ao+scene*.046;
+  if(mat==43.||mat==19.||mat==40.){
+    vec3 shine=reflect(normalize(p-cameraPosition),n);
+    vec3 local=vec3(dot(shine.xz,tangent),shine.y,dot(shine.xz,normal));
+    float strength=mat==40.?.455:(mat==43.?.144:.174);
+    result+=strength*vec3(1.,.81,.58)*pow(max(0.,dot(local,normalize(vec3(0.,6.35,-4.181)-q))),26.);
+  }
+  if(sphere>.87&&y>2.8&&t> -9.)result+=vec3(.092,.074,.047);
+  vec3 excess=max(vec3(.0),result-.754);
+  return result-excess+excess/(1.+excess*2.94);
 }
 `

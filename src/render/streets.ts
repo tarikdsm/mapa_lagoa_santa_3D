@@ -148,6 +148,7 @@ export class StreetKit {
   private free(p:XZ,dist:number,skip?:Road) {
     const {w}=this
     if(w.building(p.x,p.z)||w.lake(p.x,p.z))return false
+    if(Math.hypot(p.x+250.41,p.z+1698.54)<5)return false
     if(p.x>325&&p.x<335&&Math.abs(p.z-140.5)<5.25)return false
     if(this.poles.near(p.x,p.z,dist).some(k=>Math.hypot(k.x-p.x,k.z-p.z)<dist))return false
     for(const r of w.streets.near(p.x,p.z)){

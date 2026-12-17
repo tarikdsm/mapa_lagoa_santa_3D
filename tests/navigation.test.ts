@@ -49,6 +49,19 @@ test('inclinação, vetor normal e sentido de queda das duas faces da célula',(
   }
 })
 
+test('os pisos dos marcos respeitam o perfil de todas as superfícies das vias',()=>{
+  for(const p of w.paving)if(p.kind!==6){
+    const {indices:t,coords:v}=p
+    for(let i=0;i<t.length;i+=3){
+      let x=p.x,z=p.z
+      for(let j=0;j<3;j++){x+=v[2*t[i+j]]/300;z+=v[1+2*t[i+j]]/300}
+      const level=survey.access.height(x,z)
+      if(Number.isFinite(level))assert.ok(level-w.terrain.y(x,z)-pavingLifts[p.kind]<1e-5,
+        `Interferência no pavimento ${p.kind} em ${x}, ${z}`)
+    }
+  }
+})
+
 test('colisão de passeio e asfalto coincide com o centro de milhares de triângulos desenhados',()=>{
   let n=0
   for(const p of w.paving)if(p.kind!==6){

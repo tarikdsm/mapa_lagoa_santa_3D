@@ -5,6 +5,8 @@ import { lund } from './lund.ts'
 import { rosario } from './rosario.ts'
 import { mamaca, neighbors } from './mamaca.ts'
 import { biblioteca, escola } from './escola.ts'
+import { matriz } from './matriz.ts'
+import { piedade } from './piedade.ts'
 
 const cache=new WeakMap<World,{models:Site[],access:Access}>()
 export function sites(w:World){
@@ -21,6 +23,8 @@ export function sites(w:World){
   make('mamaca','Sobrado de Mamaca',-222.1,-1585.03,b=>{mamaca(b);neighbors(b)})
   make('escola','Escola Municipal Dr. Lund',-176.3,-1604.4,escola)
   make('biblioteca','Biblioteca Escolar Dr. Lund',-161.2,-1618.74,biblioteca)
+  make('matriz','Santuário Nossa Senhora da Saúde',-245.84,-1658.21,matriz)
+  make('piedade','Praça Mãe da Piedade',-250.41,-1698.54,piedade)
   const collection={models,access}
   cache.set(w,collection)
   return collection

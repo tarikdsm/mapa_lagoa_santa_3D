@@ -1,4 +1,4 @@
-import { ROSARIO } from './roofs.ts'
+import { MATRIZ, ROSARIO } from './roofs.ts'
 
 // Stable identifiers of envelopes replaced by surveyed or visually reconstructed architecture.
 // Matching by ID prevents the wrong building changing on a future release of the map.
@@ -8,8 +8,10 @@ export const MAMACA='03e064d9-6d6c-458b-831c-f91048bc00e6'
 export const ESCOLA='966d21aa-79ee-4b45-9429-d2145d2ed68f'
 export const PADARIA='a1724555-646e-4f3a-9f7a-d10a6a163599'
 export const LOJAS='6f30286a-b318-4e98-8a3b-dbd8ffca6318'
-export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA])
-export const accessible=new Set([IATE,LONA,ROSARIO])
+// Small raster envelope at the corner of the main church forecourt.
+export const ADRO='104876cd-7397-4e16-b3a9-7c17b7cb73ee'
+export const replaced=new Set([IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO])
+export const accessible=new Set([IATE,LONA,ROSARIO,MATRIZ,ADRO])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
@@ -28,6 +30,7 @@ export const planted=[
 
 export function plannedGarden(x:number,z:number) {
   if(x>=296&&x<331&&Math.abs(z-139.6)<9.6)return true
+  if(x>=-262&&x< -233&&z< -1629&&z>=-1686)return true
   if(x>=-200&&x< -155&&z< -1596&&z>=-1631)return true
   if(z>=-1621&&z< -1576&&x> -304&&x< -235)return true
   return false

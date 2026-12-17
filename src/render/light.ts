@@ -7,7 +7,7 @@ export function lighting(a:Assets){
     uSun:{value:new Vector3()},uDay:{value:1},uGold:{value:0},uStorm:{value:0},uClock:{value:0},
     uKey:{value:new Color()},uFill:{value:new Color()},uHaze:{value:new Color()},
     uSky:{value:a.day},uDusk:{value:a.evening},uAtlas:{value:a.trees},uSign:{value:a.sign},
-    uSoil:{value:a.land},uPhoto:{value:a.sat},uOuter:{value:a.far},uTiles:{value:a.tiles},
+    uSoil:{value:a.land},uPhoto:{value:a.sat},uOuter:{value:a.far},uTiles:{value:a.tiles},uMural:{value:a.mural},
     uDepthA:{value:null as Texture|null},uDepthB:{value:null as Texture|null},
     uClipA:{value:new Matrix4()},uClipB:{value:new Matrix4()},uPixel:{value:new Vector2()},
     uShadows:{value:0},uPhotoMix:{value:0},uMirror:{value:0},uReflect:{value:0},

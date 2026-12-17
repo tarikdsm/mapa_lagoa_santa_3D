@@ -98,11 +98,11 @@ async function surfaces(read:FileSource) {
 }
 
 export async function assets(read:FileSource) {
-  const [tiles,sky,dusk,base,sat,far,trees]=await Promise.all([
+  const [tiles,sky,dusk,base,sat,far,trees,mural]=await Promise.all([
     surfaces(read),picture(read,'arte/dia.webp'),picture(read,'arte/tarde.webp'),picture(read,'data/solo.webp'),
-    picture(read,'data/cbers.webp'),picture(read,'data/horizonte.webp'),picture(read,'arte/copas.webp')])
+    picture(read,'data/cbers.webp'),picture(read,'data/horizonte.webp'),picture(read,'arte/copas.webp'),picture(read,'arte/abobada.webp')])
   const day=texture(sky),evening=texture(dusk)
   day.wrapS=evening.wrapS=RepeatWrapping
-  return {tiles,day,evening,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),sign:lettering()}
+  return {tiles,day,evening,land:texture(base),sat:texture(sat),far:texture(far),trees:texture(trees),sign:lettering(),mural:texture(mural)}
 }
 export type Assets=Awaited<ReturnType<typeof assets>>

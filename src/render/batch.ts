@@ -6,7 +6,8 @@ export const Mat = {
   Asphalt:9, Paver:10, Earth:11, Cycle:12, Stripe:13, Glass:14, Lamp:15,
   Plaster:16, Brick:17, Sign:18, Wood:19, Bark:20, Palm:21, Grate:22, Garage:23, WaterTank:24,
   Grass:25, WallBack:26, WallBase:27, Net:28, Leaves:29, ShopGlass:30, LitSign:31,
-  Runway:32, Blacktop:33, Solar:34, Blind:35, Mosaic:36, Fountain:37, Canvas:38, Stone:39, Bronze:40
+  Runway:32, Blacktop:33, Solar:34, Blind:35, Mosaic:36, Fountain:37, Canvas:38, Stone:39, Bronze:40,
+  Painting:41, Stained:42, Marble:43, Lining:44
 } as const
 export type V = [number,number,number]
 

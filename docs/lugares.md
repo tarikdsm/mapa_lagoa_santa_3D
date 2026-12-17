@@ -38,6 +38,20 @@ As vistas do [Centro](https://turismo.lagoasanta.mg.gov.br/index.php/centro/), a
 
 A base geográfica conserva os polígonos originais. O relevo dos letreiros, as águas de telhado e os recuos são específicos da cena. A posição dos postes e das faixas foi adaptada às larguras de via estimadas. É possível caminhar pelas calçadas e chegar aos portões. Os ambientes de uso privado ficam fechados.
 
+## Santuário Arquidiocesano Nossa Senhora da Saúde
+
+[Chegar pela praça](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=matriz&hora=15) · [Entrar na nave](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=santuario&hora=10.2) · [Olhar a abóbada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=cupula) · [Ver o altar à noite](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=presbiterio&hora=19.4)
+
+A igreja atual tem uma cúpula branca entre duas grandes abóbadas. A entrada com marquise e a torre afilada ficam voltadas para a Praça Dr. Lund. A nave é atravessada por um corredor central e dois laterais. Os bancos, arcos envidraçados, púlpito, altar, galeria e cúpula são volumes separados. A caminhada começa na praça e segue pelos dois lances de escada até o presbitério. A galeria elevada e os anexos são visíveis apenas do piso de visitação.
+
+O [acervo do Centro](https://turismo.lagoasanta.mg.gov.br/index.php/centro/) orientou a fachada e a vista aérea. A [Arquidiocese de BH](https://arquidiocesebh.org.br/arquidiocese/santuarios/santuario-arquidiocesano-nossa-senhora-da-saude/) contextualiza o edifício atual. O interior foi conferido na página 65 do [Plano de Turismo](https://www.lagoasanta.mg.gov.br/downloads/194-/1120-anexos-2026?download=36678%3Aanexo-unico#page=65) e nas [fotos internas da Arquidiocese](https://arquidiocesebh.org.br/noticias/dom-walmor-preside-celebracao-eucaristica-no-santuario-n-s-da-saude/). Os doze painéis da cena são ilustrações originais geradas com OpenAI ImageGen para sugerir a disposição dos motivos religiosos. As alturas, o número de degraus e bancos, as figuras, o órgão e os acabamentos são interpretações para a experiência virtual.
+
+## Praça Mãe da Piedade
+
+[Ver a Pietà de frente](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=piedade&hora=10.2)
+
+A [inauguração em agosto de 2024](https://arquidiocesebh.org.br/noticias/no-jubileu-de-nossa-senhora-da-saude-lagoa-santa-ganha-nova-praca/) e as fotografias da Arquidiocese mostram a Pietà, a queda d’água sobre a base escura, flores e a empena curva com elementos vazados ao fundo. A posição estimada fica na ilha triangular ao norte da igreja, junto à Rua Pinto Alves. É uma hipótese de implantação que combina a fachada vista na foto, o cruzamento mapeado e as construções lindeiras. A escultura é um estudo volumétrico próprio. A visita permite contornar a fonte.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

@@ -25,7 +25,7 @@ varying vec3 vPos,vNorm;
 varying vec2 vUv;
 flat varying vec4 vStyle;
 uniform highp sampler2DArray uTiles;
-uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights;
+uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -228,6 +228,19 @@ void main(){
   }else if(m==40.){
     c*=.68+noise(vUv*5.)*.5;
     gloss=.86;
+  }else if(m==41.){
+    c=texture2D(uMural,vUv).rgb;
+    c=mix(c,vec3(.853,.772,.679),.049);
+    glow+=(1.-uDay)*c*.524;
+  }else if(m==42.){
+    c*=.887+noise(vUv*4.13)*.132;
+    glow+=c*(.218+.357*(1.-uDay));
+    gloss=.647;
+  }else if(m==43.){
+    float vein=noise(vPos.xz*.817+vPos.y*1.61);
+    c*=.838+vein*.13+noise(vUv*3.495)*.081;
+    c*=1.-.15*max(lines(vUv.x/.75,.004),lines(vUv.y/.75,.004));
+    gloss=.247;
   }else if(m==34.){
     c=mix(c,vec3(.68,.736,.78),max(lines(vUv.x*1.76,.013),lines(vUv.y*2.2,.017)));
     gloss=.54;
@@ -242,6 +255,15 @@ void main(){
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
+  if(abs(vPos.x+246.)<13.&&abs(vPos.z+1658.)<17.)outRgb=sanctuaryLight(vPos,n,m,c,outRgb);
+  if(length(vPos.xz-vec2(-250.41,-1698.54))<2.4){
+    vec3 spot=vec3(-251.16,25.88,-1699.97)-vPos;
+    float hit=.313+.754*max(0.,dot(normalize(spot),n));
+    float fade=1.-smoothstep(1.93,2.38,length(vPos.xz-vec2(-250.41,-1698.54)));
+    float weight=(1.-uDay)*fade;
+    vec3 flood=c*vec3(1.,.837,.711)*hit*.846;
+    outRgb=mix(outRgb,outRgb*.577+flood,weight);
+  }
   gl_FragColor=vec4(finishColor(haze(outRgb,eye,dist)),1.);
 }
 `

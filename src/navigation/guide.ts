@@ -9,6 +9,20 @@ export const guide:Record<string,Chapter>={
     access:'Praça e palco a pé',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/centro/'
   },
+  matriz:{
+    name:'Matriz Nossa Senhora da Saúde',area:'Centro',stops:['matriz','santuario','cupula','presbiterio'],
+    summary:'Suba os dois lances até a marquise. Ao passar pelas portas de vidro, olhe para cima e siga as nervuras da abóbada.',
+    description:'O santuário tem uma cúpula branca, galerias laterais e uma torre triangular. A reconstituição segue o contorno cartográfico e as fotos da Prefeitura e da Arquidiocese. Os painéis da abóbada são uma criação para o mapa. A escadaria e as alturas foram estimadas.',
+    access:'Adro, nave e frente do altar',
+    source:'https://arquidiocesebh.org.br/arquidiocese/santuarios/santuario-arquidiocesano-nossa-senhora-da-saude/'
+  },
+  piedade:{
+    name:'Praça Mãe da Piedade',area:'Centro',stops:['piedade'],
+    summary:'Contorne o canteiro para ver a água sobre a pedra escura e observe o grupo em pedra clara.',
+    description:'A praça foi inaugurada em agosto de 2024 junto ao santuário. As fotos da Arquidiocese orientaram a posição estimada da fonte diante da fachada curva e a interpretação em pequena escala da Pietà e do jardim.',
+    access:'Passeio em torno do canteiro',
+    source:'https://arquidiocesebh.org.br/noticias/no-jubileu-de-nossa-senhora-da-saude-lagoa-santa-ganha-nova-praca/'
+  },
   mamaca:{
     name:'Sobrado de Mamaca',area:'Praça Dr. Lund, 85',stops:['mamaca'],
     summary:'Da praça, atravesse a faixa até a rampa azul do sobrado. Observe a cornija do telhado e as cinco janelas do andar superior.',

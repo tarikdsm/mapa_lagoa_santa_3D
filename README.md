@@ -24,6 +24,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 
 ## Lugares para conhecer
 
+- [Matriz](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=matriz&hora=15) · atravesse as portas, [percorra a nave](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=santuario&hora=10.2) e [olhe para a cúpula](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=cupula). Ao norte, visite a [Praça Mãe da Piedade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=piedade&hora=10.2).
+
 - [Sobrado de Mamaca](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mamaca&hora=14.2), [Escola Dr. Lund](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=escola&hora=14.2) e [biblioteca escolar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=biblioteca&hora=10.7) · veja as fachadas históricas a partir da rua.
 
 - [Capela do Rosário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=rosario&hora=14.6) · entre pelo adro ou comece [dentro da nave](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=nave&hora=10.2), entre os bancos e o púlpito.

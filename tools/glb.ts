@@ -51,7 +51,11 @@ const specs:Record<number,Spec>={
   [Mat.Fountain]:{name:'Espelho da fonte',rough:.17,metal:.23},
   [Mat.Canvas]:{name:'Membrana tensionada',rough:.77},
   [Mat.Stone]:{name:'Pedra clara',image:'grey_plaster_03',repeat:[2.8,2.8],gain:1.2},
-  [Mat.Bronze]:{name:'Bronze patinado',metal:.74,rough:.35}
+  [Mat.Bronze]:{name:'Bronze patinado',metal:.74,rough:.35},
+  [Mat.Painting]:{name:'Pinturas da cúpula',image:'abobada',rough:.86},
+  [Mat.Stained]:{name:'Vidros coloridos',rough:.23},
+  [Mat.Marble]:{name:'Pedra polida',rough:.32},
+  [Mat.Lining]:{name:'Revestimento interno',rough:.824}
 }
 
 function linear(input:number){

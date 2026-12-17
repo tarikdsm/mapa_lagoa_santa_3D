@@ -6,6 +6,8 @@ import { sectors } from '../src/render/city.ts'
 import { iateWalk } from '../src/render/sites/iate.ts'
 import { sites } from '../src/render/sites/index.ts'
 import { chapelPoint } from '../src/render/sites/rosario.ts'
+import { sanctuaryPoint } from '../src/render/sites/dome.ts'
+import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { featured } from '../src/navigation/places.ts'
@@ -27,6 +29,30 @@ function route(axis:V[],max=.4){
     }
   }
 }
+
+test('Matriz tem passagem até o altar pelos três corredores e doze painéis de cúpula',()=>{
+  const path=[[0,37],[0,-8.13]].map(([s,t])=>sanctuaryPoint(s,t))
+  route(path,.249)
+  route(path.reverse(),.249)
+  for(const side of [-1,1]){
+    route([[0,37],[0,9.52],[5.441*side,9.52],[5.441*side,-5.81],[0,-5.81],[0,-7.776]]
+      .map(([u,t])=>sanctuaryPoint(u,t)),.249)
+    const [x,,z]=sanctuaryPoint(side*3.33,1.171)
+    assert.ok(!s.canStand(x,z))
+  }
+  const dome=sites(w).models.find(model=>model.key==='matriz')!
+  const tiles=new Set<number>()
+  for(let i=0;i<dome.count;i++)if(dome.surface[i*4+3]===Mat.Painting){
+    const u=dome.uv[2*i],v=dome.uv[2*i+1]
+    assert.ok(u>0&&u<1&&v>0&&v<1)
+    tiles.add(Math.floor(u*6)+6*Math.floor(v*2))
+  }
+  assert.equal(tiles.size,12)
+  assert.ok(!s.canStand(-250.41,-1698.54))
+  const circle:V[]=Array.from({length:64},(_,i)=>[
+    -250.41+Math.cos(i*Math.PI/30)*2.413,0,-1698.54+Math.sin(i*Math.PI/30)*2.413])
+  route(circle,.23)
+})
 
 test('travessias do Centro chegam aos passeios do sobrado, da escola e da biblioteca',()=>{
   route([[-234.828,0,-1601.79],[-227.318,0,-1591.9]],.195)
