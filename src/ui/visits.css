@@ -1,0 +1,67 @@
+.library-button{color:var(--gold);height:49px;font-size:13.5px;border-radius:15px;padding:0 16px}
+.library-button.active{background-color:var(--gold);color:#332819}
+#modal:has(.visit-library){width:min(895px,calc(100vw - 2 * var(--mx)));padding:27px;max-height:min(91dvh,890px)}
+.visit-library .header{margin:0 0 9px;align-items:flex-start}
+#modal .visit-library h2{font-size:31px;line-height:1.22;letter-spacing:-1.25px;margin-top:4px}
+.edition,.visit-caption small{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);font-weight:770}
+.visit-intro{justify-content:space-between;gap:10px;margin:0 0 23px}
+#modal .visit-intro p{font-weight:570;font-size:13px;line-height:1.55}
+.visit-intro br{display:block}
+.visit-intro p::first-line{font-weight:660}
+.visit-intro p{white-space:pre-line}
+.visit-intro .control{min-height:42px;padding:10px 17px}
+.visit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 15px}
+.visit-grid .destination{display:block;white-space:normal;align-self:start;line-height:1.28;text-align:left;border-radius:14px;overflow:hidden;min-width:0;background:#f8ffff06}
+.plate{display:block;width:100%;aspect-ratio:1.61;position:relative;overflow:hidden;background:#203a40}
+.plate b,.plate span{position:absolute;bottom:8px;font-size:10.5px;color:#fff;background:#10212add;border-radius:8px;padding:4px 7px}
+.plate b{top:9px;left:10px;bottom:auto;font-weight:720;color:var(--gold);font-size:11px}
+.plate span{right:8px}
+.plate img{display:block;object-fit:cover;position:absolute;inset:0;width:100%;height:100%;transition:transform .32s}
+img[data-picture]:not([src]){visibility:hidden}
+.destination:is(:hover,:focus-visible) img{transform:scale(1.08)}
+.destination-text{display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:11px 12px 12px;min-height:82px}
+.destination-text strong{font-size:14px;font-weight:730}
+.destination-text small{color:var(--muted);font-size:11px;font-weight:600}
+.visit-list .hit{padding:8px 11px}
+#visit{position:absolute;top:calc(var(--my) + 60px);left:var(--mx);width:272px;overflow:hidden;padding:11px 12px 10px}
+.visit-caption{display:block;white-space:normal;min-width:0;text-align:left;padding:4px 5px;border-radius:9px;flex:1}
+.visit-caption small{display:block;font-size:9.7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:1.1px}
+.visit-caption strong{display:block;font-size:14px;line-height:1.3;margin-top:5px}
+.visit-head{align-items:start}
+.visit-head>button:last-child{width:30px;height:30px;color:var(--pale);border-radius:9px}
+.route-controls{gap:2px;margin-top:6px}
+.route-controls button{width:38px;height:34px;border-radius:10px}
+.route-controls .chip{margin-left:auto;width:auto;height:34px;padding:6px 12px}
+.route-controls [data-act=autoplay]{background:#a3f4de24;color:var(--mint)}
+.route-bar{position:absolute;left:0;right:0;bottom:0;background:#c6ecff22;height:3px}
+.route-bar::after{content:"";display:block;background:var(--gold);width:100%;height:100%;transform:scaleX(var(--done,0));transform-origin:left}
+body:has(.panel:not([hidden])) #visit{display:none}
+@media (max-width:1000px){
+  .library-button{height:47px;padding:0 12px;gap:5px}
+  .visit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:770px){
+  button.library-button{position:absolute;top:60px;left:0;height:42px;font-size:12.5px}
+  body:has(#visit:not([hidden])) .library-button,body:has(.panel:not([hidden])) .library-button{display:none}
+  .visit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 11px}
+  #modal:has(.visit-library){padding:18px;max-height:93dvh}
+  #modal .visit-library h2{font-size:25px}
+}
+@media (max-width:610px){
+  button.library-button{top:51px;height:39px;border-radius:12px}
+  #visit{top:calc(var(--my) + 51px);padding:8px;width:min(256px,calc(100vw - 82px))}
+  .visit-intro{align-items:start;flex-direction:column;gap:12px;margin-bottom:16px}
+  .visit-intro .control{width:100%}
+  #modal .visit-library h2{font-size:22px}
+  .plate{aspect-ratio:1.35}
+  .plate b,.plate span{font-size:9.2px;padding:3px 6px}
+  .destination-text{min-height:84px;padding:8px 9px 11px}
+  .destination-text strong{font-size:12.1px}
+  .destination-text small{font-size:10px}
+  .visit-list .hit{padding:8px 2px}
+}
+@media(max-height:520px){
+  body:has(#visit:not([hidden])) .inset{display:none}
+  #visit{top:calc(var(--my) + 55px);padding:6px;width:235px}
+  .route-controls{margin:0}
+}

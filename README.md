@@ -11,6 +11,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Órbita, voo e caminhada | 1, 2 e 3 |
 | Olhar e aproximar | Arrastar e girar a roda do mouse |
 | Mover, acelerar, subir e descer em voo | W A S D, Shift, E e Q |
+| Roteiro pela cidade | J, Page Up e Page Down para mudar de vista, K para pausar ou continuar |
 | Volta da Lagoa Central | P, espaço para pausar |
 | Procurar um lugar ou par de coordenadas | / |
 | Abrir mapa, camadas e hora do dia | M, L e T |
@@ -23,6 +24,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 [Pesquisa, fontes e limites de precisão](docs/pesquisa.md) · [Guia de integração](docs/integracao.md) · [Versões e arquivos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases)
 
 ## Lugares para conhecer
+
+[Iniciar a visita automática](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=1&hora=10.2) ou [começar pela Capela do Rosário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=rosario). A visita pausa quando você assume a câmera. Use **Conhecer** para ler sobre o lugar, consultar a referência pública e escolher uma vista. Você pode andar livremente entre as paradas.
 
 - [Matriz](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=matriz&hora=15) · atravesse as portas, [percorra a nave](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=santuario&hora=10.2) e [olhe para a cúpula](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=cupula). Ao norte, visite a [Praça Mãe da Piedade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=piedade&hora=10.2).
 

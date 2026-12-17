@@ -7,6 +7,8 @@ import { Input, editing } from '../navigation/input.ts'
 import { Observer } from '../navigation/observer.ts'
 import { loadLocation, shareLocation, site } from '../navigation/links.ts'
 import { home, Index, roadPlace, type Place } from '../navigation/places.ts'
+import { itinerary, nearestStop, stopIndex } from '../navigation/itinerary.ts'
+import { Visits } from './visits.ts'
 import { Atlas } from './atlas.ts'
 import { icon } from './icons.ts'
 import { Inspector, esc, heading, num, button } from './inspect.ts'
@@ -26,7 +28,7 @@ const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
   KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
   Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share'}
-type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'
+type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'|'library'|'story'
 const tips={
   orbit:'Arraste para girar  ·  Role para aproximar  ·  Clique para inspecionar',
   fly:'W A S D para voar  ·  Q e E para altura  ·  Shift para acelerar',
@@ -39,6 +41,7 @@ export class Explorer {
   readonly index:Index
   readonly atlas:Atlas
   readonly inspector:Inspector
+  readonly visits:Visits
   readonly input:Input
   readonly world:World
   readonly reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -59,19 +62,24 @@ export class Explorer {
     this.world=city.world
     const w=this.world,nav=this.nav=new Observer(w)
     this.index=new Index(w)
+    this.visits=new Visits(el('visit'),nav,this.reduced)
     this.inspector=new Inspector(city,nav,el('guide'))
     this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement,el('minimap'),el('atlas'),p=>{
       this.close()
       if(p==='photo')this.photo(0)
       else if('view' in p)this.visit(p)
       else {
+        this.visits.end()
         if(nav.mode==='walk')nav.setMode('walk',p)
         else nav.go({mode:'orbit',x:p.x,z:p.z,distance:clamp(nav.mode==='orbit'?nav.radius*.24:nav.altitude*1.46,86,428),
           pitch:-33,yaw:nav.bearing},!this.reduced)
         this.note(this.placeName(p))
       }
     })
-    this.input=new Input(el('world'),nav,(x,y)=>this.tap(x,y),code=>this.act(byAct[code]),()=>{this.lastAction=performance.now()})
+    this.input=new Input(el('world'),nav,(x,y)=>this.tap(x,y),code=>this.act(byAct[code]),()=>{
+      this.visits.pause()
+      this.lastAction=performance.now()
+    })
     document.addEventListener('click',e=>{
       const t=e.target as HTMLElement
       const control=t.closest<HTMLElement>('[data-act]')
@@ -113,14 +121,22 @@ export class Explorer {
       nav.spin(yaw*rad,state.pitch===undefined?0:state.pitch*rad-nav.pitch)
       if(state.fov!==undefined)nav.zoom((state.fov-nav.camera.fov)/3.65)
     }
+    const route=params.get('roteiro')
+    if(route&&!state.tour&&state.photo===undefined){
+      if(route==='1')this.startVisit(itinerary[0].id,true)
+      else if(stopIndex(route)>=0)this.startVisit(route)
+    }
     if(params.get('limpo')==='1')this.toggleHud(true)
     if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')
   }
 
-  get paused(){return this.panel==='map'||this.panel==='help'||this.panel==='credits'||this.panel==='search'}
+  get paused(){return ['map','help','credits','search','story','library'].includes(this.panel)}
   get activePhoto(){return this.nav.mode==='photo'&&!this.nav.comparing}
   get recent(){return performance.now()-this.lastAction<420}
-  art(id:string,url:string){this.thumbnails.set(id,url)}
+  art(id:string,url:string){
+    this.thumbnails.set(id,url)
+    document.querySelectorAll<HTMLImageElement>('img[data-picture]').forEach(p=>{if(p.dataset.picture===id)p.src=url})
+  }
   note(text:string){
     const pop=el('toast')
     pop.textContent=text;pop.classList.add('visible')
@@ -132,6 +148,7 @@ export class Explorer {
     if(e.key==='Escape'){
       if(this.panel)this.close()
       else if(this.hidden)this.toggleHud(false)
+      else if(this.visits.current)this.visits.end()
       else if(this.nav.mode==='tour')this.act('stop')
       else if(this.nav.mode==='photo')this.act('close-photo')
       else this.act('home')
@@ -153,12 +170,19 @@ export class Explorer {
     }
     if(e.repeat && !['Equal','Minus','NumpadAdd','NumpadSubtract'].includes(e.code))return
     if(e.code==='Enter'&&e.target instanceof HTMLButtonElement)return
-    const action=e.key==='?'?'help':e.key==='/'?'search':byAct[e.code]
+    if(this.visits.current&&!this.panel&&['PageUp','PageDown','KeyK'].includes(e.code)){
+      e.preventDefault()
+      this.act(e.code==='KeyK'?'autoplay':e.code==='PageUp'?'previous-stop':'next-stop')
+      return
+    }
+    const action=e.key==='?'?'help':e.key==='/'?'search':e.code==='KeyJ'?'library':byAct[e.code]
     if(action){e.preventDefault();this.act(action)}
   }
 
   private placeName(p:XZ) {
     const {world:w}=this
+    const stop=nearestStop(p)
+    if(stop)return stop.chapter.name
     const lake=w.lake(p.x,p.z)
     if(lake)return lake.name||'Lagoa'
     const r=w.road(p.x,p.z,37)
@@ -166,9 +190,17 @@ export class Explorer {
     const n=w.districts.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b)
     return n?.name||'Lagoa Santa'
   }
-  visit(place:Place){
+  private startVisit(id:string,auto=false){
     this.close()
-    this.nav.go(place.view,!this.reduced)
+    if(this.city.u.uPhotoMix.value)this.city.setSatellite(false)
+    for(const layer of ['buildings','details'] as const)if(!this.city.layers[layer])this.city.setLayer(layer,true)
+    this.visits.show(id,auto)
+  }
+  visit(place:Place){
+    if(place.id&&stopIndex(place.id)>=0){this.startVisit(place.id);return}
+    this.close()
+    this.visits.end()
+    this.nav.go(place.view,!this.reduced&&this.nav.mode!=='walk'&&place.view.mode!=='walk')
     this.note(place.name)
   }
 
@@ -184,7 +216,7 @@ export class Explorer {
     el('hud').classList.remove('only-map')
     document.body.classList.remove('measuring')
     this.atlas.open=false
-    for(const n of ['search','layers','measure','time','help','map'])active(n,false)
+    for(const n of ['search','layers','measure','time','help','map','library'])active(n,false)
     this.lastAction=performance.now()
   }
   private open(panel:Panel,content='',again=false){
@@ -198,8 +230,12 @@ export class Explorer {
       el('map-window').hidden=false
       el('hud').classList.add('only-map')
       this.atlas.show()
-    }else if(panel==='help'||panel==='credits'){
+    }else if(panel==='help'||panel==='credits'||panel==='library'||panel==='story'){
       el('overlay').hidden=false;el('modal').innerHTML=content
+      el('modal').querySelectorAll<HTMLImageElement>('[data-picture]').forEach(p=>{
+        const url=this.thumbnails.get(p.dataset.picture!)
+        if(url)p.src=url
+      })
       el('modal').scrollTop=0
       el('modal').querySelector('button')?.focus()
     }else{
@@ -303,6 +339,7 @@ export class Explorer {
 
   async photo(i:number){
     this.close()
+    this.visits.end()
     this.nav.photo(i)
     const p=this.world.panoramas[this.nav.photoIndex]
     const n=this.nav.photoIndex+1
@@ -330,7 +367,18 @@ export class Explorer {
     const {nav,city,inspector:i}=this
     const cmd=command.split(':')[0],arg=command.split(':')[1]
     if(this.panel==='map'&&['in','out'].includes(cmd)){this.atlas.change(cmd==='in'?1.55:1/1.55);return}
+    const trip=this.visits
+    if(['orbit','walk','fly','north','in','out','stand','satellite','layers','measure'].includes(cmd))trip.pause()
+    if(['home','tour','stand','satellite'].includes(cmd))trip.end()
     switch(cmd){
+      case 'library':this.open('library',trip.library());break
+      case 'story':if(trip.current)this.open('story',trip.details());break
+      case 'autoroute':this.startVisit(itinerary[0].id,true);break
+      case 'stop-at':this.startVisit(arg);break
+      case 'next-stop':this.startVisit(trip.next.id,trip.playing);break
+      case 'previous-stop':this.startVisit(trip.previous.id,trip.playing);break
+      case 'autoplay':trip.toggle();break
+      case 'end-route':trip.end();break
       case 'hide':this.toggleHud(!this.hidden);break
       case 'show':this.toggleHud(false);break
       case 'home':this.close();if(city.u.uPhotoMix.value)city.setSatellite(false);nav.go(home,!this.reduced);break
@@ -401,7 +449,14 @@ export class Explorer {
 
   tick(t:number,dt:number){
     const {nav,city}=this
-    if(!this.paused)nav.update(dt,this.input.sample())
+    if(!this.paused){
+      const input=this.input.sample()
+      if(input.side||input.forward||input.up||input.pitch||input.yaw)this.visits.pause()
+      nav.update(dt,input)
+      if(!this.panel&&!nav.transition&&city.settled)this.visits.tick(dt)
+      const stop=this.visits.current?.place.view
+      if(stop&&Math.hypot(nav.looking.x-stop.x,nav.looking.z-stop.z)>145)this.visits.end()
+    }
     if(this.lastMode!==nav.mode){
       this.lastMode=nav.mode
       const photo=nav.mode==='photo',tour=nav.mode==='tour'

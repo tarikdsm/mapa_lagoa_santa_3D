@@ -2,6 +2,10 @@ import type { World } from '../world/data.ts'
 import { clamp, type Ring, type XZ } from '../world/geo.ts'
 import type { Observer } from '../navigation/observer.ts'
 import { featured, type Place } from '../navigation/places.ts'
+import { itinerary } from '../navigation/itinerary.ts'
+
+const primary=itinerary.filter(a=>!a.slide).map(a=>a.place)
+const ungrouped=featured.filter(a=>a.id!=='alto'&&!itinerary.some(s=>s.place===a))
 
 function trace(c:CanvasRenderingContext2D,p:Ring,close=false){
   c.moveTo(p[0],p[1])
@@ -184,12 +188,13 @@ export class Atlas {
         c.lineWidth=3.15;c.lineJoin='round';c.strokeStyle='rgba(12,29,32,.88)';c.strokeText(name,x,z)
         c.fillStyle=color;c.fillText(name,x,z)
       }
-      for(const a of featured.slice(0,-1)){
+      for(const a of [...primary,...ungrouped]){
         const x=left+a.view.x*s,z=top+a.view.z*s
         if(x<2||x>=width||z<0||z>height)continue
+        if(this.pins.some(p=>Math.hypot(x-p.a,z-p.b)<19))continue
         this.pins.push({a:x,b:z,place:a})
         c.beginPath();c.arc(x,z,5.6,0,Math.PI*2);c.fillStyle='#e9fff9';c.fill()
-        c.lineWidth=2.5;c.strokeStyle='#2a7467';c.stroke()
+        c.lineWidth=2.5;c.strokeStyle=primary.includes(a)?'#be762f':'#2a7467';c.stroke()
         label(a.id==='mg'?'MG-010':a.name,x,z-16,'#fbfff9',780,12)
       }
       const pt=w.panoramas[6],a=Math.max(16,left+pt.x*s),b=Math.min(height-15,top+pt.z*s)

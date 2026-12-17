@@ -45,7 +45,10 @@ export class Observer {
   get transition(){return !!this.trip}
   get looking(){return this.mode==='orbit'&&!this.trip?this.focus:this.eye}
   get location(){return this.world.coords.gps(this.looking.x,this.looking.z)}
-  get altitude(){return this.eye.y-this.world.floor(this.eye.x,this.eye.z)}
+  get altitude(){
+    const {x,y,z}=this.eye
+    return y-(this.mode==='walk'?this.survey.floor(x,z):this.world.floor(x,z))
+  }
   get bearing(){return wrap(this.yaw/rad,360)}
   resize(w:number,h:number){
     this.camera.aspect=w/h

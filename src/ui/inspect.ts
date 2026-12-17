@@ -95,6 +95,7 @@ export class Inspector {
         <a target="_blank" rel="noopener" class="link" href="${landmark.source}">Conhecer a história ${icon('external',14)}</a>`:feature}
       <div class="rule"></div>
       <p>${landmark?esc(landmark.description):b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
+      ${landmark?`<div class="row action">${button('stop-at:'+landmark.stops[0],'book','Visitar no roteiro','control')}</div>`:''}
       <div class="row action">${button('stand','walk','A pé aqui','control')}${button('around','orbit','Orbitar')}</div>
       <div class="row action">${button('start-line','ruler','Medir daqui')}${button('point-file','download','GeoJSON')}</div>
       <a target="_blank" rel="noopener" class="link" href="${streetUrl(g.lat,g.lon,w.coords.trueBearing(x,z,nav.bearing))}">Abrir no Street View ${icon('external',14)}</a></div>`

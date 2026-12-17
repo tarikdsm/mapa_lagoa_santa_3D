@@ -8,7 +8,24 @@ import { Observer, neutral } from '../src/navigation/observer.ts'
 import { Index, featured, home } from '../src/navigation/places.ts'
 import { loadLocation, shareLocation } from '../src/navigation/links.ts'
 
+import { itinerary, nearestStop, nextStop, stopIndex } from '../src/navigation/itinerary.ts'
+
 const w=await localWorld(),survey=new Survey(w)
+
+test('o roteiro tem uma câmera única em cada parada, com acesso de ida e volta',()=>{
+  const nav=new Observer(w)
+  assert.equal(new Set(itinerary.map(v=>v.id)).size,itinerary.length)
+  for(const [i,stop] of itinerary.entries()){
+    const v=stop.place.view
+    assert.equal(stopIndex(stop.id),i)
+    assert.equal(nearestStop(v)?.id,stop.id)
+    assert.equal(nextStop(nextStop(i,1),-1),i)
+    nav.go(v,false)
+    if(v.mode==='walk')assert.ok(Math.abs(nav.altitude-1.72)<1e-5)
+  }
+  assert.equal(stopIndex('__proto__'),-1)
+  assert.equal(nextStop(itinerary.length-1,1),0)
+})
 
 test('um link restaura o ponto, o modo, os ângulos e a altura sem expor caminhos locais',()=>{
   const nav=new Observer(w),second=new Observer(w)
