@@ -5,6 +5,7 @@ import { collisionTile } from '../src/world/collision.ts'
 import { sectors } from '../src/render/city.ts'
 import { iateWalk } from '../src/render/sites/iate.ts'
 import { sites } from '../src/render/sites/index.ts'
+import { chapelPoint } from '../src/render/sites/rosario.ts'
 import { Survey } from '../src/world/survey.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { featured } from '../src/navigation/places.ts'
@@ -27,6 +28,24 @@ function route(axis:V[],max=.4){
   }
 }
 
+test('rampa, soleira, nave e presbitério da capela formam um caminho em ambos os sentidos',()=>{
+  const walk=[[-9.83,20.022],[-8.94,18.484],[-2.892,6],[-.2,1.575],[0,.72],[0,-12.74]]
+    .map(([s,t])=>chapelPoint(s,t))
+  route(walk,.255)
+  route(walk.reverse(),.255)
+  for(const [u,t] of [[2,0],[3.549,-5],[1.68,-1.72],[0,-13.86],[2.836,-7.542]]){
+    const [x,,z]=chapelPoint(u,t)
+    assert.ok(!s.canStand(x,z))
+  }
+  const [x,y,z]=chapelPoint(0,-5)
+  assert.equal(w.building(x,z)?.name,'Igreja N. S. do Rosário')
+  assert.ok(Math.abs(s.floor(x,z)-y)<.001)
+  const nav=new Observer(w)
+  nav.go(featured.find(v=>v.id==='nave')!.view,false)
+  for(let i=0;i<60*5;i++)nav.update(1/60,{...neutral,forward:1})
+  assert.ok(Math.hypot(nav.eye.x-x,nav.eye.z-z)>5.61)
+  assert.ok(Math.abs(nav.eye.y-y-1.72-.32)<.01)
+})
 test('cotas da Praça Dr. Lund seguem os cortes de projeto e a passagem pelo palco é contínua',()=>{
   const high=s.floor(-269.28,-1598.9),low=s.floor(-279.355,-1575.483)
   assert.ok(Math.abs(high+738-760.2)<.001)

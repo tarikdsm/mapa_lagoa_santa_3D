@@ -1,16 +1,19 @@
+import { ROSARIO } from './roofs.ts'
+
 // Stable identifiers of envelopes replaced by surveyed or visually reconstructed architecture.
 // Matching by ID prevents the wrong building changing on a future release of the map.
 export const IATE='b9896cf0-4c1b-4b54-a15f-df044e49a77a'
 export const LONA='5db78571-3581-417d-88d5-3fe9d89d568f'
 export const MAMACA='03e064d9-6d6c-458b-831c-f91048bc00e6'
 export const ESCOLA='966d21aa-79ee-4b45-9429-d2145d2ed68f'
-export const replaced=new Set([IATE,LONA])
-export const accessible=new Set([IATE,LONA])
+export const replaced=new Set([IATE,LONA,ROSARIO])
+export const accessible=new Set([IATE,LONA,ROSARIO])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
  * These visual additions are independent of the count in the canopy dataset. */
 export const planted=[
+  [-479.43,-1442.72,10.64,723],[-470.163,-1455.439,5.57,688],
   [-301.1,-1609.3,9.31,356],[-300.57,-1601.66,8.9,343],[-297.368,-1595.19,7.816,745],
   [-294.81,-1589.47,9.28,346],[-290.91,-1582.26,7.65,345],[-288.03,-1576.98,8.72,349],
   [-285.16,-1616.28,8.69,722],[-277.16,-1617.2,9.65,329],[-265.1,-1617.99,8.08,349],

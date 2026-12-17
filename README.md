@@ -24,6 +24,8 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 
 ## Lugares para conhecer
 
+- [Capela do Rosário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=rosario&hora=14.6) · entre pelo adro ou comece [dentro da nave](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=nave&hora=10.2), entre os bancos e o púlpito.
+
 - [Praça Dr. Lund](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=lund&hora=10.2) · [ir até a fonte](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=fonte&hora=10.2) ou [subir a arquibancada a partir do palco](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=teatro).
 
 - [Antigo Iate Clube](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=iate&hora=10) · já em modo caminhada, atravesse o portão e siga entre as palmeiras.

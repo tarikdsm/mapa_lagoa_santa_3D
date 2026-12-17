@@ -20,7 +20,10 @@ export const featured:Place[]=[
   {id:'centro',name:'Centro',topic:'Praça Doutor Lund',view:{mode:'orbit',x:-284,z:-1597,yaw:161,pitch:-26,distance:235}},
   {id:'olhos',name:'Lagoa Olhos d’Água',topic:'Dr. Lund',view:{mode:'orbit',x:-2228,z:633,yaw:34,pitch:-28,distance:584}},
   {id:'joa',name:'Joá',topic:'Leste da cidade',view:{mode:'orbit',x:1239,z:-108,yaw:-73,pitch:-25,distance:710}},
-  {id:'rosario',name:'Capela do Rosário',topic:'Rua do Rosário',view:{mode:'fly',x:-496,z:-1443,yaw:45,pitch:5,distance:2.94}},
+  {id:'rosario',name:'Capela do Rosário',topic:'Nossa Senhora do Rosário · adro',view:{mode:'walk',x:-495.3665,z:-1432.2121,yaw:26,pitch:5.5,distance:1.72,fov:49}},
+  {id:'nave',name:'Nave da Capela do Rosário',topic:'Corredor e altar',view:{mode:'walk',x:-485.1537,z:-1453.3537,yaw:49.9,pitch:6.3,distance:1.72,fov:65}},
+  {id:'pulpito',name:'Púlpito do Rosário',topic:'Interior da capela',view:{mode:'walk',x:-478.065,z:-1458.6224,yaw:-42,pitch:9.2,distance:1.72,fov:60}},
+  {id:'altar',name:'Altar do Rosário',topic:'Retábulo · interior da capela',view:{mode:'walk',x:-479.6241,z:-1458.0102,yaw:49.9,pitch:5.5,distance:1.72,fov:57}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

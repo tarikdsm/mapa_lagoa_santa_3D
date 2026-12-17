@@ -2,6 +2,7 @@ import type { World } from '../../world/data.ts'
 import { Access, Site } from './site.ts'
 import { iate } from './iate.ts'
 import { lund } from './lund.ts'
+import { rosario } from './rosario.ts'
 
 const cache=new WeakMap<World,{models:Site[],access:Access}>()
 export function sites(w:World){
@@ -14,6 +15,7 @@ export function sites(w:World){
   }
   make('iate','Iate Clube e píer do Joá',320.65,139.735,iate)
   make('lund','Praça Doutor Lund',-269.28,-1598.9,lund)
+  make('rosario','Capela de Nossa Senhora do Rosário',-479.1,-1459.25,rosario)
   const collection={models,access}
   cache.set(w,collection)
   return collection

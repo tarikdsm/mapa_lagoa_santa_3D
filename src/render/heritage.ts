@@ -1,10 +1,9 @@
 import type { World,Building } from '../world/data.ts'
-import { MATRIZ, ROSARIO, profile, rotunda, tower } from '../world/roofs.ts'
+import { MATRIZ, profile, rotunda, tower } from '../world/roofs.ts'
 import { Batch, Frame, Mat, type V } from './batch.ts'
-import { edges } from './houses.ts'
-import { concrete, iron, paint, strip } from './furniture.ts'
+import { iron, paint, strip } from './furniture.ts'
 
-const plaster=0xf1eada, enamel=0x315d80, oak=0x503329, stone=0x8a8677
+const plaster=0xf1eada, stone=0x8a8677
 function cross(f:Frame,s:number,y:number,t:number,h:number,thick:number,c:number){
   f.box(s,y+h*.5,t,thick,h,thick,c)
   f.box(s,y+h*.731,t,h*.475,thick,thick*1.03,c)
@@ -94,57 +93,8 @@ function matriz(b:Batch,w:World,church:Building){
   strip(b,w,-245.28,-1639.48,1,0,10.28,4.28,0xafaa95,.073,Mat.Paver)
 }
 
-function rosario(b:Batch,w:World,church:Building){
-  const e=edges(church.xy).find(e=>e.dx<-.5&&e.dz<-.65&&e.len>6)!
-  const base=w.terrain.y(e.x,e.z)
-  const f=new Frame(b,e.x,base,e.z,e.dx,e.dz)
-  const top=church.top-base+.102,r=e.len*.5
-  const border=Math.min(5.52,top-1.51),door=border*.58
-  for(const s of [-r+.12,r-.12]){
-    f.box(s,border*.45,.068,.296,border*1.13,.177,enamel)
-    f.box(s,border-.12,.152,.46,.223,.344,plaster)
-  }
-  for(const side of [-1,1]) {
-    const s=side*r
-    const p=f.at(s,border,.122),q=f.at(0,top,.122)
-    b.triangle(f.at(0,border-.03,.122),p,q,plaster,Mat.Plaster)
-    const a=f.at(s,border+.012,.42)
-    const u=f.at(0,top+.02,.42)
-    b.rod(a,u,.119,oak,6)
-    b.quad(a,u,f.at(0,top+.02,-1.58),f.at(s,border+.012,-1.58),0x854631,Mat.Ceramic,3.72,2)
-  }
-  f.box(.0,door*.505,.111,2.32,door,.174,0x254465)
-  for(const s of [-.524,.524]){
-    f.box(s,door*.453,.218,.986,door*.892,.094,0x354f6a)
-    for(let j=0;j<3;j++)f.box(s,.653+j*.675,.279,.672,.531,.038,enamel)
-  }
-  for(let i=-1;i<=1;i++) {
-    const x=i*2.193,y=border*.799
-    f.box(x,y,.073,1.254,1.583,.213,enamel)
-    f.panel(x,y,.186,1.04,1.41,0x314551,Mat.Glass)
-    for(let k=-2;k<=2;k++)f.box(x+k*.24,y,.201,k===0?.068:.026,1.389,.045,paint)
-    for(let k=-3;k<=3;k++)f.box(x,y+k*.218,.211,1.043,.034,.045,0xadb9aa)
-    f.box(x,y-.824,.144,1.337,.096,.293,0xccccbb)
-  }
-  f.panel(0,border+.405,.176,.541,.397,0x514537,Mat.Grate)
-  cross(f,0,top+.056,.066,1.48,.092,oak)
-  for(let j=0;j<3;j++)f.box(0,.021-.144*j,.42+.362*j,3.004,.169,.456,concrete)
-  const [x,,z]=f.at(-2.043,0,3.686)
-  const c=new Frame(b,x,w.terrain.y(x,z),z,f.dx,f.dz)
-  c.box(0,.228,0,.824,.546,.815,0xe4dfd4)
-  c.box(0,.593,0,.564,.208,.558,0xc7c6bb)
-  cross(c,0,.673,0,6.659,.156,oak)
-  for(const i of [-1,1]){
-    const [x,,z]=f.at(i*3.413,0,3.94)
-    const gate=new Frame(b,x,w.terrain.y(x,z),z,f.dx,f.dz)
-    gate.box(0,.17,0,4.37,.467,.243,plaster,Mat.Plaster)
-    gate.panel(0,.962,0,4.36,1.25,0x99a397,Mat.Net)
-  }
-}
-
 export function temples(b:Batch,w:World){
   for(const e of w.buildings){
     if(e.uid===MATRIZ)matriz(b,w,e)
-    if(e.uid===ROSARIO)rosario(b,w,e)
   }
 }

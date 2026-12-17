@@ -9,6 +9,13 @@ export const guide:Record<string,Chapter>={
     access:'Praça e palco a pé',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/centro/'
   },
+  rosario:{
+    name:'Capela do Rosário',area:'Centro',stops:['rosario','nave','pulpito','altar'],
+    summary:'Entre pelo portão do adro, suba os degraus azuis e siga pelo corredor entre os bancos de madeira.',
+    description:'A capela preserva a memória da comunidade negra de Lagoa Santa. O cruzeiro fica do lado de fora da grade. Na nave, procure o púlpito suspenso, a escada estreita e os três nichos do altar. O interior é uma interpretação das fotos do acervo municipal, com dimensões estimadas.',
+    access:'Adro e nave a pé',
+    source:'https://mapacultural.lagoasanta.mg.gov.br/espaco/5/'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

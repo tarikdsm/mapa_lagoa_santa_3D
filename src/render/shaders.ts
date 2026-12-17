@@ -1,4 +1,5 @@
 import { BackSide, DoubleSide, ShaderMaterial } from 'three'
+import { interiors } from './interiors.ts'
 import { atmosphere, heavens, shadowRead, type Lighting } from './light.ts'
 
 const vertex=`
@@ -29,6 +30,7 @@ uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
 ${shadowRead}
+${interiors}
 
 vec3 tile(vec2 uv, float layer){return texture(uTiles,vec3(uv,layer)).rgb;}
 float lum(vec3 c){return dot(c,vec3(.28,.58,.14));}
@@ -239,6 +241,7 @@ void main(){
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
+  if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   gl_FragColor=vec4(finishColor(haze(outRgb,eye,dist)),1.);
 }
 `
