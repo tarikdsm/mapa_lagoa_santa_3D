@@ -59,7 +59,12 @@ try {
     const sc=new T.Scene(),camera=new T.PerspectiveCamera(58,width/height,.067,17800)
     document.body.appendChild(rend.domElement)
     const start=performance.now()
+    const {prepareViewer}=await import('/src/render/warm.ts')
+    const warm=prepareViewer(rend)
     const map=await createLagoaSanta()
+    await warm.ready
+    let initial=true
+    const release=()=>{if(initial){warm.release();initial=false}}
     sc.add(map.root)
     console.log('Cenário',Math.round(performance.now()-start)+' ms')
     window.thumbnails=async ()=>{
@@ -78,7 +83,7 @@ try {
         nav.camera.updateMatrixWorld()
         do{map.update(3,nav.eye,q)}while(!map.settled)
         map.prepare(rend,nav.camera)
-        rend.render(sc,nav.camera)
+        rend.render(sc,nav.camera);release()
         pen.drawImage(rend.domElement,0,0,160,112)
         previews[p.id]=small.toDataURL('image/webp',.86)
         if(gl.getError())throw Error(p.id+' erro gráfico')
@@ -97,7 +102,7 @@ try {
       const start=performance.now()
       do{map.update(3,camera.position,q)}while(!map.settled)
       map.prepare(rend,camera)
-      rend.render(sc,camera)
+      rend.render(sc,camera);release()
       const png=rend.domElement.toDataURL('image/jpeg',.95)
       const {calls,triangles}=rend.info.render
       console.log(key,calls+' lotes',triangles+' triângulos',Math.round(performance.now()-start)+' ms', 'GL '+gl.getError())

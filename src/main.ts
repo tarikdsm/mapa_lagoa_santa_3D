@@ -1,5 +1,6 @@
 import './ui/style.css'
 import { Scene, WebGLRenderer } from 'three'
+import { prepareViewer } from './render/warm.ts'
 import { fileReader } from './render/assets.ts'
 import { createLagoaSanta } from './render/city.ts'
 import { PhotoRoom } from './render/panorama.ts'
@@ -38,7 +39,9 @@ async function start(){
   const laptop=/intel|mobile|adreno|mali/i.test(hardware)
   const read=fileReader(new URL('./',document.baseURI).href)
   const photos=new PhotoRoom(read)
+  const warm=prepareViewer(renderer)
   const city=await createLagoaSanta({read,progress})
+  await warm.ready
   const scene=new Scene()
   scene.add(city.root)
   let width=0,height=0,dynamic=1
@@ -79,6 +82,7 @@ async function start(){
   await new Promise<void>(r=>requestAnimationFrame(()=>r()))
   nav.camera.updateMatrixWorld()
   draw(0)
+  warm.release()
   progress(1,'Cidade pronta')
   app.tick(0,0)
   if(!app.hidden)el('hud').hidden=false

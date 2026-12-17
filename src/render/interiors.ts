@@ -34,25 +34,24 @@ vec3 hotelLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   float x=dot(off,u),t=dot(off,v),h=p.y-3.842;
   bool hall=abs(x)<8.14&&t< -20.26&&t> -39.66&&h<9.527&&h>-.01;
   bool dining=x> -16.84&&x< -10.30&&t<5.44&&t> -19.14&&h<3.079&&h>-.021;
+  vec3 result=scene;
   if(hall||dining){
-    if(mat==15.)return vec3(1.,.944,.812);
     vec3 q=vec3(x,h,t),a=vec3(dot(n.xz,u),n.y,dot(n.xz,v));
     float f=hall ? lampFalloff(vec3(4.135,9.28,-34.25)-q,a,5.49) :
        lampFalloff(vec3(-14.37,3.02,clamp(round((t-2.97)/3.91),-5.,0.)*3.91+2.97)-q,a,4.7);
     if(hall&&abs(x)<1.63)f+=.414*lampFalloff(vec3(0.,h+1.82,t+.523)-q,a,3.45);
     float outside=hall?smoothstep(4.,10.,abs(t+30.)):smoothstep(-16.84,-10.31,x);
     vec3 warm=vec3(1.,.878,.723)*(.324+.387*f);
-    return mix(scene,c*(warm+uFill*(.42+.34*outside)),.727);
-  }
-  if(abs(x)<29.&&t> -40.1&&t<14.5&&h>-.001){
+    result=mat==15.?vec3(1.,.944,.812):mix(scene,c*(warm+uFill*(.42+.34*outside)),.727);
+  }else if(abs(x)<29.&&t> -40.1&&t<14.5&&h>-.001){
     // The bright, three-sided courtyard bounces skylight in from both wings.
     float bounce=(1.-smoothstep(11.,18.,abs(x)))*(1.-smoothstep(9.,16.,h));
-    if(mat==16.)scene=mix(scene,c*vec3(1.,.99,.95)*(.624+.51*sat(dot(n,uSun)))*uDay,.257*uDay);
-    scene+=c*vec3(.231,.213,.171)*bounce*uDay;
-    if(mat==14.)scene=mix(scene,vec3(.857,.642,.32),.46*(1.-uDay)*smoothstep(.45,.85,hash(floor(vec2(x+t,h)/3.145))));
-    if(h<3.45)scene+=c*vec3(.33,.254,.186)*(1.-uDay)*(.5+.5*cos(.77*t))*bounce;
+    if(mat==16.)result=mix(scene,c*vec3(1.,.99,.95)*(.624+.51*sat(dot(n,uSun)))*uDay,.257*uDay);
+    result+=c*vec3(.231,.213,.171)*bounce*uDay;
+    if(mat==14.)result=mix(result,vec3(.857,.642,.32),.46*(1.-uDay)*smoothstep(.45,.85,hash(floor(vec2(x+t,h)/3.145))));
+    if(h<3.45)result+=c*vec3(.33,.254,.186)*(1.-uDay)*(.5+.5*cos(.77*t))*bounce;
   }
-  return scene;
+  return result;
 }
 vec3 museumLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   vec2 u=p.xz-vec2(-593.94,-1622.47);

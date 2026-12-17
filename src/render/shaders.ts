@@ -326,8 +326,8 @@ void main(){
 }
 `
 
-export function solid(u:Lighting){
-  return new ShaderMaterial({uniforms:u,vertexShader:vertex,fragmentShader:fragment,side:DoubleSide})
+export function solid(u?:Lighting){
+  return new ShaderMaterial({uniforms:u??{},vertexShader:vertex,fragmentShader:fragment,side:DoubleSide})
 }
 
 /** Thin clear glass. Fresnel edges and a travelling highlight from the track lights. */
