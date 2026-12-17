@@ -191,6 +191,7 @@ export class StreetKit {
     for(let s=6,i=0;s<len;s+=16,i++) {
       const a=along(w.circuit,l,s)
       const p=offset(a,3.63)
+      if(p.x>-1216&&p.x< -1152&&p.z>=-429&&p.z< -341)continue
       if(!this.free(p,2.1))continue
       const facing={...p,dx:-p.dx,dz:-p.dz}
       if(i%2===0){

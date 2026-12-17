@@ -8,7 +8,7 @@ Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/Th
 
 ## Usar com um projeto existente
 
-Instale o pacote local com `npm install ./lagoa-santa-3d-0.2.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.3.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
 
 ```ts
 import * as THREE from 'three'

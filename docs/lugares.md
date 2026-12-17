@@ -108,6 +108,14 @@ As [fotografias do CAALE](https://turismo.lagoasanta.mg.gov.br/index.php/caale/)
 
 A circulação, as seis vitrines, os trilhos de luz e a sala com cadeiras foram ajustados para a caminhada virtual, com medidas estimadas pelas fotos. As peças, os oito painéis e seus desenhos compõem uma exposição didática criada para o mapa. A forma de crânio ao lado do painel sobre Luzia é uma interpretação artística. Não foi obtida por escaneamento nem indica que o original esteja no prédio. Para conhecer os achados de Lapa Vermelha IV, em Pedro Leopoldo, veja a [ficha de Luzia no Museu Nacional](https://www.museunacional.ufrj.br/dir/exposicoes/antrop_bio/antrbio002.html) e a história da [missão franco-brasileira](https://museunacional.ufrj.br/guiaMN/Guia/paginas/7/1970.htm).
 
+## Praça do Piquenique Literário · Joana d’Arc
+
+[Passear pela praça](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=piquenique&hora=13.6) · [Parquinho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=parquinho) · [Passarela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=ponte) · [Garças](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=garcas)
+
+A [página da orla](https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/) mostra o pergolado e o brinquedo com balanços e identifica a esquina da Rua Manoel de Paula com a Avenida Getúlio Vargas. A leitura da [ortofoto da Prefeitura, folha 7828/615](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7828_615_Rev_01/MapServer) orientou a rotação das traves, o traçado curvo dos passeios e as copas do entorno. A altura dos postes e a distribuição de bancos são estimadas. É possível subir a escada, andar entre as duas plataformas e descer pelo escorregador. A placa tem inscrição simplificada.
+
+A toalha, os livros e as almofadas representam uma das tardes de leitura, inspiradas pelo [registro do encontro com Alessandra Visentin](https://www.seuevento.net.br/vetornorte-bh/eventos-reais/lagoa-santa---11o-piquenique-literario). A ocorrência de garças na praça foi [documentada pela imprensa local](https://www.em.com.br/gerais/2025/02/7062070-quem-mandou-matar-as-garcas-protesto-em-cidade-mineira-quer-respostas.html). O grupo à beira da água é uma cena ilustrativa. A [garça-branca-grande](https://protecaoanimal.curitiba.pr.gov.br/animais-silvestres-curitiba/vertebrados/aves/garca-branca-grande) serviu de referência para os perfis e a plumagem.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

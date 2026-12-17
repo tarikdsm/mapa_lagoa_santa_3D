@@ -59,6 +59,11 @@ export const featured:Place[]=[
   {id:'acervo',name:'Vitrines do CAALE',topic:'Museu · exposição virtual',view:{mode:'walk',x:-595.133,z:-1626.169,yaw:-5.02,pitch:-11,distance:1.72,fov:74}},
   {id:'ceramica',name:'Cerâmicas',topic:'CAALE · Vasilhas e artefatos',view:{mode:'walk',x:-594.911,z:-1628.397,yaw:93.622,pitch:-28.22,distance:1.72,fov:50}},
   {id:'luzia',name:'Painel sobre Luzia',topic:'CAALE · Reconstituição didática',view:{mode:'walk',x:-591.323,z:-1631.136,yaw:-19.431,pitch:-10.23,distance:1.72,fov:55}},
+  {id:'piquenique',name:'Praça do Piquenique Literário',topic:'Orla · Joana d’Arc',view:{mode:'walk',x:-1208.069,z:-357.06,yaw:72.33,pitch:-3.41,distance:1.72,fov:57}},
+  {id:'livros',name:'Roda de leitura',topic:'Joana d’Arc · piquenique virtual',view:{mode:'walk',x:-1182.954,z:-378.511,yaw:60.2,pitch:-24.52,distance:1.72,fov:60}},
+  {id:'parquinho',name:'Parquinho de madeira',topic:'Praça do Piquenique Literário',view:{mode:'walk',x:-1177.3,z:-397.153,yaw:25.1,pitch:-4.11,distance:1.72,fov:56}},
+  {id:'ponte',name:'Entre as torres',topic:'Parquinho · passarela de madeira',view:{mode:'walk',x:-1175.714,z:-404.864,yaw:101.3,pitch:-17,distance:1.72,fov:68}},
+  {id:'garcas',name:'Garças da Lagoa',topic:'Piquenique · beira da água',view:{mode:'walk',x:-1161.045,z:-379.601,yaw:113.68,pitch:-25.18,distance:1.72,fov:48}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

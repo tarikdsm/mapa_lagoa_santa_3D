@@ -93,6 +93,13 @@ export const guide:Record<string,Chapter>={
     access:'Vestíbulo e duas salas de exposição',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/caale/'
   },
+  piquenique:{
+    name:'Praça do Piquenique Literário',area:'Orla · Joana d’Arc',stops:['piquenique','livros','parquinho','ponte','garcas'],
+    summary:'Passe por baixo do pergolado. Siga a curva até a toalha com livros, procure a placa junto aos brinquedos e suba a escada de madeira.',
+    description:'Na esquina da Rua Manoel de Paula, o encontro literário reuniu crianças, histórias e livros às margens da Lagoa Central. O traçado dos caminhos e a posição do pergolado seguem a ortofoto municipal. O piquenique e as garças são cenas imaginadas para a visita.',
+    access:'Alameda, bancos, passarela e escorregador',
+    source:'https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/'
+  },
   mercadao:{
     name:'Mercadão Internacional',area:'Jardim Ipê · Rua das Árvores',stops:['mercadao','vilarejo','bancas','galeria','fumaca'],
     summary:'Repare nas portas coloridas do casario. Passe sob o arco e percorra as bancas até a exposição. No cruzamento central, a saída leste leva ao pátio do avião.',

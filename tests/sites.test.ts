@@ -13,6 +13,7 @@ import { towerPoint } from '../src/render/sites/uaiffel.ts'
 import { jetPoint } from '../src/render/sites/ppsma.ts'
 import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
+import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -36,6 +37,19 @@ function route(axis:V[],max=.4){
     }
   }
 }
+
+test('pergolado, alameda, escada de madeira, travessia e descida pela praça literária',()=>{
+  const routeToSlide=[picnicPoint(-6.739,3.554),picnicPoint(-5.372,-2.774),picnicPoint(-2.671,-2.491),
+    picnicPoint(-1.604,0),picnicPoint(1.615,0),picnicPoint(2.654,-2.767),
+    ...[[-1194.279,-363.215],[-1187.235,-372.48],[-1182.954,-378.511],[-1183.999,-390.128],
+      [-1180.37,-398.691],[-1178.659,-398.232]].map(([x,z]):V=>[x,0,z]),
+    ...[[3.616,5.893],[3.616,0],[0,0],[0,4.733]].map(([s,t])=>picnicPoint(s,t,true))]
+  route(routeToSlide,.31);route([...routeToSlide].reverse(),.31)
+  const [x,,z]=picnicPoint(0,0,true)
+  assert.ok(s.floor(x,z)-w.terrain.y(x,z)>1.31)
+  const [a,,d]=picnicPoint(4.747,4.155,true)
+  assert.equal(s.canStand(a,d),false)
+})
 
 test('a faixa da avenida, o pórtico e a rampa do Parque Girassol são acessíveis',()=>{
   route([[0,10.68],[0,-17.9],[-8.78,-16.61],[-12.375,-18.455],[-14.728,-20.9],
