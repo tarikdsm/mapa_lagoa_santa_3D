@@ -27,7 +27,7 @@ const layers:[Layer|'contours',string,string][]=[
 const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
   KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
-  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share'}
+  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share',KeyX:'lift'}
 type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'|'library'|'story'
 const tips={
   orbit:'Arraste para girar  ·  Role para aproximar  ·  Clique para inspecionar',
@@ -374,6 +374,13 @@ export class Explorer {
     if(['orbit','walk','fly','north','in','out','stand','satellite','layers','measure'].includes(cmd))trip.pause()
     if(['home','tour','ride','stand','satellite'].includes(cmd))trip.end()
     switch(cmd){
+      case 'lift':{
+        if(!this.panel&&nav.lift){
+          const exit=nav.changeFloor()
+          if(exit){trip.end();this.note(exit)}
+        }
+        break
+      }
       case 'library':this.open('library',trip.library());break
       case 'story':if(trip.current)this.open('story',trip.details());break
       case 'autoroute':this.startVisit(itinerary[0].id,true);break
@@ -483,6 +490,9 @@ export class Explorer {
     if(this.atlas.open){this.atlas.render(true);return}
     this.atlas.render()
     const {lat,lon}=nav.location
+    const lift=this.panel?undefined:nav.lift
+    el('lift').hidden=!lift
+    if(lift)el('lift').textContent='Elevador  ·  '+lift.name+(document.body.classList.contains('touch')?'':'   (X)')
     el('where').textContent=this.placeName(nav.looking)
     el('gps').textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · '+num(nav.altitude,0)+' m'
     el('gps').title='Latitude e longitude do ponto central · altura da câmera sobre o solo'

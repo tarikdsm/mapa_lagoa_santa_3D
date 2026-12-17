@@ -112,10 +112,10 @@ export class Survey {
     }
     return -1
   }
-  floor(x:number,z:number) {
+  floor(x:number,z:number,level='') {
     const y=this.world.terrain.y(x,z)
     const lift=pavingLifts[this.pavingAt(x,z)]??0
-    return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity,this.access.height(x,z))
+    return Math.max(y+lift,this.world.lake(x,z)?.level??-Infinity,this.access.on(level)?.height(x,z)??-Infinity)
   }
   surface(x:number,z:number){
     const w=this.world,level=this.access.height(x,z)
@@ -123,10 +123,13 @@ export class Survey {
     if(body&&accessible.has(body.uid)&&Number.isFinite(level))return this.floor(x,z)
     return Math.max(w.surface(x,z),level)
   }
-  canStand(x:number,z:number,r=.285) {
+  canStand(x:number,z:number,r=.285,storey='') {
+    const channel=this.access.on(storey)
+    if(!channel)return false
     const w=this.world
-    if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||this.access.blocked(x,z,r))return false
-    const level=this.access.height(x,z)
+    if(Math.abs(x)+r>=w.meta.width*.5||Math.abs(z)+r>=w.meta.depth*.5||channel.blocked(x,z,r))return false
+    const level=channel.height(x,z)
+    if(storey)return Number.isFinite(level)&&level>this.world.terrain.y(x,z)
     if(w.lake(x,z)&&!Number.isFinite(level))return false
     for(const id of w.forest.near(x,z,r+.57)){
       const t=w.tree(id)

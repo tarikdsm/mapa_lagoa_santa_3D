@@ -25,7 +25,8 @@ export function loadLocation(p:URLSearchParams,w:World){
     const point=w.coords.fromGPS(lat,lon)
     if(Math.abs(point.x)<=w.meta.width*.5&&Math.abs(point.z)<=w.meta.depth*.5){
       const kind:View['mode']=mode==='voo'?'fly':mode==='caminhada'?'walk':'orbit'
-      view={...home,...point,mode:kind,yaw:yaw??0,pitch:pitch??(kind==='orbit'?-39:-2),fov,
+      const level=p.get('andar')??''
+      view={...home,...point,mode:kind,level:kind==='walk'&&/^[a-z0-9-]{1,48}$/.test(level)?level:undefined,yaw:yaw??0,pitch:pitch??(kind==='orbit'?-39:-2),fov,
         distance:decimal(p,'distancia',.69,7200)??(kind==='fly'?48:132)}
     }
   }
@@ -57,6 +58,7 @@ export function shareLocation(nav:Observer,hour:number,satellite=false,contours=
     put('lon',lon,8)
     if(nav.mode!=='orbit')p.set('modo',nav.mode==='fly'?'voo':'caminhada')
     if(nav.mode!=='walk')put('distancia',nav.view().distance)
+    else if(nav.level)p.set('andar',nav.level)
   }
   put('rumo',nav.bearing)
   put('inclinacao',nav.pitch/rad)

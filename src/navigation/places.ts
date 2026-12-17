@@ -2,8 +2,8 @@ import { along, rad, type XZ } from '../world/geo.ts'
 import type { World } from '../world/data.ts'
 
 export type Mode='orbit'|'fly'|'walk'|'tour'|'photo'
-export type View={mode:'orbit'|'fly'|'walk';x:number;z:number;yaw:number;pitch:number;distance:number;fov?:number}
-export type Place = {name:string;topic:string;view:View;id?:string;key?:string}
+export type View={mode:'orbit'|'fly'|'walk';x:number;z:number;yaw:number;pitch:number;distance:number;fov?:number;level?:string}
+export type Place = {name:string;topic:string;view:View;id?:string;key?:string;aliases?:string[]}
 
 export const home:View={mode:'orbit',x:-500,z:-447,yaw:12.4,pitch:-30,distance:2190,fov:58}
 export const featured:Place[]=[
@@ -67,13 +67,20 @@ export const featured:Place[]=[
   {id:'pista',name:'Pista de Olhos d’Água',topic:'Caminhada · Dr. Lund',view:{mode:'walk',x:-2068.735,z:510.595,yaw:313.7,pitch:-3.607,distance:1.72,fov:54.3}},
   {id:'academia',name:'Academia ao ar livre',topic:'Margem de Olhos d’Água',view:{mode:'walk',x:-2075.661,z:505.659,yaw:277.6,pitch:-6.793,distance:1.72,fov:54}},
   {id:'espelho',name:'Recanto do Poeta',topic:'Lagoa Olhos d’Água · casario',view:{mode:'walk',x:-2428.61,z:376.31,yaw:109.78,pitch:-2.941,distance:1.72,fov:45.31}},
-  {id:'esuites',name:'eSuites SPA Lagoa Santa',topic:'Hotel e terraços · orla oeste',view:{mode:'fly',x:-1293.825,z:-171.567,yaw:285.886,pitch:-16.67,distance:31,fov:42.1}},
+  {id:'esuites',name:'eSuites SPA Lagoa Santa',aliases:['Hotel SPA Lagoa Santa','Rua dos Operários 735','Avenida Getúlio Vargas 2062'],topic:'Hotel e terraços · orla oeste',view:{mode:'fly',x:-1293.825,z:-171.567,yaw:285.886,pitch:-16.67,distance:31,fov:42.1}},
   {id:'hotelspa',name:'Entrada do eSuites',topic:'Rua dos Operários · fachadas',view:{mode:'walk',x:-1423.253,z:-210.854,yaw:108.58,pitch:12,distance:1.72,fov:54}},
   {id:'recepcao',name:'Recepção do eSuites',topic:'Nível da rua alta',view:{mode:'walk',x:-1404.352,z:-204.817,yaw:174.577,pitch:-3,distance:1.72,fov:59}},
   {id:'restaurante',name:'Restaurante do eSuites',topic:'Café da manhã · nível da piscina',view:{mode:'walk',x:-1380.87,z:-210.46,yaw:104.903,pitch:-4,distance:1.72,fov:62}},
   {id:'piscina',name:'Piscina do eSuites',topic:'Orla oeste · vista para a lagoa',view:{mode:'walk',x:-1381.267,z:-193.902,yaw:95.897,pitch:-6.345,distance:1.72,fov:56}},
   {id:'solario',name:'Solário e cascata',topic:'Pátio do eSuites',view:{mode:'walk',x:-1360.753,z:-191.56,yaw:284.192,pitch:6,distance:1.72,fov:61}},
   {id:'varanda',name:'Varanda panorâmica',topic:'Ala sul do eSuites',view:{mode:'walk',x:-1372.824,z:-182.537,yaw:358.365,pitch:-28,distance:1.72,fov:64}},
+  {id:'lagoon',name:'Lagoon Prime Hotel',topic:'Av. Acadêmico Nilo Figueiredo · 2425',aliases:['Bristol Lagoa Santa Hotel','Hotel Lagoon','Av. Acadêmico Nilo Figueiredo 2425'],view:{mode:'walk',x:-1602.792,z:201.932,yaw:41.045,pitch:17.1,distance:1.72,fov:54}},
+  {id:'saguao',name:'Saguão do Lagoon',topic:'Do lado da avenida',view:{mode:'walk',x:-1582.107,z:186.465,yaw:68.604,pitch:-4.2,distance:1.72,fov:68}},
+  {id:'relogios',name:'Relógios da recepção',topic:'Elevador para o terraço',view:{mode:'walk',x:-1577.123,z:186.47,yaw:56.41,pitch:-1,distance:1.72,fov:55.31}},
+  {id:'mesaslagoon',name:'Terraço do Lagoon',topic:'Cobertura e bar',view:{mode:'walk',level:'lagoon',x:-1561.938,z:164.586,yaw:242.387,pitch:1.83,distance:1.72,fov:64.32}},
+  {id:'dequelagoon',name:'Deque de madeira',topic:'Escada da piscina',view:{mode:'walk',level:'lagoon',x:-1571.888,z:161.506,yaw:290.03,pitch:-9.6,distance:1.72,fov:61.6}},
+  {id:'rooftop',name:'Piscina na cobertura',topic:'Nascer do sol a leste',view:{mode:'walk',level:'lagoon',x:-1583.119,z:161.594,yaw:70.224,pitch:-8.82,distance:1.72,fov:61}},
+  {id:'janelalagoon',name:'Janela para a Lagoa Central',topic:'Parapeito leste',view:{mode:'walk',level:'lagoon',x:-1562.462,z:152.809,yaw:55.937,pitch:-6.87,distance:1.72,fov:49.9}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){
@@ -87,7 +94,7 @@ export function bearing(a:number,b:number) {return Math.atan2(a,-b)/rad}
 export class Index {
   readonly places:Place[]=[...featured]
   constructor(readonly world:World){
-    const catalog=new Set(featured.map(p=>normalize(p.name)))
+    const catalog=new Set(featured.flatMap(p=>[p.name,...p.aliases??[]].map(normalize)))
     const put=(place:Place)=>{
       const key=normalize(place.name)
       if(!key||catalog.has(key))return
@@ -111,7 +118,7 @@ export class Index {
       const a=along(r.xy,r.distance,r.length*.5)
       put(roadPlace(r.name,{x:a.x,z:a.z},bearing(a.dx,a.dz)+16,'Rua ou avenida'))
     }
-    for(const place of this.places)place.key=normalize(place.name+' '+place.topic)
+    for(const place of this.places)place.key=normalize([place.name,place.topic,...place.aliases??[]].join(' '))
   }
   search(query:string):Place[]{
     const q=normalize(query)

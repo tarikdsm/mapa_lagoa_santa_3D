@@ -30,6 +30,7 @@ uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
 ${shadowRead}
+${heavens}
 ${interiors}
 
 vec3 tile(vec2 uv, float layer){return texture(uTiles,vec3(uv,layer)).rgb;}
@@ -287,6 +288,26 @@ void main(){
     float lamps=texture2D(uLights,uv).r;
     outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
   }
+  if(m==53.){
+    vec3 r=reflect(eye,n);
+    vec2 q=vUv;
+    vec2 pane=floor(q);
+    float seed=hash(pane+41.);
+    vec2 cell=fract(q)-.5;
+    r.xz+=(cell*.021+.0035*seed)*dot(cell,cell);
+    r.y+=.009*(seed-.5+cell.y);
+    r=normalize(r);
+    float az=atan(r.x,-r.z);
+    float silhouette=(noise(vec2(az*17.,.72))*.199-.093)-.0071*max(0.,vPos.y-17.);
+    vec3 town=vec3(.143,.17,.177)*(.58+.423*noise(vec2(az*23.,r.y*64.)))*(.19+.81*uDay);
+    vec3 view=mix(town,sky(r),smoothstep(-.023,.018,r.y-silhouette));
+    float fres=pow(1.-abs(dot(n,eye)),3.);
+    float drape=.76+.56*seed+.14*sin(cell.x*26.)*step(.235,abs(cell.x));
+    vec3 inside=c*drape*.163;
+    if(seed>.804)inside+=vec3(.681,.427,.193)*(1.-uDay);
+    outRgb=(.672+.24*fres)*view*(c*.481+.625)+inside;
+  }
+  if(abs(vPos.x+1574.)<15.&&abs(vPos.z-184.)<15.)outRgb=receptionLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1370.)<53.&&abs(vPos.z+193.)<45.)outRgb=hotelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+593.)<8.&&abs(vPos.z+1628.)<8.)outRgb=museumLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2580.)<43.&&abs(vPos.z-1422.)<41.)outRgb=marketLight(vPos,n,m,c,outRgb);

@@ -45,6 +45,32 @@ try{
   await delay(720)
   console.log('Inicial',await coords())
   await snap('inicio')
+  if(mode==='lifts'||mode==='all'){
+    const count=await page.evaluate(()=>window.lsTest.nav.survey.access.lifts.length)
+    assert.ok(count>=4)
+    for(let i=0;i<count;i++){
+      await page.setViewportSize(i%2?{width:360,height:724}:{width:1376,height:820})
+      const to=await page.evaluate(i=>{
+        const n=window.lsTest.nav
+        const {from,to}=n.survey.access.lifts[i]
+        n.go({mode:'walk',level:from.level,x:from.at[0],z:from.at[2],distance:1.72,yaw:from.yaw,pitch:0},false)
+        return to
+      },i)
+      await page.waitForFunction(label=>document.getElementById('lift').innerText.includes(label),to.name,{timeout:9000})
+      await ready()
+      if(i%2)await click('lift')
+      else await page.keyboard.press('x')
+      await ready()
+      const data=await coords()
+      assert.ok(Math.hypot(data[2]-to.at[0],data[3]-1.72-to.at[1],data[4]-to.at[2])<.035)
+      assert.equal(await page.evaluate(()=>window.lsTest.nav.level),to.level)
+      assert.equal(data[11],0)
+      await snap('elevador-'+i)
+      console.log('Elevador',to.name,data.slice(2,5))
+    }
+    await page.setViewportSize({width:1512,height:888})
+    await click('home');await ready()
+  }
   if(mode==='walks'){
     const ride=page.locator('#ride')
     if(!await ride.isVisible())await click('tour')
@@ -77,7 +103,7 @@ try{
     await click('stop')
     await ready()
     assert.equal((await coords())[0],'walk')
-  }else if(mode!=='initial'){
+  }else if(mode!=='initial'&&mode!=='lifts'){
     const check=async (name,expect,test=null)=>{
       await ready()
       const a=await coords()

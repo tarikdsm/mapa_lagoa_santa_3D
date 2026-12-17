@@ -11,7 +11,17 @@ const bounds=(...p:V[]):Bounds=>({
 
 /** Ground detail is shared by the walker and the renderer. Indexing only walkable
  * faces lets a route continue under a roof and across a bridge over a lake. */
+export type Landing={level:string;name:string;at:V;yaw:number;radius?:number}
 export class Access {
+  readonly levels=new Map<string,Access>()
+  readonly lifts:{from:Landing;to:Landing}[]=[]
+  connect(a:Landing,b:Landing){
+    this.lifts.push({from:a,to:b},{from:b,to:a})
+  }
+  on(level:string){return level?this.levels.get(level):this}
+  lift(x:number,z:number,level:string){
+    return this.lifts.find(({from:p})=>level===p.level&&Math.hypot(x-p.at[0],z-p.at[2])<(p.radius??2.15))?.to
+  }
   private readonly decks=new Spatial<Face>(8)
   private readonly fences=new Spatial<Barrier>(8)
   private readonly closed=new Spatial<number[]>(12)
@@ -51,7 +61,16 @@ export class Site extends Batch {
   readonly glass=new Batch()
   /** Planar, non-solid water above the modelled floor of a swimming pool. */
   readonly pool=new Batch()
-  constructor(readonly w:World,readonly access:Access,readonly key:string,readonly label:string,
+  /** Ground and each overlapping floor keep separate barriers and walking triangles. */
+  private active?:Access
+  get access(){return this.active??this.main}
+  upstairs(level:string,draw:()=>void){
+    if(!level||this.active||this.main.levels.has(level))throw Error('Andar inválido ou repetido '+level)
+    const channel=this.active=new Access()
+    this.main.levels.set(level,channel)
+    try{draw()}finally{this.active=undefined}
+  }
+  constructor(readonly w:World,private readonly main:Access,readonly key:string,readonly label:string,
     readonly x:number,readonly z:number){ super() }
   deck(a:V,b:V,c:V,d:V,color:number,mat:number=Mat.Paver,u?:number,v?:number){
     this.quad(a,b,c,d,color,mat,u??Math.hypot(a[0]-b[0],a[2]-b[2]),v??Math.hypot(a[0]-d[0],a[2]-d[2]))

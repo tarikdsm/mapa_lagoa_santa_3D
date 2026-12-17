@@ -11,6 +11,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Órbita, voo e caminhada | 1, 2 e 3 |
 | Olhar e aproximar | Arrastar e girar a roda do mouse |
 | Mover, acelerar, subir e descer em voo | W A S D, Shift, E e Q |
+| Usar o elevador perto de uma porta sinalizada | X ou botão na tela |
 | Roteiro pela cidade | J, Page Up e Page Down para mudar de vista, K para pausar ou continuar |
 | Passeios nas duas lagoas | P, escolha o percurso pelo nome e use espaço para pausar |
 | Procurar um lugar ou par de coordenadas | / |
@@ -66,6 +67,8 @@ Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a
 - [Lagoa Olhos d’Água](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=olhos&hora=14.3) · academia ao ar livre, pérgola e [braço oeste ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=espelho&hora=16.1).
 
 - [eSuites SPA](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=esuites&hora=11.5) · [Recepção](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=recepcao) · [Pátio da piscina](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=piscina&hora=11.5)
+
+- [Lagoon Prime Hotel](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=lagoon&hora=15.5) · [Saguão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=saguao) · [Amanhecer na cobertura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=rooftop&hora=6.6)
 
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 

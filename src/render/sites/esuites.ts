@@ -4,7 +4,7 @@ import { relative } from './details.ts'
 import { letters } from './letters.ts'
 import { shrub } from './garden.ts'
 import { type Site } from './site.ts'
-import { balustrade, cafeTable, lounger } from './terrace.ts'
+import { balustrade, cafeTable, elevator, lounger } from './terrace.ts'
 import { courtyard, restaurant, lobby } from './esuites-patio.ts'
 
 // Ortho 7827/615. Axis of the long western facade, normal towards the lake.
@@ -277,5 +277,9 @@ export function esuites(b:Site){
   backbone(b,f)
   parking(b,f)
   lobby(b,f)
+  elevator(b,relative(f,-8.019,entry,-36.55,1),'T','VARANDA SUL')
+  b.access.connect(
+    {level:'',name:'Recepção',at:f.at(-6.47,entry,-36.55),yaw:190.24,radius:2.87},
+    {level:'',name:'Varanda sul',at:f.at(12.31,entry+pitch*2,-.688),yaw:72.48,radius:1.5})
   courtyard(b,f)
 }

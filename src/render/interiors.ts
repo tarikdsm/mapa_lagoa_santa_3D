@@ -9,6 +9,25 @@ float lampFalloff(vec3 ray, vec3 n, float size){
   float d2=dot(ray,ray);
   return size/(size+d2)*(.22+.78*max(0.,dot(ray,n)*inversesqrt(d2+.006)));
 }
+// Vary the warm edge spots and skylight along the two glass entrance halls.
+vec3 receptionLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
+  vec2 offset=p.xz-vec2(-1584.9,181.1),u=vec2(-.32910253,-.94429419),v=vec2(u.y,-u.x);
+  vec3 q=vec3(dot(offset,u)+5.684,p.y-16.264,dot(offset,v));
+  if(abs(q.x)>4.105||q.z>0.||q.z< -17.42||q.y>3.534||q.y<-.004)return scene;
+  vec3 a=vec3(dot(n.xz,u),n.y,dot(n.xz,v));
+  if(mat==15.)return vec3(1.332,1.186,1.052);
+  vec3 source=vec3(.903,3.421,-3.111+clamp(round((q.z+3.111)/3.577),-3.,0.)*3.577);
+  float diffuse=lampFalloff(source-q,a,5.16);
+  vec3 spot=vec3(sign(q.x)*3.579,3.419,mod(-q.z+.04,2.147)-1.073+q.z);
+  diffuse+=lampFalloff(spot-q,a,1.381);
+  float door=(1.-smoothstep(.0,9.6,-q.z))*(.303+.697*uDay);
+  vec3 warm=vec3(.966,.763,.596)*(.449+.433*diffuse);
+  vec3 wall=mat==16.?mix(vStyle.rgb,c,.41):c;
+  float ao=.711+.289*smoothstep(.0,.541,min(4.067-abs(q.x),17.278+q.z)+q.y);
+  vec3 color=wall*ao*(warm+uFill*(.42+.46*door));
+  if(mat==43.)color+=vec3(.104,.088,.067)*diffuse;
+  return scene*.121+color;
+}
 vec3 hotelLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   vec2 off=p.xz-vec2(-1369.98246,-192.94737),u=vec2(-.31862846,.94787969);
   vec2 v=vec2(u.y,-u.x);

@@ -27,6 +27,16 @@ export class Observer {
   private previous?:View
   private eyeLevel=1.72
   mode:Mode='orbit'
+  level=''
+  get lift(){
+    return this.mode==='walk'&&!this.transition?this.survey.access.lift(this.eye.x,this.eye.z,this.level):undefined
+  }
+  changeFloor(){
+    const p=this.lift
+    if(!p||!this.survey.canStand(p.at[0],p.at[2],.285,p.level))return
+    this.go({mode:'walk',level:p.level,x:p.at[0],z:p.at[2],yaw:p.yaw,pitch:-4,distance:this.eyeLevel,fov:66},false)
+    return p.name
+  }
   radius=2000
   yaw=0
   pitch=0
@@ -50,7 +60,7 @@ export class Observer {
   get location(){return this.world.coords.gps(this.looking.x,this.looking.z)}
   get altitude(){
     const {x,y,z}=this.eye
-    return y-(this.mode==='walk'||(this.mode==='tour'&&this.ride.onFoot)?this.survey.floor(x,z):this.world.floor(x,z))
+    return y-(this.mode==='walk'||(this.mode==='tour'&&this.ride.onFoot)?this.survey.floor(x,z,this.level):this.world.floor(x,z))
   }
   get bearing(){return wrap(this.yaw/rad,360)}
   resize(w:number,h:number){
@@ -87,7 +97,7 @@ export class Observer {
   view():View{
     const {x,z}=this.looking
     return {mode:this.mode==='orbit'?'orbit':this.mode==='walk'?'walk':'fly',x,z,yaw:this.yaw/rad,
-      pitch:this.pitch/rad,distance:this.mode==='orbit'?this.radius:this.altitude,fov:this.camera.fov}
+      pitch:this.pitch/rad,level:this.mode==='walk'?this.level:undefined,distance:this.mode==='orbit'?this.radius:this.altitude,fov:this.camera.fov}
   }
   go(view:View,smooth=true){
     const from=this.eye.clone(),rotation=[this.yaw,this.pitch]
@@ -95,6 +105,7 @@ export class Observer {
     this.trip=undefined
     this.jumpHeight=this.jumpSpeed=0
     this.mode=view.mode
+    this.level=view.mode==='walk'&&view.level&&this.survey.canStand(view.x,view.z,.285,view.level)?view.level:''
     this.yaw=view.yaw*rad
     this.pitch=view.pitch*rad
     this.fov(view.fov??(view.mode==='walk'?68:58))
@@ -104,8 +115,8 @@ export class Observer {
     if(view.mode==='orbit'){
       this.orbit()
     }else if(view.mode==='walk'){
-      const p=this.survey.standAt(view.x,view.z)
-      this.eye.set(p.x,this.survey.floor(p.x,p.z)+this.eyeLevel,p.z)
+      const p=this.level?view:this.survey.standAt(view.x,view.z)
+      this.eye.set(p.x,this.survey.floor(p.x,p.z,this.level)+this.eyeLevel,p.z)
     }else{
       const {x,z}=this.focus
       this.eye.set(x,Math.max(w.floor(x,z)+view.distance,this.survey.surface(x,z)+.74),z)
@@ -142,8 +153,9 @@ export class Observer {
     this.complete()
     const {x,z}=at??this.looking
     if(mode==='walk'){
-      const target=this.survey.standAt(x,z)
-      this.go({mode,x:target.x,z:target.z,yaw:this.yaw/rad,pitch:clamp(this.pitch/rad,-7,7),distance:1.72})
+      const level=at?'':this.level
+      const target=level?{x,z}:this.survey.standAt(x,z)
+      this.go({mode,level,x:target.x,z:target.z,yaw:this.yaw/rad,pitch:clamp(this.pitch/rad,-7,7),distance:1.72})
     }else if(mode==='fly'){
       const p=at??this.eye
       this.go({mode,x:p.x,z:p.z,yaw:this.yaw/rad,pitch:this.pitch/rad,distance:at?Math.max(36,this.altitude):Math.max(1.72,this.altitude),
@@ -169,6 +181,7 @@ export class Observer {
     this.tourPosition=k.distance<(this.ride.onFoot?48:265)?k.at:this.ride.start
     this.rideYaw=0;this.ridePitch=0
     this.paused=false
+    this.level=''
     this.mode='tour'
     this.fov(this.ride.onFoot?66:60)
     this.tour(0,true)
@@ -215,6 +228,7 @@ export class Observer {
       this.fov(72)
       this.comparing=false
     }else this.yaw+=(p.yaw-prev.yaw)*rad
+    this.level=''
     this.mode='photo'
     this.eye.set(p.x,this.survey.floor(p.x,p.z)+2.5,p.z)
     this.apply()
@@ -273,13 +287,13 @@ export class Observer {
     const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18))
     const a=dx/steps,b=dz/steps
     for(let i=0;i<steps;i++){
-      const y=s.floor(p.x,p.z)
-      const fits=(x:number,z:number)=>s.canStand(x,z)&&Math.abs(s.floor(x,z)-y)<.46
+      const y=s.floor(p.x,p.z,this.level)
+      const fits=(x:number,z:number)=>s.canStand(x,z,.285,this.level)&&Math.abs(s.floor(x,z,this.level)-y)<.46
       if(fits(p.x+a,p.z+b)){p.x+=a;p.z+=b}
       else if(fits(p.x+a,p.z))p.x+=a
       else if(fits(p.x,p.z+b))p.z+=b
     }
-    const floor=s.floor(p.x,p.z)+this.eyeLevel
+    const floor=s.floor(p.x,p.z,this.level)+this.eyeLevel
     const before=p.y-this.jumpHeight
     this.jumpSpeed-=9.81*dt
     this.jumpHeight=Math.max(0,this.jumpHeight+this.jumpSpeed*dt)

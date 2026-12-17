@@ -1,10 +1,29 @@
 import { triangles } from '../../world/shell.ts'
 import { Frame, Mat, tint, type V } from '../batch.ts'
+import { letters } from './letters.ts'
 import { relative } from './details.ts'
 import { type Pair, prism } from './masonry.ts'
 import { type Site, tau } from './site.ts'
 
 const chrome=0x969d9b,rattan=0x443831,slat=0x493c35
+
+/** Flush lift doors. The link between floors is a virtual transfer. */
+export function elevator(b:Site,f:Frame,floor:string,label:string){
+  f.box(0,1.216,.026,1.886,2.432,.087,0x333b40)
+  for(const side of [-1,1]){
+    f.box(side*.383,1.134,.082,.754,2.243,.089,side<0?0x9da3a3:0xa1acab)
+    f.box(side*.864,1.21,.124,.203,2.422,.18,0xbdbeb9,Mat.Metal)
+    f.box(side*.222,1.12,.134,.013,2.213,.014,0xc9ccc7)
+  }
+  f.box(0,2.327,.137,1.755,.221,.142,0x787b76)
+  f.box(0,2.346,.213,.383,.147,.045,0x1b2727)
+  letters(f,floor,0,2.342,.239,.075*floor.length,.093,.006,0xd7f7c9)
+  letters(f,label,0,2.606,.056,1.587,.122,.021,0x393532)
+  f.box(-1.157,1.082,.102,.175,.462,.056,chrome)
+  for(const i of [-1,1])f.box(-1.157,1.082+i*.072,.139,.057,.054,.034,i<0?0x374044:0xedbf64,Mat.Lamp)
+  f.box(0,.016,.097,1.739,.035,.28,0xa2a397)
+  b.wall(f,0,.121,1.941,.203)
+}
 /** Glass panes sit between the upright profiles. The frame origin is at the sill. */
 export function balustrade(b:Site,f:Frame,width:number,height=1.067,walk=true){
   const n=Math.ceil(width/1.51),span=width/n
@@ -101,7 +120,7 @@ export function plunge(b:Site,f:Frame,court:Pair[],outline:Pair[],depth=1.34,til
     const a=corner(j,0),d=corner(i,0)
     const span=Math.hypot(a[0]-d[0],a[2]-d[2])
     b.quad(corner(j,-depth),corner(i,-depth),d,a,tint(tile,.811),Mat.LagoonTile,span,depth)
-    b.box((a[0]+d[0])*.5,-.006,(a[2]+d[2])*.5,span+.089,.063,.22,0xf5f1db,Mat.Marble,
+    b.box((a[0]+d[0])*.5,f.y-.006,(a[2]+d[2])*.5,span+.089,.063,.22,0xf5f1db,Mat.Marble,
       (d[0]-a[0])/span,(d[2]-a[2])/span)
     b.access.fence(a,d,.048)
   }

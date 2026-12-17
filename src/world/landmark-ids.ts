@@ -21,8 +21,10 @@ const FLORENCA='b979da31-e63a-40b1-a868-b85d308c1e17'
 const spa=['e4688cf9-c587-4f39-adc0-4e5cbf593580','568f0173-30a9-40e4-9cbc-0606ea694b18',
   '69e70e7c-7e14-4a80-91fe-f4dfd60054b5','70f1cdd0-d588-426c-8140-30712a3b9fc8',
   'f9bce1b9-5829-47e6-b474-9cd8a1e737b4','0ba68789-7f1e-491a-87cc-14a2c045ac01']
-export const replaced=new Set([...spa,IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea,...plane,...market,CAALE,FLORENCA])
-export const accessible=new Set([...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+const lagoon=['obt2023-2839-2895-8705','0c536894-f6e2-4507-a1b7-dc014050b94f',
+  '68e2f239-688c-46fa-aead-6d9353493f78','9bd02468-bb66-4d65-b391-3940f1e35a75']
+export const replaced=new Set([...lagoon,...spa,IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea,...plane,...market,CAALE,FLORENCA])
+export const accessible=new Set([...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.

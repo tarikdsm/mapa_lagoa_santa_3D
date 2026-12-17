@@ -20,6 +20,7 @@ import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
+import { primePoint } from '../src/render/sites/lagoon.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { featured } from '../src/navigation/places.ts'
 import { guide } from '../src/navigation/guide.ts'
@@ -27,14 +28,14 @@ import { replaced } from '../src/world/landmark-ids.ts'
 import type { V } from '../src/render/batch.ts'
 
 const w=await localWorld(),s=new Survey(w)
-function route(axis:V[],max=.4){
+function route(axis:V[],max=.4,level=''){
   let last:number|undefined
   for(let i=1;i<axis.length;i++){
     const a=axis[i-1],b=axis[i]
     const n=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.10)
     for(let j=0;j<=n;j++){
-      const x=a[0]+j/n*(b[0]-a[0]),z=a[2]+j/n*(b[2]-a[2]),y=s.floor(x,z)
-      assert.ok(s.canStand(x,z),`Bloqueio em ${x}, ${z}`)
+      const x=a[0]+j/n*(b[0]-a[0]),z=a[2]+j/n*(b[2]-a[2]),y=s.floor(x,z,level)
+      assert.ok(s.canStand(x,z,.285,level),`Bloqueio em ${x}, ${z}`)
       if(last!==undefined)assert.ok(Math.abs(y-last)<max,`Degrau em ${x}, ${z}`)
       last=y
     }
@@ -241,6 +242,40 @@ test('eSuites conecta as duas cotas por escada e dá acesso ao restaurante e ao 
   }
 })
 
+test('Lagoon Prime, da avenida ao saguão e do elevador à piscina e às mesas do terraço',()=>{
+  const ground=[[-5.68,6],[-5.68,0],[-5.68,-4.111],[-4.773,-10.607],[-3.327,-11.812],[-3.195,-13.105]]
+  route(ground.map(([s,t])=>primePoint(s,t)),.216)
+  const deck=[[[1.719,-14.191],[6.842,-13.192],[7.892,-14.8],[7.883,-19.397],[8.05,-20.687],[8.096,-21.872],[13.949,-21.871],[14.197,-9.468],[17.756,-8.535]],[[1.724,-14.191],[1.462,-17.31],[1.5,-24.108],[3.168,-26.417],[17.65,-26.246],[20.689,-26.841],[21.267,-29.206]]]
+  for(const leg of deck){
+    const path=leg.map(([s,t])=>primePoint(s,t))
+    route(path,.19,'lagoon')
+    route(path.reverse(),.19,'lagoon')
+  }
+  const [x,,z]=primePoint(18,-16)
+  assert.equal(s.canStand(x,z,.285,'lagoon'),false)
+  const [a,,d]=primePoint(6.61,-14.43)
+  assert.equal(s.canStand(a,d),false)
+  assert.equal(s.canStand(a,d,.285,'lagoon'),true)
+  assert.equal(s.canStand(a,d,.285,'__proto__'),false)
+  assert.ok(Math.abs(s.floor(a,d,'lagoon')-39.671)<1e-4)
+})
+
+test('o elevador liga somente as saídas do mesmo local e funciona nos dois sentidos',()=>{
+  const nav=new Observer(w)
+  for(const {from,to} of s.access.lifts){
+    nav.go({mode:'walk',x:from.at[0],z:from.at[2],level:from.level,yaw:0,pitch:0,distance:1.72},false)
+    assert.ok(Math.abs(nav.eye.y-from.at[1]-1.72)<.01,from.name)
+    assert.equal(nav.lift,to)
+    assert.equal(nav.changeFloor(),to.name)
+    assert.equal(nav.level,to.level)
+    assert.ok(Math.abs(nav.eye.y-to.at[1]-1.72)<.01,to.name)
+    assert.equal(nav.changeFloor(),from.name)
+    nav.setMode('fly')
+    assert.equal(nav.level,'')
+    assert.equal(nav.lift,undefined)
+  }
+})
+
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{
   const models=sites(w).models,tiles=sectors(w,256)
   assert.equal(new Set(models.map(m=>m.key)).size,models.length)
@@ -261,7 +296,7 @@ test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com 
     for(const id of guide[m.key].stops){
       const p=featured.find(p=>p.id===id)
       assert.ok(p,id)
-      if(p.view.mode==='walk')assert.ok(s.canStand(p.view.x,p.view.z),id)
+      if(p.view.mode==='walk')assert.ok(s.canStand(p.view.x,p.view.z,.285,p.view.level),id)
     }
   }
 })

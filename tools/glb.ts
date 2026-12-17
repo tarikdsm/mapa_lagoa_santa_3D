@@ -25,6 +25,7 @@ const specs:Record<number,Spec>={
   [Mat.Earth]:{name:'Terra batida',image:'cracked_red_ground',repeat:[5.22,5.22],gain:1.13},
   [Mat.Cycle]:{name:'Ciclovia',image:'asphalt_02',repeat:[3,3],gain:1.12},
   [Mat.Stripe]:{name:'Sinalização horizontal'},
+  [Mat.MirrorGlass]:{name:'Pele de vidro',rough:.128,metal:.46,gain:1.168},
   [Mat.Glass]:{name:'Vidro',rough:.215,metal:.32,gain:1.19},
   [Mat.Lamp]:{name:'Luz'},
   [Mat.Plaster]:{name:'Reboco',image:'grey_plaster_03',repeat:[2.48,2.48],gain:1.11},

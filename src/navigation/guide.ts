@@ -100,10 +100,17 @@ export const guide:Record<string,Chapter>={
     access:'Alameda, bancos, passarela e escorregador',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/'
   },
+  lagoon:{
+    name:'Lagoon Prime Hotel',area:'Joana d’Arc · MG-010',stops:['lagoon','saguao','relogios','mesaslagoon','dequelagoon','rooftop','janelalagoon'],
+    summary:'Entre pela marquise de vidro. Vire à esquerda perto dos relógios e pegue o elevador para o terraço. Suba ao deque e olhe para a lagoa ao amanhecer.',
+    description:'A torre recua em degraus na esquina com a Rua Cônego Calazans. A fachada, o saguão e o deque seguem imagens do hotel. A altura entre pisos e a orientação da piscina são estimadas. No elevador virtual, toque no botão ou pressione X. Experimente ajustar a hora para 6h36.',
+    access:'Saguão e cobertura virtuais de um hotel privado',
+    source:'https://www.lagoonprimehotel.com.br/'
+  },
   esuites:{
     name:'eSuites SPA Lagoa Santa',area:'Orla oeste · Rua dos Operários',stops:['esuites','hotelspa','recepcao','restaurante','piscina','solario','varanda'],
     summary:'Chegue pela rua alta, atravesse a recepção e desça ao pátio. Entre as duas alas escalonadas, a borda da piscina enquadra a Lagoa Central.',
-    description:'O contorno em U e a piscina seguem a ortofoto municipal. A fachada, o balcão, o restaurante e o mobiliário são interpretações do passeio virtual do hotel. A escada e a posição das salas são aproximações para explorar o modelo. A varanda tem entrada virtual própria.',
+    description:'O contorno em U e a piscina seguem a ortofoto municipal. A fachada, o balcão, o restaurante e o mobiliário são interpretações do passeio virtual do hotel. A escada e a posição das salas são aproximações para explorar o modelo. O elevador virtual à esquerda da entrada dá acesso à varanda sul.',
     access:'Passeio virtual em propriedade privada',
     source:'https://tour.hotelspalagoasanta.com.br/'
   },
