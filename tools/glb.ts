@@ -73,7 +73,8 @@ export class GLB {
   private materials:Json[]=[]
   private textures:Json[]=[]
   private images:Json[]=[]
-  private nodes:{name:string;mesh?:number;children?:number[];extras?:Json}[]=[]
+  private nodes:{name:string;mesh?:number;children?:number[];extras?:Json;camera?:number;translation?:number[];rotation?:number[]}[]=[]
+  private cameras:Json[]=[]
   private meshes:Json[]=[]
   private roots:number[]=[]
   private loaded=new Map<string,number>()
@@ -213,6 +214,16 @@ export class GLB {
     const mesh=this.meshes.push({name,primitives:prims})-1
     this.nodes[parent].children!.push(this.nodes.push({name,mesh,extras})-1)
   }
+  view(name:string,translation:number[],rotation:number[],yfov:number,extras:Json){
+    const camera=this.cameras.push({name,type:'perspective',perspective:{yfov,znear:.06,zfar:21000}})-1
+    if(!this.groups.has('Câmeras')){
+      const parent=this.nodes.push({name:'Câmeras',children:[]})-1
+      this.groups.set('Câmeras',parent)
+      this.roots.push(parent)
+    }
+    const parent=this.groups.get('Câmeras')!
+    this.nodes[parent].children!.push(this.nodes.push({name,translation,rotation,camera,extras})-1)
+  }
   save(filename:string) {
     const {origin,epsg,width,depth,limits,step}=this.world.meta
     const model={
@@ -221,6 +232,7 @@ export class GLB {
         extras:{origin,epsg,width,depth,limits,step,unit:'m',axis:['Easting','Height','-Northing'],datum:'738 m, referência aproximada',database:'ODbL-1.0'}},
       scene:0,scenes:[{name:'Lagoa Santa · MG', nodes:this.roots}],
       nodes:this.nodes,meshes:this.meshes,materials:this.materials,
+      ...(this.cameras.length?{cameras:this.cameras}:{}),
       ...(this.images.length?{images:this.images,textures:this.textures,samplers:[
         {magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497},
         {magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}]}:{}),

@@ -68,6 +68,12 @@ O [Marco Zero](https://www.lagoasanta.mg.gov.br/legislacao-leis/category/973-lei
 
 O relevo regional gerava uma depressão lateral na praça. O ajuste de transição no gerador reduz a inclinação sobre o calçamento e preserva a topografia externa. A diferença local ficou entre −0,83 e +1,83 m, com mediana de +0,03 m. As cotas desta praça são estimadas por continuidade visual.
 
+## Horto Florestal e Parque Girassol
+
+[Pórtico de entrada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=girassol&hora=14.3) · [Alameda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=horto) · [Área sensorial](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=brinquedos) · [Foguete sobre molas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=foguete)
+
+A [notícia da Prefeitura](https://www.lagoasanta.mg.gov.br/noticias/12201-parque-girassol-e-inaugurado-em-lagoa-santa) e a [galeria de Rômulo Almeida, Sedese/MG](https://www.agenciaminas.mg.gov.br/multimidia/galeria/minas-cada-vez-mais-inclusiva-parque-girassol-chega-a-lagoa-santa-e-avanca-para-16-cidades-4774) documentam a abertura do Parque Girassol no Horto Florestal em maio de 2026, os painéis, as rampas e os brinquedos sobre o piso multicolorido. O ponto do OpenStreetMap situa a área de brincar. A [ortofoto municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_616_Rev_01/MapServer) mostra a passagem da avenida para o bosque. As copas escondem parte dos caminhos e a implantação do equipamento recente foi estimada. O visitante pode atravessar a faixa, entrar pelo portão, passar pelos bancos e subir a rampa. Os aparelhos são estáticos.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

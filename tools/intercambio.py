@@ -70,6 +70,17 @@ def vectors():
             entries = list(csv.DictReader(file))
         assert [b[8] for b in roofs]==[r['identificador'] for r in entries]
         measurements = {k:[float(r[k]) for r in entries] for k in entries[0] if k!='identificador'}
+        views = load(DEST/'vistas.json')
+        layer('vistas','Point',[sh.Point(p['focusXZ']) for p in views],{
+            'id':[v['id'] for v in views], 'nome':[v['name'] for v in views],
+            'marco':[v['key'] for v in views], 'roteiro':[v['order'] for v in views],
+            'modo':[v['mode'] for v in views], 'azimute_camera':[v['trueHeading'] for v in views],
+            'inclinacao':[v['pitch'] for v in views], 'campo_vertical':[v['fov'] for v in views],
+            'camera_E':[v['eye'][0]+E for v in views],'camera_N':[N-v['eye'][2] for v in views],
+            'camera_H':[v['eye'][1]+ZERO for v in views],
+            'acesso':[v['access'] for v in views], 'visitar':[v['link'] for v in views],
+            'fonte':[v['source'] for v in views],
+        },credit='Lagoa Santa em 3D · enquadramentos do modelo',geojson=True)
     else:
         print('Execute npm ci antes para incluir também os volumes calculados com o telhado 3D.')
     shapes = [sh.Polygon(xy(a[0]),[xy(r) for r in a[9]]) for a in roofs]

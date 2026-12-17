@@ -8,7 +8,7 @@ Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/Th
 
 ## Usar com um projeto existente
 
-Instale o pacote local com `npm install ./lagoa-santa-3d-0.1.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.2.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
 
 ```ts
 import * as THREE from 'three'
@@ -55,6 +55,12 @@ A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EP
 - Setores são múltiplos de 256 m. Para uma cena com física, gere colisores estáticos por proximidade e descarte-os ao sair da área. Evite gerar uma malha para a cidade inteira em cada quadro. Um controlador para terreno plano precisa ser adaptado para inclinações, quinas, degraus e contato com superfícies oblíquas.
 
 - `sites(world).models` dá os marcos em lotes separados, cada um com uma chave em `guide`. Os intervalos `landmark` de `collisionTile` pertencem ao setor da origem de cada marco. Use `{ landmarks: false }` para omitir essas malhas. Para caminhar, `survey.floor` e `survey.canStand` reconhecem decks sobre a água e passagens no térreo. `world.building` continua consultando o contorno cadastrado, inclusive nas passagens.
+
+## Câmeras e roteiro
+
+A biblioteca expõe `featured`, `itinerary`, `guide` e `nearestStop`. Para posicionar o observador no ponto cadastrado, use `nav.go(itinerary[0].place.view, false)`. Os marcos podem ter várias vistas. A chave `key` liga o marco à descrição, à fonte e às condições de acesso no modelo.
+
+O GLB contém câmeras de perspectiva no grupo **Câmeras**. Cada nó traz `id`, `key`, `order`, `mode`, `access`, `link` e `source` em `extras`. O arquivo `GLB/cena.json` e a lista `GIS/vistas.json` guardam as mesmas poses, com posição local `eye`, rotação em quaternion na ordem XYZW e campo de visão vertical em graus. As câmeras olham no sentido do eixo −Z local. A camada `vistas` do GeoPackage e o arquivo `vistas.geojson` contêm os pontos visitados. Em órbita, esse ponto é o foco, enquanto `camera_E`, `camera_N` e `camera_H` dão a posição do observador. A ordem 0 identifica uma vista fora da sequência automática.
 
 ## Ciclo de vida
 

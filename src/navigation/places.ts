@@ -40,6 +40,10 @@ export const featured:Place[]=[
   {id:'tumulo',name:'Túmulo de Peter Lund',topic:'Rua Caiçara · Cemitério do Doutor Lund',view:{mode:'walk',x:-1286.4589,z:-1764.7101,yaw:-39.426,pitch:1,distance:1.72,fov:46}},
   {id:'memorial',name:'Memorial de Lund',topic:'Busto e túmulo dos colaboradores',view:{mode:'walk',x:-1298.7671,z:-1779.6811,yaw:-39.426,pitch:-4,distance:1.72,fov:54}},
   {id:'pequi',name:'Jardim do pequizeiro',topic:'Homenagem a Warming · Brant',view:{mode:'walk',x:-1301.0549,z:-1777.7006,yaw:-90.58,pitch:3,distance:1.72,fov:64}},
+  {id:'girassol',name:'Parque Girassol',topic:'Pórtico · Horto Florestal',view:{mode:'walk',x:198.525,z:-1544.883,yaw:132.333,pitch:0.44,distance:1.72,fov:44}},
+  {id:'horto',name:'Horto Florestal',topic:'Alameda · Parque Girassol',view:{mode:'walk',x:208.031,z:-1536.222,yaw:132.333,pitch:-2,distance:1.72,fov:64}},
+  {id:'brinquedos',name:'Jardim sensorial',topic:'Brinquedos do Parque Girassol',view:{mode:'walk',x:206.938,z:-1512.868,yaw:125.48,pitch:-8,distance:1.72,fov:63}},
+  {id:'foguete',name:'Foguete do Girassol',topic:'Parque sensorial',view:{mode:'walk',x:210.625,z:-1506.669,yaw:157.34,pitch:-11,distance:1.72,fov:62}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

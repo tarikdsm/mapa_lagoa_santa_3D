@@ -8,6 +8,7 @@ import { sites } from '../src/render/sites/index.ts'
 import { chapelPoint } from '../src/render/sites/rosario.ts'
 import { gardenPoint } from '../src/render/sites/necropolis.ts'
 import { felipePoint } from '../src/render/sites/felipe.ts'
+import { hortoPoint } from '../src/render/sites/horto.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -31,6 +32,16 @@ function route(axis:V[],max=.4){
     }
   }
 }
+
+test('a faixa da avenida, o pórtico e a rampa do Parque Girassol são acessíveis',()=>{
+  route([[0,10.68],[0,-17.9],[-8.78,-16.61],[-12.375,-18.455],[-14.728,-20.9],
+    [-14.728,-24.544],[-18.58,-26.925],[-16.52,-30.155],[-9.898,-30.155]]
+    .map(([u,v])=>hortoPoint(u,v)),.32)
+  for(const [u,v] of [[2.61,0],[-21.96,-27.59],[-17.166,-22.345]]){
+    const [x,,z]=hortoPoint(u,v)
+    assert.ok(!s.canStand(x,z))
+  }
+})
 
 test('alameda e letreiro de Felipe Rodrigues têm ligação a pé com o píer',()=>{
   route([[-1.26,-117],[-1.481,-31],[-7.665,13.477],[-7.011,23.12],[0,29.31],[5.66,34.29],

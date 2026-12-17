@@ -72,6 +72,13 @@ export const guide:Record<string,Chapter>={
     access:'Calçadão e tablado a pé',
     source:'https://www.em.com.br/app/noticia/turismo/2023/03/06/interna_turismo%2C1465346/lagoa-santa-da-alvorada-ao-poente-aqui-o-sol-e-um-espetaculo.shtml'
   },
+  girassol:{
+    name:'Parque Girassol',area:'Horto Florestal',stops:['girassol','horto','brinquedos','foguete'],
+    summary:'Entre pelo pórtico azul e laranja. Siga o caminho à direita até o piso colorido, passe pelo cubo e suba a rampa de madeira.',
+    description:'A Prefeitura inaugurou o parque sensorial no Horto em maio de 2026. Fotos da Prefeitura e da Sedese mostram os aparelhos, o portão e os pisos de borracha. A posição de cada brinquedo é aproximada. Os equipamentos são estáticos na visita virtual.',
+    access:'Alameda, piso sensorial e rampa',
+    source:'https://www.lagoasanta.mg.gov.br/noticias/12201-parque-girassol-e-inaugurado-em-lagoa-santa'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

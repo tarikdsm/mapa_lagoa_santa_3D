@@ -14,6 +14,8 @@ import { leisure,pavement,terrain,water } from '../src/render/surface.ts'
 import { StreetKit } from '../src/render/streets.ts'
 import { landmarks } from '../src/render/landmarks.ts'
 import { sites } from '../src/render/sites/index.ts'
+import { guide } from '../src/navigation/guide.ts'
+import { cityViews } from './views.ts'
 
 const compact=process.argv.includes('--compacto')
 const split=process.argv.includes('--setores')
@@ -43,6 +45,8 @@ function nearLandmark(p:XZ) {
   return keyAreas.some(([x,z,r])=>Math.hypot(p.x-x,p.z-z)<r)
 }
 const [w,images]=await Promise.all([localWorld(),makeImages()])
+const cameras=cityViews(w)
+for(const {x,z} of sites(w).models)if(!nearLandmark({x,z}))keyAreas.push([x,z,98])
 const kit=compact?undefined:new StreetKit(w)
 const doc=new GLB(images,w)
 const items=[]
@@ -100,7 +104,12 @@ landmarks(special,w)
 for(const model of [doc,shared]){
   if(!model)continue
   model.add('Marcos locais','Centro e MG-010',special)
-  for(const site of sites(w).models)model.add('Marcos locais',site.label,site)
+  for(const site of sites(w).models)model.add('Marcos locais',site.label,site,undefined,{
+    key:site.key, ...guide[site.key]
+  })
+  for(const v of cameras)model.view(v.name,v.eye,v.rotation,v.fov*Math.PI/180,{
+    id:v.id,key:v.key,order:v.order,link:v.link,source:v.source,access:v.access,mode:v.mode
+  })
   for(const l of w.lakes){
     const b=new Batch()
     water(b,l)
@@ -111,6 +120,6 @@ shared?.save(dir+'/setores/agua-e-marcos'+suffix+'.glb')
 const stats=doc.save(dir+'/Lagoa-Santa'+suffix+'.glb')
 writeFileSync(dir+'/cena'+suffix+'.json',JSON.stringify({
   ...w.meta,model:stats,axes:['east','up','south'],units:'m',sectors:items,
-  detailCirclesXZRadius:compact?[]:keyAreas,split,
+  detailCirclesXZRadius:compact?[]:keyAreas,split,cameras,
   source:'https://github.com/tarikdsm/mapa_lagoa_santa_3D'
 },null,2)+'\n')

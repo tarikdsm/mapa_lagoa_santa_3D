@@ -31,7 +31,7 @@ try{
     const scene=new T.Scene()
     scene.background=new T.Color(0xc4dcf3);scene.fog=new T.FogExp2(0xc4dcf3,.000185)
     const camera=new T.PerspectiveCamera(58,1280/740,.07,24000)
-    const {scene:model}=await new T.GLTFLoader().loadAsync('/output/GLB/'+src)
+    const {scene:model,cameras}=await new T.GLTFLoader().loadAsync('/output/GLB/'+src)
     const bbox=new T.Box3().setFromObject(model)
     let count=0
     model.traverse(o=>{if(o.isMesh)count+=o.geometry.index.count/3})
@@ -45,7 +45,17 @@ try{
       if(renderer.getContext().getError())throw Error('WebGL error')
       return renderer.domElement.toDataURL('image/jpeg',.93)
     }
-    return {min:bbox.min.toArray(),max:bbox.max.toArray(),count,groups:model.children.map(o=>o.name)}
+    window.bookmark=(id)=>{
+      let view=null
+      model.traverse(o=>{if(o.isPerspectiveCamera&&o.userData.id===id)view=o})
+      if(!view)throw Error('Câmera não encontrada '+id)
+      view.aspect=1280/740
+      view.updateProjectionMatrix()
+      renderer.render(scene,view)
+      if(renderer.getContext().getError())throw Error('WebGL error')
+      return renderer.domElement.toDataURL('image/jpeg',.93)
+    }
+    return {min:bbox.min.toArray(),max:bbox.max.toArray(),count,cameras:cameras.length,groups:model.children.map(o=>o.name)}
   },src)
   console.log(metrics)
   assert.ok(metrics.count>3000000)
@@ -55,6 +65,11 @@ try{
   for(const [name,c] of Object.entries({aerea:[-907,1095,1405,12.4,-30,58],mg:[-1937.74,33.13,1021.33,64.44,-1.33,78],centro:[-501,132,-1365,21,-24,58]})){
     const data=await page.evaluate(c=>window.shot(c),c)
     await writeFile(dir+'/glb-'+name+'.jpg',Buffer.from(data.split(',')[1],'base64'))
+  }
+  assert.ok(metrics.cameras>=30)
+  for(const id of ['santuario','nave','letreiro','girassol']){
+    const data=await page.evaluate(key=>window.bookmark(key),id)
+    await writeFile(dir+'/glb-'+id+'.jpg',Buffer.from(data.split(',')[1],'base64'))
   }
   assert.deepEqual(errors,[])
 }finally{
