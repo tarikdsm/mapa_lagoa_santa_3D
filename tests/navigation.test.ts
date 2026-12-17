@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { localWorld } from '../tools/local.ts'
 import { Survey, grade, circuitProfile, section, streetGrade } from '../src/world/survey.ts'
 import { along, lengths, rad } from '../src/world/geo.ts'
+import { duration, film, shotTime, take } from '../src/navigation/film.ts'
 import { fairPlan } from '../src/world/fair.ts'
 import { collisionTile } from '../src/world/collision.ts'
 import { sectors } from '../src/render/city.ts'
@@ -14,6 +15,31 @@ import { loadLocation, shareLocation } from '../src/navigation/links.ts'
 import { itinerary, nearestStop, nextStop, stopIndex } from '../src/navigation/itinerary.ts'
 
 const w=await localWorld(),survey=new Survey(w)
+
+test('apresentação de 90 s entrega a câmera ao visitante em cada quadro',()=>{
+  const nav=new Observer(w)
+  nav.resize(1920,1080)
+  assert.equal(duration,90)
+  for(let i=0;i<film.length;i++){
+    for(let n=0;n<60*shotTime;n++){
+      const old=nav.eye.clone(),f=take(nav,i*shotTime+n/60)
+      const {view:v,shot}=f
+      assert.equal(f.index,i)
+      assert.ok(Math.hypot(nav.eye.x-v.x,nav.eye.z-v.z)<.0001,shot.title)
+      assert.equal(nav.level,v.level??'')
+      if(v.mode==='walk'){
+        assert.ok(nav.survey.canStand(v.x,v.z,.285,nav.level))
+        assert.ok(Math.abs(nav.altitude-1.72)<.00001)
+        if(n)assert.ok(old.distanceTo(nav.eye)<.1,shot.title)
+      }else{
+        assert.ok(Math.abs(nav.altitude-v.distance)<.0001,shot.title)
+        assert.ok(nav.eye.y-nav.survey.surface(v.x,v.z)>.71,shot.title)
+      }
+    }
+  }
+  assert.equal(take(nav,duration+999).time,90)
+  assert.equal(take(nav,Number.NaN).time,0)
+})
 
 test('a feira de domingo pode desaparecer sem deixar toldos nem colisões na avenida',()=>{
   const nav=new Observer(w),s=nav.survey

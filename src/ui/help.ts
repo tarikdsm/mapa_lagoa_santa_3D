@@ -14,6 +14,7 @@ export function controls(controller=false){
     ['Usar elevador diante da porta','X'],
     ['Ativar ou desativar controle','U'],
     ['Roteiro pela cidade','J'],
+    ['Filme de 90 s · pausar, mudar de cena, explorar','I|Espaço|←|→|Esc'],
     ['Vista anterior e próxima no roteiro','PageUp|PageDown'],
     ['Pausar ou retomar a visita automática','K'],
     ['Passeios na orla e em marcos · escolha no rodapé','P'],

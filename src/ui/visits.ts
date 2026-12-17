@@ -26,7 +26,9 @@ export class Visits {
       <div class="header"><div><div class="edition">Lagoa Santa · MG</div>
         <h2 id="modal-heading">Roteiro pela cidade</h2></div>${close}</div>
       <div class="row visit-intro"><p>${catalog.length} lugares · ${itinerary.length} vistas<br>Escolha um ponto ou percorra o roteiro inteiro.</p>
-        ${button('autoroute','tour','Visita automática','control')}</div>
+        <div class="visit-pref">
+          ${button('film','movie','Filme de 90 s','cinema-link')}
+          ${button('autoroute','tour','Visita automática','control')}</div></div>
       <div class="visit-grid">${catalog.map(([key,c],i)=>`
         <button class="destination" data-act="stop-at:${c.stops[0]}" aria-label="Visitar ${esc(c.name)}">
           <span class="plate">${image(pictures[key]||c.stops[0])}

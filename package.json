@@ -18,6 +18,7 @@
     "export": "tsx tools/export.ts",
     "validate": "node tools/validar-glb.mjs && node tools/provar-glb.mjs",
     "thumbs": "node tools/render.mjs --vistas",
+    "filme": "node tools/filme.mjs",
     "kit": "tsc -p tsconfig.kit.json && node tools/kit.mjs && npm pack ./output/ThreeJS --pack-destination output --silent",
     "test:kit": "node tools/provar-kit.mjs",
     "qa": "node tools/qa.mjs"

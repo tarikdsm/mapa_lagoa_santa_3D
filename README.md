@@ -1,6 +1,6 @@
 # Lagoa Santa em 3D
 
-**[Explorar a cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/)** · [MG-010 e Francisco Botelho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg) · [Passeio pela orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=passeio&hora=10) · [Entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?hora=17.1)
+**[Explorar a cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/)** · [Filme interativo de 90 segundos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1) · [MG-010 e Francisco Botelho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg) · [Passeio pela orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=passeio&hora=10) · [Entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?hora=17.1)
 
 Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km inclui a Lagoa Central, o Centro, Joá, Várzea, a Lagoa Olhos d’Água e parte do entorno. A cena abre em órbita. Use um navegador com WebGL 2 e aceleração gráfica.
 
@@ -13,6 +13,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Mover, acelerar, subir e descer em voo | W A S D, Shift, E e Q |
 | Ativar ou desativar o controle de jogos | U, depois solte os botões e analógicos |
 | Usar o elevador perto de uma porta sinalizada | X ou botão na tela |
+| Apresentação em 20 cenas | I, setas para mudar de cena, espaço para pausar e Esc para explorar |
 | Roteiro pela cidade | J, Page Up e Page Down para mudar de vista, K para pausar ou continuar |
 | Passeios na orla e caminhadas pelos pontos de interesse | P, escolha o percurso pelo nome e use espaço para pausar |
 | Procurar um lugar ou par de coordenadas | / |
@@ -24,6 +25,14 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Voltar ao início, ocultar a interface, ver ajuda | R, H e ? |
 
 [Pesquisa, fontes e limites de precisão](docs/pesquisa.md) · [Guia de integração](docs/integracao.md) · [Versões e arquivos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases)
+
+## Lagoa Santa em 90 segundos
+
+Em **Roteiro**, escolha **Filme de 90 s**. O botão **Explorar aqui** deixa você no mesmo ponto da tomada, inclusive dentro da Matriz ou no andar superior do hotel. Você pode também usar **W** para assumir o movimento. Com **C** você sai da apresentação e copia a posição atual.
+
+[Abrir a apresentação](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1) · [Cúpula da Matriz](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1&segundo=29&pausa=1) · [MG-010](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1&segundo=47&pausa=1) · [Terraço do Lagoon Prime](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1&segundo=83&pausa=1)
+
+A apresentação é renderizada ao vivo. Para criar o MP4 localmente, use `npm run filme` com o FFmpeg disponível no PATH. O vídeo inclui sete segundos adicionais de créditos. Para gerar apenas os quadros de conferência, use `node tools/filme.mjs --prova`.
 
 ## Passeios contínuos
 

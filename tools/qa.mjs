@@ -138,7 +138,65 @@ try{
     }
     await click('home');await ready()
   }
-  if(mode==='walks'){
+  if(mode==='film'){
+    const track=page.locator('#cinema input')
+    const seek=async seconds=>{
+      await track.evaluate((e,t)=>{e.value=t;e.dispatchEvent(new Event('input'))},seconds)
+      await delay(183);await ready()
+    }
+    if(!await track.isVisible()){
+      await page.setViewportSize({width:320,height:670})
+      await click('library')
+      await snap('cinema-menu')
+      await click('film')
+    }
+    await track.waitFor({state:'visible'})
+    await page.waitForFunction(()=>Number(document.querySelector('#cinema input').value)>.46)
+    await page.keyboard.press('Space')
+    await ready()
+    const t=await track.inputValue()
+    await delay(327)
+    assert.equal(t,await track.inputValue())
+    const sizes=[[1366,768],[390,844],[320,668],[844,390]]
+    for(const [i,[width,height]] of sizes.entries()){
+      await page.setViewportSize({width,height})
+      await seek([2,11,47,83][i])
+      console.log('Cena',await page.locator('#cinema .film-name').innerText(),width,height)
+      await snap('filme-'+width)
+      const fit=await page.locator('#cinema button,#cinema input').evaluateAll(nodes=>nodes.every(n=>{
+        const r=n.getBoundingClientRect()
+        return r.x>=-.5&&r.y>=0&&r.right<=innerWidth+.5&&r.bottom<=innerHeight
+      }))
+      assert.ok(fit)
+      assert.equal((await coords()).at(-1),0)
+    }
+    await page.keyboard.press('ArrowLeft')
+    await ready()
+    assert.equal(await page.locator('#cinema .film-name').innerText(),'Piquenique Literário')
+    await click('film-next');await ready()
+    assert.equal(await page.evaluate(()=>window.lsTest.nav.level),'lagoon')
+    const deck=await coords()
+    await click('film-exit');await delay(285)
+    assert.equal(await track.isVisible(),false)
+    const back=await coords()
+    assert.equal(back[0],'walk')
+    assert.deepEqual(deck.slice(2,7),back.slice(2,7))
+    assert.equal(await page.evaluate(()=>window.lsTest.nav.level),'lagoon')
+    await page.keyboard.press('i');await page.keyboard.press('Space')
+    await seek(90)
+    await click('film-pause');await delay(475)
+    assert.ok(Number(await track.inputValue())<3)
+    await page.keyboard.press('Space')
+    await seek(28.4)
+    const dome=await coords()
+    await page.keyboard.press('w')
+    assert.equal(await track.isVisible(),false)
+    const control=await coords()
+    assert.equal(control[0],'walk')
+    assert.ok(Math.abs(dome[4]-control[4])<.38)
+    assert.equal(await page.locator('#hud').isVisible(),true)
+    console.log('Controle manual',control.slice(2,7))
+  }else if(mode==='walks'){
     const ride=page.locator('#ride')
     if(!await ride.isVisible())await click('tour')
     await ready()

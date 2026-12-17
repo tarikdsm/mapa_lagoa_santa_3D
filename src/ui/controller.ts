@@ -8,6 +8,7 @@ import { Observer } from '../navigation/observer.ts'
 import { loadLocation, shareLocation, site } from '../navigation/links.ts'
 import { home, Index, roadPlace, type Place } from '../navigation/places.ts'
 import { itinerary, nearestStop, stopIndex } from '../navigation/itinerary.ts'
+import { Screening } from './screening.ts'
 import { Visits } from './visits.ts'
 import { Atlas } from './atlas.ts'
 import { icon } from './icons.ts'
@@ -27,7 +28,7 @@ const layers:[Layer|'contours',string,string][]=[
 ]
 const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
-  KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
+  KeyI:'film',KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
   Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share',KeyX:'lift',KeyU:'controller'}
 type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'|'library'|'story'
 const tips={
@@ -43,6 +44,7 @@ export class Explorer {
   readonly atlas:Atlas
   readonly inspector:Inspector
   readonly visits:Visits
+  readonly movie:Screening
   readonly input:Input
   readonly world:World
   readonly reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -64,6 +66,7 @@ export class Explorer {
     const w=this.world,nav=this.nav=new Observer(w)
     this.index=new Index(w)
     this.visits=new Visits(el('visit'),nav,this.reduced,key=>this.prepareVisit(key))
+    this.movie=new Screening(el('cinema'),nav,t=>this.setHour(t))
     this.inspector=new Inspector(city,nav,el('guide'))
     this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement|HTMLCanvasElement,el('minimap'),el('atlas'),p=>{
       this.close()
@@ -136,7 +139,8 @@ export class Explorer {
       if(route==='1')this.startVisit(itinerary[0].id,true)
       else if(stopIndex(route)>=0)this.startVisit(route)
     }
-    if(params.get('limpo')==='1')this.toggleHud(true)
+    if(params.get('filme')==='1')this.startFilm(Number(params.get('segundo')),state.paused)
+    else if(params.get('limpo')==='1')this.toggleHud(true)
     if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')
   }
 
@@ -155,6 +159,21 @@ export class Explorer {
   }
   key(e:KeyboardEvent){
     if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return
+    if(this.movie.active){
+      if(e.code==='Enter'&&e.target instanceof HTMLButtonElement)return
+      if(editing(e.target)&&e.code.startsWith('Arrow'))return
+      const code:Record<string,string>={
+        Space:'film-pause',KeyK:'film-pause',ArrowLeft:'film-back',ArrowRight:'film-next',
+        PageUp:'film-back',PageDown:'film-next',KeyF:'full',KeyC:'share',Escape:'film-exit',KeyI:'film-exit'
+      }
+      if(code[e.code]){
+        e.preventDefault()
+        if(!e.repeat)this.act(code[e.code])
+        return
+      }
+      if(!['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyJ','KeyR'].includes(e.code))return
+      this.leaveFilm()
+    }
     if(e.key==='Escape'){
       if(this.panel)this.close()
       else if(this.hidden)this.toggleHud(false)
@@ -192,7 +211,7 @@ export class Explorer {
   private placeName(p:XZ) {
     const {world:w}=this
     const stop=nearestStop(p)
-    if(stop)return stop.chapter.name
+    if(stop&&(stop.key!=='feira'||this.nav.survey.fair))return stop.chapter.name
     const lake=w.lake(p.x,p.z)
     if(lake)return lake.name||'Lagoa'
     const r=w.road(p.x,p.z,37)
@@ -215,6 +234,25 @@ export class Explorer {
     if(key==='feira'&&!this.city.layers.fair)this.fair(true)
     if(this.city.u.uPhotoMix.value)this.city.setSatellite(false)
     for(const layer of ['buildings','details'] as const)if(!this.city.layers[layer])this.city.setLayer(layer,true)
+  }
+  private startFilm(seconds=0,paused=false){
+    this.visits.end()
+    this.toggleHud(true)
+    this.prepareVisit('feira')
+    for(const k of ['terrain','roads','lakes','trees'] as const)if(!this.city.layers[k])this.city.setLayer(k,true)
+    this.city.setContours(false)
+    el('show').hidden=el('guide').hidden=true
+    this.input.setActive(false)
+    this.movie.start(seconds,paused)
+  }
+  private leaveFilm(){
+    this.movie.stop()
+    el('guide').hidden=false
+    this.toggleHud(false)
+    this.lastMode=''
+    this.lastHud=-1
+    this.input.setActive(true)
+    this.nav.moving=false
   }
   private startVisit(id:string,auto=false){
     this.close()
@@ -402,6 +440,11 @@ export class Explorer {
         }
         break
       }
+      case 'film':this.startFilm();break
+      case 'film-exit':this.leaveFilm();break
+      case 'film-pause':this.movie.toggle();break
+      case 'film-back':this.movie.skip(-1);break
+      case 'film-next':this.movie.skip(1);break
       case 'library':this.open('library',trip.library());break
       case 'story':if(trip.current)this.open('story',trip.details());break
       case 'autoroute':this.startVisit(itinerary[0].id,true);break
@@ -465,6 +508,7 @@ export class Explorer {
         break
       }
       case 'share':{
+        if(this.movie.active)this.leaveFilm()
         const url=shareLocation(nav,city.hour,!!city.u.uPhotoMix.value,!!city.u.uContours.value,
           location.protocol==='https:'?location.href:site)
         if(this.panel==='help')this.close()
@@ -488,6 +532,7 @@ export class Explorer {
 
   tick(t:number,dt:number){
     const {nav,city}=this
+    if(this.movie.active){this.movie.tick(dt);return}
     if(!this.paused){
       const input=this.input.sample()
       if(input.side||input.forward||input.up||input.pitch||input.yaw)this.visits.pause()
