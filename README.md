@@ -1,10 +1,10 @@
 # Lagoa Santa em 3D
 
-**[Explorar a cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/)** · [MG-010 e Francisco Botelho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg) · [Orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=orla) · [Entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?hora=17.1)
+**[Explorar a cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/)** · [MG-010 e Francisco Botelho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg) · [Passeio pela orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=passeio&hora=10) · [Entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?hora=17.1)
 
 Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km inclui a Lagoa Central, o Centro, Joá, Várzea, a Lagoa Olhos d’Água e parte do entorno. A cena abre em órbita. Use um navegador com WebGL 2 e aceleração gráfica.
 
-[![Vista aérea do modelo de Lagoa Santa](docs/vista.jpg)](https://tarikdsm.github.io/mapa_lagoa_santa_3D/)
+[![Vista aérea do modelo de Lagoa Santa](public/lagoa-santa.jpg)](https://tarikdsm.github.io/mapa_lagoa_santa_3D/)
 
 | Ação | Controle |
 | --- | --- |
@@ -17,6 +17,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Consultar terreno e edifícios | Clique sobre o mapa 3D |
 | Medir distância, desnível e perfil | G e cliques sucessivos |
 | Abrir fotos 360° no trecho disponível | B |
+| Copiar link com posição, ângulos e horário | C |
 | Voltar ao início, ocultar a interface, ver ajuda | R, H e ? |
 
 ## Como o modelo foi feito
@@ -35,6 +36,13 @@ npm run dev
 ```
 
 `npm test` executa os testes de geometria e navegação. `npm run portable` compila uma versão autônoma em `output/Lagoa-Santa.html`. A versão publicada é gerada de `main` pelo [fluxo do GitHub Pages](.github/workflows/pages.yml).
+
+## Reutilizar o mapa
+
+- `npm run export` produz `output/GLB/Lagoa-Santa.glb` com texturas incorporadas, terreno, volumes, ruas, guias, copas, água e destaques locais. O acabamento das ruas tem maior detalhe nos pontos de interesse. Materiais em movimento e efeitos de iluminação pertencem ao visualizador.
+- `npm run export -- --compacto` omite guias e detalhes próximos. `--setores` grava também blocos de até 1.024 m, com a mesma origem e um arquivo compartilhado para água e marcos locais.
+- `npm run validate` testa o GLB completo com o validador da Khronos e renderiza com GLTFLoader. O preparo de texturas e os testes visuais usam Chrome ou Chromium via Playwright.
+- `python -m pip install -r tools/requirements.txt` e `python tools/intercambio.py` geram GeoPackage, GeoJSON, curvas de nível, GeoTIFF, PNG de 16 bits e R16 em `output/GIS`. A elevação em metros é `500 + valor / 100`. As linhas vão de norte a sul e as colunas de oeste a leste. Use a diagonal noroeste–sudeste.
 
 ## Dados e créditos
 

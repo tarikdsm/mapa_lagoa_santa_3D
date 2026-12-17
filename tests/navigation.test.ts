@@ -6,8 +6,34 @@ import { along, lengths, rad } from '../src/world/geo.ts'
 import { pavingLifts } from '../src/world/data.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { Index, featured, home } from '../src/navigation/places.ts'
+import { loadLocation, shareLocation } from '../src/navigation/links.ts'
 
 const w=await localWorld(),survey=new Survey(w)
+
+test('um link restaura o ponto, o modo, os ângulos e a altura sem expor caminhos locais',()=>{
+  const nav=new Observer(w),second=new Observer(w)
+  for(const p of featured){
+    nav.go(p.view,false)
+    const link=new URL(shareLocation(nav,17.1,true,true))
+    assert.equal(link.protocol,'https:')
+    const s=loadLocation(link.searchParams,w)
+    assert.ok(s.view&&s.satellite&&s.contours)
+    assert.equal(s.hour,17.1)
+    second.go(s.view,false)
+    assert.equal(nav.mode,second.mode)
+    assert.ok(nav.eye.distanceTo(second.eye)<.04,p.name)
+    assert.ok(Math.abs(nav.bearing-second.bearing)<.001)
+    assert.ok(Math.abs(nav.pitch-second.pitch)<.001)
+  }
+  const invalid=loadLocation(new URLSearchParams('lat=-90&lon=4&rumo=nan&distancia=Infinity&hora=a'),w)
+  assert.ok(!invalid.view&&!invalid.hour&&!invalid.yaw)
+  nav.setMode('tour');nav.tour(4);nav.paused=true
+  const tour=loadLocation(new URL(shareLocation(nav,11)).searchParams,w)
+  assert.ok(tour.paused&&tour.tour&&Math.abs(tour.along!-nav.tourPosition)<.002)
+  nav.photo(5);nav.comparing=true
+  const photo=loadLocation(new URL(shareLocation(nav,11)).searchParams,w)
+  assert.equal(photo.photo,5);assert.ok(photo.compare)
+})
 
 test('inclinação, vetor normal e sentido de queda das duas faces da célula',()=>{
   const g=w.terrain

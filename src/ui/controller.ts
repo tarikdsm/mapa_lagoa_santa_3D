@@ -1,11 +1,12 @@
 import type { WebGLRenderer } from 'three'
-import { clamp, type XZ } from '../world/geo.ts'
+import { clamp, rad, type XZ } from '../world/geo.ts'
 import type { Quality, World } from '../world/data.ts'
 import type { LagoaSanta, Layer } from '../render/city.ts'
 import { PhotoRoom } from '../render/panorama.ts'
 import { Input, editing } from '../navigation/input.ts'
 import { Observer } from '../navigation/observer.ts'
-import { featured, home, Index, roadPlace, type Place } from '../navigation/places.ts'
+import { loadLocation, shareLocation, site } from '../navigation/links.ts'
+import { home, Index, roadPlace, type Place } from '../navigation/places.ts'
 import { Atlas } from './atlas.ts'
 import { icon } from './icons.ts'
 import { Inspector, esc, heading, num, button } from './inspect.ts'
@@ -24,7 +25,7 @@ const layers:[Layer|'contours',string,string][]=[
 const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
   KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
-  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo'}
+  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share'}
 type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'
 const tips={
   orbit:'Arraste para girar  ·  Role para aproximar  ·  Clique para inspecionar',
@@ -92,16 +93,26 @@ export class Explorer {
       nav.tour(0,true)
     }
     const params=new URLSearchParams(location.search)
-    const place=featured.find(v=>v.id===params.get('lugar'))
-    if(place)nav.go(place.view,false)
-    const lat=Number(params.get('lat')),lon=Number(params.get('lon'))
-    if(lat&&lon){
-      const p=w.coords.fromGPS(lat,lon)
-      if(Math.abs(p.x)<w.meta.width*.5&&Math.abs(p.z)<w.meta.depth*.5){
-        nav.go({...home,...p,yaw:Number(params.get('rumo'))||0,distance:Number(params.get('distancia'))||132,pitch:-39},false)
+    const state=loadLocation(params,w)
+    if(state.view)nav.go(state.view,false)
+    if(state.hour!==undefined)this.setHour(state.hour)
+    if(state.satellite)city.setSatellite(true)
+    if(state.contours)city.setContours(true)
+    if(state.photo!==undefined||state.tour){
+      if(state.photo!==undefined){
+        void this.photo(state.photo)
+        nav.comparing=state.compare
+      }else{
+        nav.setMode('tour')
+        nav.paused=state.paused
+        nav.tourPosition=(state.along??nav.tourPosition)%nav.length
+        if(state.speed!==undefined&&[.5,1,2,4].includes(state.speed))nav.speed=state.speed
+        nav.tour(0,true)
       }
+      const yaw=((state.yaw??nav.bearing)-nav.bearing+540)%360-180
+      nav.spin(yaw*rad,state.pitch===undefined?0:state.pitch*rad-nav.pitch)
+      if(state.fov!==undefined)nav.zoom((state.fov-nav.camera.fov)/3.65)
     }
-    if(params.get('hora'))this.setHour(Number(params.get('hora')))
     if(params.get('limpo')==='1')this.toggleHud(true)
     if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch')
   }
@@ -303,6 +314,17 @@ export class Explorer {
     try{await this.photos.set(p)}catch{this.nav.leavePhoto();this.note('Não foi possível abrir esta foto.')}
   }
 
+  private async copy(text:string,message:string){
+    try {
+      await navigator.clipboard.writeText(text)
+      this.note(message)
+    }catch {
+      this.open('help',heading('Copiar')+`<p>Selecione e copie o texto abaixo.</p><input class="copy-field" aria-label="Texto para copiar" readonly value="${esc(text)}">`,true)
+      const input=el('modal').querySelector('input')!
+      input.focus();input.select()
+    }
+  }
+
   act(command:string){
     this.lastAction=performance.now()
     const {nav,city,inspector:i}=this
@@ -352,7 +374,14 @@ export class Explorer {
       case 'copy':{
         if(!i.target)break
         const gps=this.world.coords.gps(i.target.x,i.target.z)
-        navigator.clipboard.writeText(gps.lat.toFixed(7)+', '+gps.lon.toFixed(7)).then(()=>this.note('Coordenadas copiadas'),()=>this.note('Selecione as coordenadas no painel.'))
+        void this.copy(gps.lat.toFixed(7)+', '+gps.lon.toFixed(7),'Coordenadas copiadas')
+        break
+      }
+      case 'share':{
+        const url=shareLocation(nav,city.hour,!!city.u.uPhotoMix.value,!!city.u.uContours.value,
+          location.protocol==='https:'?location.href:site)
+        if(this.panel==='help')this.close()
+        void this.copy(url,'Link desta vista copiado')
         break
       }
       case 'full':

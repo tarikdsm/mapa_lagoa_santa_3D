@@ -18,6 +18,8 @@ for(const m of css.matchAll(/url\((['"]?)([^)'"]+\.woff2)\1\)/g)) {
   css=css.replace(m[0],()=>`url(data:font/woff2;base64,${data.toString('base64')})`)
 }
 const payload={}
+const notices=await file('LICENCAS.txt')
+payload['LICENCAS.txt']=Buffer.from(notices).toString('base64')
 for(const dir of ['data','arte']) {
   for(const e of await readdir(resolve(dist,dir),{withFileTypes:true,recursive:true})){
     if(!e.isFile()||!/\.(json|bin|gz|jpg|webp)$/i.test(e.name))continue

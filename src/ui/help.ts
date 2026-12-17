@@ -1,4 +1,5 @@
 import { heading,button,streetUrl } from './inspect.ts'
+import { repository } from '../navigation/links.ts'
 
 export function controls(){
   const actions=[
@@ -14,6 +15,7 @@ export function controls(){
     ['Buscar endereço ou coordenadas','/'],
     ['Mapa, camadas e medição','M|L|G'],
     ['Norte e vista inicial','N|R'],
+    ['Copiar link desta vista','C'],
     ['Tela cheia e ocultar interface','F|H'],
     ['Fechar painel ou sair do passeio','Esc']
   ]
@@ -24,11 +26,14 @@ export function controls(){
     <p>Use dois dedos para aproximar e mover o mapa. Para voar ou andar, arraste no canto inferior esquerdo para se deslocar e no lado direito para olhar. Com um controle padrão, use os dois analógicos, os gatilhos para mudar a altura, A para pular e Y para trocar de modo.</p>
     <h3>O que é estimado</h3>
     <p>O relevo de origem tem cerca de 30 m de resolução. As alturas são em grande parte estimadas por satélite. O mobiliário e as fachadas são interpretações visuais. A simulação é destinada a exploração e jogos.</p>
+    <div class="row action">${button('share','share','Copiar link desta vista')}</div>
     <div class="row action">${button('credits','info','Fontes')}${button('close','check','Entendi','control')}</div>`
 }
 
 const link=(url:string,text:string)=>`<a target="_blank" rel="noopener" href="${url}">${text}</a>`
 export function credits(){
+  const local=window.__lagoa?.['LICENCAS.txt']
+  const notices=local?'data:text/plain;charset=utf-8;base64,'+local:'./LICENCAS.txt'
   return heading('Dados e créditos')+`
   <p>Lagoa Santa, Minas Gerais · 8,96 × 5,376 km. A cidade usa metros e a grade UTM 23S, com o norte apontando para −Z. A iluminação simula o curso do Sol em julho.</p>
   <h3>Ruas, bairros e volumes</h3>
@@ -40,6 +45,7 @@ export function credits(){
   <h3>Imagens de rua e acabamento</h3>
   <p>Fotos panorâmicas © Túllio via ${link('https://panoramax.openstreetmap.fr/','Panoramax')} · 18/01/2026 · ${link('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA 4.0')}. As 16 fotos locais cobrem um trecho rodoviário na borda sudoeste. Os links do Street View abrem um serviço externo.</p>
   <p>Materiais, vegetação e céus de ${link('https://polyhaven.com/license','Poly Haven · CC0')}. Projeto independente com Three.js e Proj4js. Fontes Manrope e Space Grotesk sob SIL OFL.</p>
+  <p>${link(repository,'Código, dados e documentação')} · <a download="LICENCAS.txt" href="${notices}">Licenças das bibliotecas e fontes</a></p>
   <div class="row action">${button('help','help','Atalhos')}${button('close','check','Concluir','control')}</div>`
 }
 

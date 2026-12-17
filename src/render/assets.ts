@@ -55,7 +55,7 @@ const shops=[
   ['13',''],['31',''],['HOTEL','HOSPEDAGEM'],['IGREJA','MATRIZ'],['PÃO TOTAL','PADARIA'],['ORLA','6 km'],['TÁXI',''],['ÔNIBUS','']
 ]
 
-function lettering(){
+export function lettering(){
   const canvas=document.createElement('canvas')
   canvas.width=2048; canvas.height=2048
   const c=canvas.getContext('2d')!

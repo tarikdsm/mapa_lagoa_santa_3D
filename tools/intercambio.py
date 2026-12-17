@@ -1,0 +1,186 @@
+"""Open GIS exports from the portable city. No raw download or external service needed."""
+from pathlib import Path
+import gzip
+import json
+import numpy as np
+import pyogrio
+import pyogrio.raw
+import rasterio as rio
+import shapely as sh
+from PIL import Image
+from geo import OUT, E, N, ZERO, W, D, HW, HD, STEP, TO_GPS, terrain_y, load, save
+
+DEST = Path('output/GIS')
+DEST.mkdir(parents=True, exist_ok=True)
+FILE = DEST/'Lagoa-Santa.gpkg'
+META = load(OUT/'manifesto.json')
+CITY = json.loads(gzip.decompress((OUT/'cidade.json.gz').read_bytes()))
+H = np.fromfile(OUT/'relevo.bin','<i2').reshape((1+D//STEP,1+W//STEP)).astype(float)/100
+H += ZERO
+ORIGIN = 'https://github.com/tarikdsm/mapa_lagoa_santa_3D'
+BASE = '© OpenStreetMap contributors, Overture Maps Foundation, Google Research, Microsoft, IBGE · ODbL 1.0'
+DTM = 'GEDTM30 · OpenLandMap / OpenTopography · CC BY 4.0 · interpolado e condicionado'
+TYPES = ['casa','edifício','comércio','galpão','igreja','instituição','hotel','cobertura']
+ROAD = ['principal','avenida','local','acesso','terra','passeio','ciclovia','pista','taxiamento']
+SHAPES = ['OpenStreetMap','Google Open Buildings','Microsoft ML Buildings','complemento local estimado',
+          'Open Buildings Temporal · polígono estimado']
+HEIGHTS = ['altura ou andares informados', 'Open Buildings Temporal', 'estimativa procedural']
+SUMMARY = {}
+
+
+def xy(seq):
+    return np.asarray(seq, dtype=np.float64).reshape((-1,2))*.1
+
+
+def utm(x,z):
+    return x+E, N-z
+
+
+def layer(name, kind, shapes, attrib, credit=BASE, geojson=False):
+    features = np.asarray(shapes,dtype=object)
+    data = [np.asarray(field) for field in attrib.values()]
+    assert all(len(col)==len(features) for col in data)
+    assert np.all(sh.is_valid(features)), name
+    features = sh.transform(features,utm,interleaved=False)
+    if kind=='Polygon':
+        features = sh.orient_polygons(features)
+    options = dict(fields=list(attrib),field_data=data,geometry_type=kind,layer=name)
+    pyogrio.raw.write(FILE,sh.to_wkb(features),**options,driver='GPKG',crs='EPSG:32723',
+                      layer_metadata={'CREDIT':credit,'PROJECT':ORIGIN})
+    info = pyogrio.read_info(FILE,layer=name)
+    assert info['features']==len(shapes) and info['crs']=='EPSG:32723'
+    SUMMARY[name] = dict(count=len(features),source=credit)
+    print('Camada',name,len(features))
+    if geojson:
+        gps = sh.transform(features,TO_GPS.transform,interleaved=False)
+        destination = DEST/(name+'.geojson')
+        pyogrio.raw.write(destination,sh.to_wkb(gps),**options,driver='GeoJSON',crs='EPSG:4326',
+                          layer_options={'RFC7946':'YES','COORDINATE_PRECISION':'8','DESCRIPTION':credit})
+        assert pyogrio.read_info(destination)['features']==len(features)
+
+
+def vectors():
+    roofs = CITY['buildings']
+    shapes = [sh.Polygon(xy(a[0]),[xy(r) for r in a[9]]) for a in roofs]
+    bounds = sh.bounds(shapes)
+    x,z = (bounds[:,0]+bounds[:,2])*.5,(bounds[:,1]+bounds[:,3])*.5
+    h = np.array([a[1]/10 for a in roofs])
+    terrain = terrain_y(H,x,z)
+    coords,ids = sh.get_coordinates(sh.get_exterior_ring(shapes),return_index=True)
+    y = terrain_y(H,*coords.T)
+    low,high = np.full(len(h),np.inf),np.full(len(h),-np.inf)
+    np.minimum.at(low,ids,y);np.maximum.at(high,ids,y)
+    layer('edificacoes','Polygon',shapes,{
+        'identificador':[a[8] for a in roofs], 'nome':[a[7] for a in roofs],
+        'uso_estimado':[TYPES[a[2]] for a in roofs], 'fonte_contorno':[SHAPES[a[5]] for a in roofs],
+        'fonte_altura':[HEIGHTS[a[4]] for a in roofs], 'altura_ref_m':h,
+        'area_planta_m2':np.round(sh.area(shapes),2), 'solo_centro_m':terrain.round(3),
+        'fundacao_m':(low-.7).round(3), 'topo_ref_m':np.maximum(terrain+h,high+2.18).round(3),
+        'acabamento':[['telha','chapa','laje'][a[3]] for a in roofs]
+    },geojson=True)
+    roads = CITY['roads']
+    shapes = [sh.LineString(xy(r[6])) for r in roads]
+    layer('vias','LineString',shapes,{
+        'osm_way':[max(0,r[0]) for r in roads], 'tipo':[ROAD[r[1]] for r in roads],
+        'nome':[CITY['names'][r[5]] for r in roads], 'largura_modelo_m':[r[2] for r in roads],
+        'faixas_modelo':[r[3] for r in roads], 'unico':[int(bool(r[4]&1)) for r in roads],
+        'rotatoria':[int(bool(r[4]&2)) for r in roads], 'ponte_osm':[int(bool(r[4]&4)) for r in roads],
+        'inferido':[int(r[0]<0) for r in roads], 'comprimento_m':np.round(sh.length(shapes),3)
+    },geojson=True)
+    _,_,_,cols = pyogrio.raw.read(FILE,layer='vias',columns=['largura_modelo_m'],read_geometry=False)
+    assert np.allclose(cols[0],[r[2] for r in roads])
+    assert np.median(cols[0])>5 and max(cols[0])>=30
+    assert abs(sh.length(shapes).sum()/1000-META['stats']['km'])<.01
+    lakes = CITY['lakes']
+    shapes = [sh.Polygon(xy(f['xy']),[xy(r) for r in f['holes']]) for f in lakes]
+    layer('lagoas','Polygon',shapes,{
+        'osm':[r['id'] for r in lakes], 'nome':[r['name'] for r in lakes],
+        'area_origem_m2':[r['area'] for r in lakes],
+        'superficie_m':[r['level']+ZERO for r in lakes]
+    },geojson=True)
+    points = CITY['points']+[['bairro',x,z,n] for n,x,z in CITY['districts']]
+    layer('lugares','Point',[sh.Point(x,z) for _,x,z,_ in points],{
+        'nome':[n for _,_,_,n in points],'categoria':[k for k,_,_,_ in points]
+    },geojson=True)
+    loop=sh.LineString(xy(CITY['circuit']))
+    layer('circuito','LineString',[loop],{'nome':['Lagoa Central · ciclovia estimada da orla'],
+          'comprimento_m':[loop.length]},geojson=True)
+    trees = np.fromfile(OUT/'copas.bin','<u2').reshape((-1,4))
+    tx,tz = trees[:,0]*.5-HW,trees[:,1]*.5-HD
+    layer('copas','Point',sh.points(tx,tz),{
+        'cota_m':terrain_y(H,tx,tz).round(3),'altura_copa_m':trees[:,2]/10,'semente':trees[:,3].astype('i4')
+    },'Meta e WRI · Global Canopy Height v2 · CC BY 4.0 · máximos locais estimados')
+
+
+def contours():
+    """March the same two triangles as the GPU. Avoid spurious branches on exact plateaus."""
+    z,x=np.indices(H.shape,dtype=float)
+    p=np.column_stack(((x.ravel()*STEP-HW),(z.ravel()*STEP-HD)))
+    start=np.arange(H.size,dtype='i4').reshape(H.shape)[:-1,:-1].ravel()
+    q=H.shape[1]
+    faces=np.vstack((np.column_stack([start,start+1,start+q+1]),np.column_stack([start,start+q,start+q+1])))
+    h=H.ravel()
+    order=np.argsort(h[faces],axis=1)
+    lo,mid,hi=np.take_along_axis(faces,order,axis=1).T
+    shapes,cotas=[],[]
+    for level in np.arange(np.ceil(H.min()/5)*5,H.max(),5):
+        # Evaluate 0.1 mm above each exact level to disambiguate coincident vertices.
+        t=level+.0001
+        selected=(h[lo]<t)&(h[hi]>t)
+        a,m,b=lo[selected],mid[selected],hi[selected]
+        def cross(i,j):
+            r=((t-h[i])/(h[j]-h[i]))[:,None]
+            return p[i]+(p[j]-p[i])*r
+        v=cross(a,b)
+        k=h[m]<t
+        u=cross(np.where(k,m,a),np.where(k,b,m))
+        lines=np.stack([u,v],axis=1).round(6)
+        lines=lines[np.any(lines[:,0]!=lines[:,1],axis=1)]
+        if len(lines)==0:
+            continue
+        joined=sh.line_merge(sh.multilinestrings(sh.linestrings(lines)))
+        for part in sh.get_parts(joined):
+            if part.length>.025:
+                shapes.append(part)
+                cotas.append(level)
+    layer('curvas_5m','LineString',shapes,{'cota_m':cotas,'mestra_20m':[int(n%20==0) for n in cotas]},DTM)
+
+
+def rasters():
+    # Transform refers to pixel corners. The actual samples include both map edges.
+    transform=rio.Affine(STEP,0,E-HW-STEP*.5,0,-STEP,N+HD+STEP*.5)
+    dest=DEST/'Relevo-8m.tif'
+    with rio.open(dest,'w',driver='GTiff',width=H.shape[1],height=H.shape[0],count=1,
+                  dtype='float32',crs='EPSG:32723',transform=transform,tiled=True,
+                  compress='DEFLATE',predictor=3) as out:
+        out.write(H.astype('f4'),1)
+        out.update_tags(AREA_OR_POINT='Point',CREDIT=DTM,PROJECT=ORIGIN,UNIT='m')
+        out.set_band_description(1,'Altitude aproximada no modelo (m)')
+    with rio.open(dest) as src:
+        assert src.xy(0,0)==(E-HW,N+HD)
+        assert src.xy(H.shape[0]-1,H.shape[1]-1)==(E+HW,N-HD)
+        assert np.max(np.abs(src.read(1)-H))<.00004
+    rgb = np.asarray(Image.open(OUT/'cbers.webp').convert('RGB'))
+    with rio.open(DEST/'CBERS-4A-2m.tif','w',driver='GTiff',width=rgb.shape[1],height=rgb.shape[0],count=3,
+                  dtype='uint8',crs='EPSG:32723',transform=rio.Affine(2,0,E-HW,0,-2,N+HD),
+                  tiled=True,compress='DEFLATE',predictor=2,photometric='RGB') as out:
+        out.write(np.moveaxis(rgb,2,0))
+        out.update_tags(CREDIT='INPE · CBERS-4A WPM · 2026-07-23 · mosaico RGB ajustado, CC BY 4.0',PROJECT=ORIGIN)
+    # Height field for other editors. Unsigned cm above 500 m, little-endian.
+    codes = np.rint((H-500)*100)
+    assert 0<=codes.min() and codes.max()<=65535
+    codes.astype('<u2').tofile(DEST/'Relevo.r16')
+    Image.fromarray(codes.astype('uint16')).save(DEST/'Relevo.png',compress_level=7)
+    assert np.array_equal(codes,np.asarray(Image.open(DEST/'Relevo.png')))
+    SUMMARY['relevo'] = dict(width=H.shape[1],height=H.shape[0],step=STEP,epsg=32723,units='m',
+                              source=DTM,min=H.min(),max=H.max(),png_r16='H = 500 + valor / 100',
+                              local_y='Y = H - 738',byte_order='little endian',first_sample=[E-HW,N+HD],
+                              columns='east',rows='south',diagonal='NW-SE')
+
+
+if __name__=='__main__':
+    vectors()
+    contours()
+    rasters()
+    save(DEST/'referencia.json',dict(project=ORIGIN,world=META,layers=SUMMARY))
+    print('GeoPackage, GeoJSON, GeoTIFF, PNG e R16 verificados.')

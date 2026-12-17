@@ -51,7 +51,8 @@ def carriageways(y, roads):
             continue
         p = stations(xy)
         v = np.gradient(p, axis=0)
-        width = np.clip(width*.05, 2, 6.5)
+        # Width is in metres. Only the horizontal vertex arrays use decimetres.
+        width = np.clip(width*.5, 1.65, 6.5)
         t = width/np.maximum(np.hypot(*v.T), 1.e-6)
         axes.append(p)
         normals.append(np.column_stack([v[:,1]*t,-v[:,0]*t]))

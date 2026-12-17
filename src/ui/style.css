@@ -48,6 +48,7 @@ h1{font:620 42px/1.28 Grotesk,sans-serif;letter-spacing:-1.85px}
 .brand small{font-size:9px;letter-spacing:1.6px;font-weight:785;display:block;margin-top:3px;color:#adc9cd}
 .search{height:49px;padding:0 13px 0 16px;gap:11px;color:#d4e2e6;font-size:13.4px;font-weight:575;min-width:220px;border-radius:15px}
 .search kbd{margin-left:auto}
+.copy-field{width:100%;padding:12px;border:1px solid var(--edge);border-radius:10px;color:var(--paper);background:#0a1922}
 .search.active{color:var(--ink);background-color:var(--mint)}
 .search.active kbd{color:var(--ink);border-color:#123c4038}
 kbd{display:inline-flex;min-width:21px;height:22px;align-items:center;justify-content:center;line-height:1;background:var(--key);border-radius:6px;border:1px solid #cee8f429;font-family:Grotesk,Arial,sans-serif;color:var(--pale);font-weight:530;font-size:12px;padding:0 4px}
@@ -230,6 +231,7 @@ body.photograph .lower,body.photograph #tools .time,body.photograph .right .pano
 @media (max-width:610px){
   :root{--mx:max(11px,env(safe-area-inset-left));--my:max(10px,env(safe-area-inset-top));--bt:max(24px,env(safe-area-inset-bottom));--radius:14px}
   .brand small,.brand .mark,.chev,#tools .cluster button[data-act=full]{display:none}
+  #tools .cluster button[data-act=share]{display:none}
   .brand strong{font-size:17px;letter-spacing:-.7px}
   .brand{height:43px;padding:0 12px}
   .group{gap:5px}

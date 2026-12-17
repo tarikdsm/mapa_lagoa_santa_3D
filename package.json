@@ -15,7 +15,10 @@
     "play": "node tools/serve.mjs --open",
     "preview": "vite preview --host 127.0.0.1",
     "portable": "npm run build && node tools/portable.mjs",
-    "export": "tsx tools/export.ts"
+    "export": "tsx tools/export.ts",
+    "validate": "node tools/validar-glb.mjs && node tools/provar-glb.mjs",
+    "thumbs": "node tools/render.mjs --vistas",
+    "qa": "node tools/qa.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.8",
@@ -26,6 +29,7 @@
   "devDependencies": {
     "@types/node": "26.6.12",
     "@types/three": "0.187.0",
+    "gltf-validator": "2.0.0-dev.3.10",
     "playwright": "1.66.0",
     "tsx": "4.23.16",
     "typescript": "7.0.2",
