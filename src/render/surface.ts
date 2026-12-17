@@ -60,7 +60,8 @@ const materials = [Mat.Asphalt,Mat.Paver,Mat.Earth,Mat.Paver,Mat.Cycle,Mat.Runwa
 const pigments = [0x585758,0xb7afa3,0xa77150,0xb9ae98,0xa94b39,0x53545a,0xbcbab0]
 export function pavement(b:Batch,w:World,chunk:Paving) {
   const {x,z,coords,indices,kind}=chunk
-  const color=pigments[kind],mat=materials[kind]
+  const track=kind===3&&x+256>=-2450&&x<=-2019&&z+256>=320&&z<=950
+  const color=track?0xd0b396:pigments[kind],mat=track?Mat.Slab:materials[kind]
   const base=b.count,wall=kind===6
   for(let i=0;i<coords.length;i+=2){
     const px=x+coords[i]/100,pz=z+coords[i+1]/100,y=w.terrain.y(px,pz)

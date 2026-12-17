@@ -14,6 +14,8 @@ import { jetPoint } from '../src/render/sites/ppsma.ts'
 import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
+import { exercisePoint } from '../src/render/sites/recanto.ts'
+import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
@@ -190,6 +192,26 @@ test('CAALE tem vitrines transparentes e acesso pelo vestíbulo às duas salas',
   const site=sites(w).models.find(v=>v.key==='caale')!
   assert.ok(site.glass.count>=6*20&&site.glass.positions.every(Number.isFinite))
   assert.ok(site.glass.indices.every(i=>site.glass.surface[i*4+3]===Mat.Crystal))
+})
+
+test('pista de Olhos d’Água, aparelhos, beira d’água e descanso sob a pérgola',()=>{
+  const axes=[[[-8.325,-0.55],[-1.01,0],[1.746,0.443],[1.885,3.16],[2.113,5.776],[4.361,6.268],[4.953,8.18],[4.713,13.19],[4.484,15.804]],
+    [[.655,-.2],[.881,-3.929],[.834,-6.93],[4.053,-8.071]]]
+  for(const a of axes){
+    const path=a.map(([s,t])=>exercisePoint(s,t))
+    route(path,.168)
+    route(path.reverse(),.168)
+  }
+})
+
+test('cada lagoa reflete na própria cota e só acima da água',()=>{
+  for(const l of w.lakes){
+    const [x,z]=l.xy
+    assert.equal(mirrorLevel(w,{x,z,y:l.level+1.726}),l.level)
+    assert.notEqual(mirrorLevel(w,{x,z,y:l.level-.432}),l.level)
+    assert.equal(mirrorLevel(w,{x,z,y:690}),undefined)
+  }
+  assert.equal(mirrorLevel(w,{x:-2428.61,z:376.31,y:6.45}),4.62)
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

@@ -11,7 +11,7 @@ export function lighting(a:Assets){
     uGallery:{value:a.gallery},uExhibit:{value:a.exhibit},
     uDepthA:{value:null as Texture|null},uDepthB:{value:null as Texture|null},
     uClipA:{value:new Matrix4()},uClipB:{value:new Matrix4()},uPixel:{value:new Vector2()},
-    uShadows:{value:0},uPhotoMix:{value:0},uMirror:{value:0},uReflect:{value:0},
+    uShadows:{value:0},uPhotoMix:{value:0},uMirror:{value:0},uReflect:{value:0},uPlane:{value:0},
     uReflection:{value:null as Texture|null},uProjection:{value:new Matrix4()},
     uViewOrigin:{value:new Vector3()},uContours:{value:0},uDatum:{value:738},
     uSize:{value:new Vector2()},uLights:{value:null as Texture|null}
@@ -43,7 +43,7 @@ export function sunlight(u:Lighting,hour:number,storm=0){
 
 export const atmosphere=`
 uniform vec3 uSun, uKey, uFill, uHaze, uViewOrigin;
-uniform float uDay, uGold, uStorm, uClock, uMirror;
+uniform float uDay, uGold, uStorm, uClock, uMirror, uPlane;
 const float PI=3.14159265359;
 float sat(float x){return clamp(x,0.,1.);}
 float hash(vec2 p){

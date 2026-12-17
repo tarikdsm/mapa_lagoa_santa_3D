@@ -89,7 +89,7 @@ vec3 windows(vec3 base, float kind,vec3 eye,vec3 n,out vec3 glow) {
 
 void main(){
   #include <logdepthbuf_fragment>
-  if(uMirror>.5 && vPos.y<-.01) discard;
+  if(uMirror>.5 && vPos.y<uPlane-.014) discard;
   vec3 dir=vPos-cameraPosition;
   float dist=length(dir);
   vec3 eye=dir/max(.0001,dist);
@@ -357,13 +357,15 @@ export function stillWater(u:Lighting) {
     vec2 b=p/12.;
     float c2=chop(b,uClock*.63);
     vec2 v2=c2-vec2(chop(b+vec2(.077,0.),uClock*.63),chop(b+vec2(0.,.077),uClock*.63));
-    wave=mix(wave,v2*.51,far)*(.38+uStorm*.47);
+    // The narrow west arm of Olhos d'Água is sheltered by the tree belt.
+    float shelter=abs(vPos.y-4.62)<.03 ? .48+.47*(1.-smoothstep(-2350.,-2220.,vPos.x)) : 0.;
+    wave=mix(wave,v2*.51,far)*(.38*(1.-shelter)+uStorm*.47);
     a=mix(a,c2,far);
     vec3 n=normalize(vec3(wave.x,1.,wave.y));
     float f=.068+.932*pow(1.-sat(dot(-eye,n)),3.17);
     vec3 r=reflect(eye,n);
     vec3 refl=sky(r);
-    if(uReflect>.0&&abs(vPos.y)<.015){
+    if(uReflect>.0&&abs(vPos.y-uPlane)<.015){
       vec4 uv=uProjection*vec4(vPos,1.);
       vec2 s=uv.xy/uv.w*.5+.5+wave*vec2(.207,.205);
       float w=smoothstep(.0,.036,min(min(s.x,s.y),min(1.-s.x,1.-s.y)));
@@ -371,6 +373,7 @@ export function stillWater(u:Lighting) {
     }
     float broad=noise(vPos.xz/119.);
     vec3 deep=mix(vec3(.098,.303,.302),vec3(.185,.424,.397),broad);
+    deep=mix(deep,vec3(.099,.208,.166),.83*shelter);
     deep*=.926+.099*a;
     deep*=uFill+uKey*.78;
     vec3 c=mix(deep,refl,.165+.77*f);

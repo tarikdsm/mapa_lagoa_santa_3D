@@ -15,6 +15,7 @@ import { ppsma } from './ppsma.ts'
 import { mercadao } from './mercadao.ts'
 import { caale } from './caale.ts'
 import { picnic } from './picnic.ts'
+import { recanto } from './recanto.ts'
 
 const cache=new WeakMap<World,{models:Site[],access:Access}>()
 export function sites(w:World){
@@ -42,6 +43,7 @@ export function sites(w:World){
   make('ppsma','Boeing 737-200 PP-SMA',-2490.04,1418.0,ppsma)
   make('caale','Centro de Arqueologia Annette Laming Emperaire',-593.052,-1628.34,caale)
   make('piquenique','Praça do Piquenique Literário',-1185.257,-379.178,picnic)
+  make('olhos','Lagoa Olhos d’Água e academia ao ar livre',-2085.7,504.8,recanto)
   const collection={models,access}
   cache.set(w,collection)
   return collection

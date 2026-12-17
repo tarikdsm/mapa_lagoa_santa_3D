@@ -100,6 +100,13 @@ export const guide:Record<string,Chapter>={
     access:'Alameda, bancos, passarela e escorregador',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/'
   },
+  olhos:{
+    name:'Lagoa Olhos d’Água',area:'Dr. Lund e Recanto do Poeta',stops:['olhos','pista','academia','espelho'],
+    summary:'Siga as luminárias pela sombra dos jamelões até a academia. No outro lado da lagoa, a Avenida das Palmeiras acompanha a curva do braço oeste.',
+    description:'A pista liga as margens junto a quatro bairros. Posições aproximadas dos equipamentos, dos bancos e da arborização seguem as fotos da vistoria municipal de setembro de 2026. A caminhada virtual tem cerca de 1,92 km.',
+    access:'Volta completa a pé ou em voo',
+    source:'https://www.lagoasanta.mg.gov.br/codema-pautas-reunioes?download=38839%3A2026-10-16-40a-re#page=42'
+  },
   mercadao:{
     name:'Mercadão Internacional',area:'Jardim Ipê · Rua das Árvores',stops:['mercadao','vilarejo','bancas','galeria','fumaca'],
     summary:'Repare nas portas coloridas do casario. Passe sob o arco e percorra as bancas até a exposição. No cruzamento central, a saída leste leva ao pátio do avião.',

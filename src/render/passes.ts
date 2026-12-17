@@ -4,6 +4,24 @@ import {
 } from 'three'
 import type { Lighting } from './light.ts'
 import type { Quality,World } from '../world/data.ts'
+import { closest, inside } from '../world/geo.ts'
+
+/** A single render target follows the nearest shore. Do not project a reflection
+ * from one water elevation into a different lake seen in the same frame. */
+export function mirrorLevel(w:World,eye:{x:number;y:number;z:number}){
+  const {x,y,z}=eye
+  let best=Infinity,level:number|undefined
+  for(const l of w.lakes){
+    if(y<=l.level+.081||y>=l.level+620)continue
+    const reach=Math.min(580,99+Math.sqrt(l.area)*.48)
+    const lower=Math.hypot(Math.max(0,l.minX-x,x-l.maxX),Math.max(0,l.minZ-z,z-l.maxZ))
+    if(lower>=best||lower>=reach)continue
+    if(!lower&&inside(x,z,l))return l.level
+    const d=closest(x,z,l.xy,true).distance
+    if(d<best&&d<reach){best=d;level=l.level}
+  }
+  return level
+}
 
 function shadowTarget(res:number){
   const depthTexture=new DepthTexture(res,res,UnsignedIntType)
@@ -91,9 +109,13 @@ export class Passes {
     }
     const doA=sun&&near&&this.a.configure(u,center,alt<58?196:416,ultra?3072:high?2048:1024,false)
     const doB=sun&&this.b.configure(u,farCenter,alt>510?4340:alt>210?2820:1500,ultra?4096:high?3072:quality==='medium'?2048:1024,true)
-    const l=w.lakes[0]
-    const visible=items.water.visible&&eye.y>.125&&eye.y<620&&eye.x>l.minX-580&&eye.x<l.maxX+580&&eye.z>l.minZ-580&&eye.z<l.maxZ+580
-    const reflection=visible&&quality!=='low'
+    const plane=items.water.visible&&quality!=='low'?mirrorLevel(w,eye):undefined
+    const reflection=plane!==undefined
+    if(plane===undefined)this.reflectionTime=-1
+    else if(u.uPlane.value!==plane){
+      u.uPlane.value=plane
+      this.dirty=true
+    }
     u.uReflect.value=reflection?1:0
     const moved=eye.distanceToSquared(this.lastEye)>.012||this.lastDirection.distanceToSquared(dir)>.000007
     const doR=reflection && (this.dirty||this.reflectionTime<0||(moved&&time-this.reflectionTime>(high?.029:.086)))
@@ -133,9 +155,13 @@ export class Passes {
       if(doR){
         const cam=this.reflected
         cam.copy(camera)
-        cam.position.y=-eye.y
+        // A little overscan keeps the edge of the reflected tree line in frame
+        // as the normal perturbation displaces samples near the screen boundary.
+        cam.zoom=camera.zoom*.899
+        cam.updateProjectionMatrix()
+        cam.position.y=2*u.uPlane.value-eye.y
         const t=eye.clone().add(dir)
-        t.y=-t.y
+        t.y=2*u.uPlane.value-t.y
         cam.up.set(0,1,0).applyQuaternion(camera.quaternion)
         cam.up.y*=-1
         cam.lookAt(t)

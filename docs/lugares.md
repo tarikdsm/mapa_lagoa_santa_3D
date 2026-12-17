@@ -116,6 +116,14 @@ A [página da orla](https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa
 
 A toalha, os livros e as almofadas representam uma das tardes de leitura, inspiradas pelo [registro do encontro com Alessandra Visentin](https://www.seuevento.net.br/vetornorte-bh/eventos-reais/lagoa-santa---11o-piquenique-literario). A ocorrência de garças na praça foi [documentada pela imprensa local](https://www.em.com.br/gerais/2025/02/7062070-quem-mandou-matar-as-garcas-protesto-em-cidade-mineira-quer-respostas.html). O grupo à beira da água é uma cena ilustrativa. A [garça-branca-grande](https://protecaoanimal.curitiba.pr.gov.br/animais-silvestres-curitiba/vertebrados/aves/garca-branca-grande) serviu de referência para os perfis e a plumagem.
 
+## Lagoa Olhos d’Água e Recanto do Poeta
+
+[Passeio comentado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=olhos&hora=14.3) · [Chegar à academia a pé](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=olhos&trecho=1473&hora=13.7) · [Reflexo no braço oeste](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=espelho&hora=16.1)
+
+A [vistoria da Prefeitura de setembro de 2026, em especial a foto 10](https://www.lagoasanta.mg.gov.br/codema-pautas-reunioes?download=38839%3A2026-10-16-40a-re#page=44) registra o percurso entre árvores, lixeiras de ripas, bancos, iluminação e aparelhos de ginástica. O modelo combina esse registro com o polígono de exercícios do OpenStreetMap. Dá para sair da pista, atravessar o conjunto de equipamentos e chegar aos bancos à beira d’água. A forma dos aparelhos, a pérgola, a distribuição das árvores e as dimensões dos pisos são interpretações.
+
+O [inventário municipal de 2024](https://www.lagoasanta.mg.gov.br/downloads/133-downloads?download=32068:patrimonio-inventariado-tombado-e-registrado-em-lagoa-santa-2024#page=11) inclui a lagoa. A [reportagem do Estado de Minas](https://www.em.com.br/app/noticia/turismo/2023/03/06/interna_turismo%2C1465475/amp.html) orientou a composição do braço oeste, com o espelho d’água, a vegetação e carros entre as árvores da Avenida das Palmeiras. A posição exata do fotógrafo é desconhecida. O reflexo acompanha o ponto de vista e a cota modelada da lagoa em qualidade média ou superior.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

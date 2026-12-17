@@ -107,6 +107,13 @@ export class StreetKit {
         }
       }
       if(r.kind===0&&(r.flags&1)&&r.xy[1]>r.xy[r.xy.length-1])this.avenue(r)
+      if(r.id===30072216){
+        // Cars visible between the trees on Av. das Palmeiras. The individual bays are approximate.
+        for(const [s,c] of [[94,0xe4ded4],[101,0xbb3329],[116,0xcfd3da],[123,0xd7d4c2],[145,0x506070],[162,0x9eafb1],[183,0x31303a]]){
+          const a=offset(along(r.xy,r.distance,s),1.061-r.width*.5)
+          this.add(a,b=>car(b,w,a.x,a.z,-a.dx,-a.dz,c,s))
+        }
+      }
       if(r.kind>2||r.length<18||r.flags&2) continue
       const step=main?35:38
       const count=Math.ceil((r.length-12)/step)
@@ -143,12 +150,14 @@ export class StreetKit {
         }
       }
     }
+    this.olhos()
     this.promenade()
     this.nodes()
   }
   private free(p:XZ,dist:number,skip?:Road) {
     const {w}=this
     if(w.building(p.x,p.z)||w.lake(p.x,p.z))return false
+    if(p.x< -2015&&p.x> -2467&&p.z>318&&p.z<950&&closest(p.x,p.z,w.olhos).distance<1.297)return false
     if(Math.hypot(p.x+250.41,p.z+1698.54)<5)return false
     if(p.x>325&&p.x<335&&Math.abs(p.z-140.5)<5.25)return false
     if(this.poles.near(p.x,p.z,dist).some(k=>Math.hypot(k.x-p.x,k.z-p.z)<dist))return false
@@ -184,6 +193,42 @@ export class StreetKit {
       }else {
         this.add(p,b=>palm(b,p.x,w.terrain.y(p.x,p.z),p.z,6.4+(s%11)*.237,r.id+s))
       }
+    }
+  }
+  private olhos(){
+    const w=this.w,d=lengths(w.olhos)
+    if(!w.olhos.length)return
+    const n=Math.round(d.at(-1)!/24.3),step=d.at(-1)!/n,rng=random(719)
+    for(let i=0;i<n;i++){
+      const s=(i+.071)*step,a=along(w.olhos,d,s)
+      const p=offset(a,-1.554)
+      if(this.free(p,3.1)){
+        this.lamps.push({...a,r:10.37})
+        this.poles.addPoint(p,p.x,p.z)
+        this.add(p,b=>lightPole(place(b,w,{...p,dx:-p.dx,dz:-p.dz}),5.27))
+      }
+      // Precast concrete joints and scattered leaves close to each side.
+      const marks=Array.from({length:11},(_,j)=>along(w.olhos,d,(s+step*j/11)%d.at(-1)!))
+      const leaves=marks.flatMap(q=>{
+        const v=rng()<.52?-1:1
+        return Array.from({length:i>24&&i<42?6:2},()=>{
+          const p=offset(q,(v+rng()*.27-.139)*(1.137+.563*rng()))
+          const angle=rng()*6.28
+          return {...p,x:p.x+p.dx*rng(),z:p.z+p.dz*rng(),dir:angle,c:[0xb18334,0x6d582d,0xb57641,0x94713c][Math.floor(4*rng())]}
+        })
+      })
+      this.add(a,b=>{
+        for(const q of marks){
+          const near=w.road(q.x,q.z,6,true)
+          if(near&&near.road.kind<4&&near.at.distance<near.road.width/2+1.13)continue
+          strip(b,w,q.x,q.z,q.dx,q.dz,.019,2.311,0x756450,.107,Mat.Plain,.658)
+        }
+        for(const t of leaves){
+          const {x,z,c,dir}=t,dx=.089*Math.cos(dir),dz=.089*Math.sin(dir)
+          const y=w.terrain.y(x,z)+(closest(x,z,w.olhos).distance<1.185?.111:.012)
+          b.quad([x+dx,y,z+dz],[x+dz*.37,y+.006,z-dx*.37],[x-dx,y+.016,z-dz],[x-dz*.37,y+.01,z+dx*.37],c)
+        }
+      })
     }
   }
   private promenade() {

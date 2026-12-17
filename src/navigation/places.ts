@@ -64,6 +64,9 @@ export const featured:Place[]=[
   {id:'parquinho',name:'Parquinho de madeira',topic:'Praça do Piquenique Literário',view:{mode:'walk',x:-1177.3,z:-397.153,yaw:25.1,pitch:-4.11,distance:1.72,fov:56}},
   {id:'ponte',name:'Entre as torres',topic:'Parquinho · passarela de madeira',view:{mode:'walk',x:-1175.714,z:-404.864,yaw:101.3,pitch:-17,distance:1.72,fov:68}},
   {id:'garcas',name:'Garças da Lagoa',topic:'Piquenique · beira da água',view:{mode:'walk',x:-1161.045,z:-379.601,yaw:113.68,pitch:-25.18,distance:1.72,fov:48}},
+  {id:'pista',name:'Pista de Olhos d’Água',topic:'Caminhada · Dr. Lund',view:{mode:'walk',x:-2068.735,z:510.595,yaw:313.7,pitch:-3.607,distance:1.72,fov:54.3}},
+  {id:'academia',name:'Academia ao ar livre',topic:'Margem de Olhos d’Água',view:{mode:'walk',x:-2075.661,z:505.659,yaw:277.6,pitch:-6.793,distance:1.72,fov:54}},
+  {id:'espelho',name:'Recanto do Poeta',topic:'Lagoa Olhos d’Água · casario',view:{mode:'walk',x:-2428.61,z:376.31,yaw:109.78,pitch:-2.941,distance:1.72,fov:45.31}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

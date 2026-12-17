@@ -1,6 +1,7 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
 import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
 import { planted } from './landmark-ids.ts'
+import { trailCanopy } from './olhos.ts'
 
 export type Quality = 'low'|'medium'|'high'|'ultra'
 export const styles = ['Casa','Edifício','Comércio','Galpão','Igreja','Instituição','Hotel','Cobertura']
@@ -64,6 +65,7 @@ export class World {
   readonly paving:Paving[]=[]
   readonly circuit:Ring
   readonly olhos:Ring
+  readonly plantings:typeof planted
 
   constructor(readonly meta:Manifest, raw:Packed, heights:Int16Array, hills:Int16Array,
               readonly trees:Uint16Array,readonly panoramas:Panorama[],pavement:Uint16Array){
@@ -113,6 +115,7 @@ export class World {
     this.points=raw.points.map(([kind,x,z,name])=>({kind,x,z,name}))
     this.zones=raw.zones.map(([kind,name,p])=>({kind,name,xy:unpack(p)}))
     for(let i=0;i<trees.length;i+=4) this.forest.addPoint(i,trees[i]*.5-meta.width*.5,trees[i+1]*.5-meta.depth*.5)
+    this.plantings=planted.concat(trailCanopy(this))
     for(let i=0;i<pavement.length;){
       const x=pavement[i++]*256-this.meta.width/2,z=pavement[i++]*256-this.meta.depth/2
       const kind=pavement[i++],vertices=pavement[i++],count=pavement[i++]
@@ -123,7 +126,7 @@ export class World {
     }
   }
   tree(i:number){
-    if(i<0)return planted[-1-i]
+    if(i<0)return this.plantings[-1-i]
     return {x:this.trees[i]*.5-this.meta.width*.5,z:this.trees[i+1]*.5-this.meta.depth*.5,
       height:this.trees[i+2]*.1,seed:this.trees[i+3]}
   }

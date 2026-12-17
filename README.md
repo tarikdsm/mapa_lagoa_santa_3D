@@ -63,6 +63,8 @@ Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a
 
 - [Praça do Piquenique Literário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=piquenique&hora=13.6) · Caminhe entre o pergolado, a roda de leitura, o parquinho e as garças na margem.
 
+- [Lagoa Olhos d’Água](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=olhos&hora=14.3) · academia ao ar livre, pérgola e [braço oeste ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=espelho&hora=16.1).
+
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
 ## Como o modelo foi feito
