@@ -81,6 +81,15 @@ export const featured:Place[]=[
   {id:'dequelagoon',name:'Deque de madeira',topic:'Escada da piscina',view:{mode:'walk',level:'lagoon',x:-1571.888,z:161.506,yaw:290.03,pitch:-9.6,distance:1.72,fov:61.6}},
   {id:'rooftop',name:'Piscina na cobertura',topic:'Nascer do sol a leste',view:{mode:'walk',level:'lagoon',x:-1583.119,z:161.594,yaw:70.224,pitch:-8.82,distance:1.72,fov:61}},
   {id:'janelalagoon',name:'Janela para a Lagoa Central',topic:'Parapeito leste',view:{mode:'walk',level:'lagoon',x:-1562.462,z:152.809,yaw:55.937,pitch:-6.87,distance:1.72,fov:49.9}},
+  {id:'transamerica',name:'Transamerica Lagoa Santa',topic:'MG-010 · 2049',aliases:['Ramada Airport Lagoa Santa','Ramada Hotel','Avenida Acadêmico Nilo Figueiredo 2049'],view:{mode:'walk',x:-1608.859,z:-109.324,yaw:104.67,pitch:14,distance:1.72,fov:55}},
+  {id:'balcao',name:'Recepção do Transamerica',topic:'Balcão e mezanino',view:{mode:'walk',x:-1586.187,z:-104.32,yaw:154.352,pitch:0.4,distance:1.72,fov:61}},
+  {id:'estar',name:'Salão de estar',topic:'Pé-direito duplo',view:{mode:'walk',x:-1582.288,z:-100.736,yaw:353.365,pitch:10.03,distance:1.72,fov:63}},
+  {id:'cafe',name:'Café da manhã',topic:'Restaurante do Transamerica',view:{mode:'walk',x:-1578.534,z:-109.635,yaw:49.276,pitch:-0.8,distance:1.72,fov:62}},
+  {id:'suite',name:'Suíte do Transamerica',topic:'Vista da cama e do armário',view:{mode:'walk',level:'suite',x:-1568.555,z:-89.873,yaw:253.157,pitch:-5.3,distance:1.72,fov:58.12}},
+  {id:'banheira',name:'Janela da suíte',topic:'Banheira e varanda',view:{mode:'walk',level:'suite',x:-1572.493,z:-89.215,yaw:58.175,pitch:-11,distance:1.72,fov:64.65}},
+  {id:'cascata',name:'Piscina do Transamerica',topic:'Cascata de pastilhas',view:{mode:'walk',level:'atlantica',x:-1576.27,z:-98.647,yaw:78.214,pitch:-4.938,distance:1.72,fov:59.61}},
+  {id:'barcobertura',name:'Bar da cobertura',topic:'Pergolado de madeira',view:{mode:'walk',level:'atlantica',x:-1573.021,z:-107.445,yaw:138.535,pitch:-4,distance:1.72,fov:65}},
+  {id:'parapeito',name:'Lagoa vista da cobertura',topic:'Transamerica · sol da manhã',view:{mode:'walk',level:'atlantica',x:-1566.527,z:-93.787,yaw:65.759,pitch:-8,distance:1.72,fov:49}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

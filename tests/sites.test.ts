@@ -20,6 +20,7 @@ import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
+import { transPoint } from '../src/render/sites/atlantica.ts'
 import { primePoint } from '../src/render/sites/lagoon.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { featured } from '../src/navigation/places.ts'
@@ -258,6 +259,37 @@ test('Lagoon Prime, da avenida ao saguão e do elevador à piscina e às mesas d
   assert.equal(s.canStand(a,d,.285,'lagoon'),true)
   assert.equal(s.canStand(a,d,.285,'__proto__'),false)
   assert.ok(Math.abs(s.floor(a,d,'lagoon')-39.671)<1e-4)
+})
+
+test('o Transamerica tem duas saídas distintas, desnível na chegada e três pisos independentes',()=>{
+  const paths:Record<string,number[][][]>={
+    '':[
+      [[0,15],[0,3.7],[0,-6.55],[-2.921,-9.441]],
+      [[0,-6],[2.921,-9.441]],
+      [[0,-6.2],[7.61,-6.233],[8.22,-7.3],[15.5,-7.3]]
+    ],
+    suite:[[[-6.464,-12.57],[-8.901,-13.828],[-9.211,-20.28],[-5.14,-20.43]]],
+    atlantica:[
+      [[1.107,-7.79],[-2.048,-8.2],[-2.178,-18.1],[-2.347,-20.039],[-8.271,-20.118]],
+      [[1.107,-7.79],[6.912,-7.245],[6.92,-17.33],[6.893,-20.08],[11.878,-19.985]],
+      [[-2.347,-20.039],[-8.3,-19.936],[-8.55,-13.12]]
+    ]
+  }
+  for(const [level,legs] of Object.entries(paths)){
+    for(const leg of legs){
+      const path=leg.map(([u,v])=>transPoint(u,v))
+      route(path,.21,level)
+      route(path.reverse(),.21,level)
+    }
+  }
+  const [x,h,z]=transPoint(-8.828,-13.721)
+  assert.equal(s.canStand(x,z),false)
+  assert.ok(Math.abs(s.floor(x,z,'suite')-h-9.391)<.001)
+  assert.ok(Math.abs(s.floor(x,z,'atlantica')-h-14.668)<.001)
+  for(const [u,v,level] of [[1.55,-13.364,'atlantica'],[-6.478,-17.354,'suite'],[-12.341,-14.45,'suite']] as const){
+    const [a,,c]=transPoint(u,v)
+    assert.equal(s.canStand(a,c,.285,level),false)
+  }
 })
 
 test('o elevador liga somente as saídas do mesmo local e funciona nos dois sentidos',()=>{

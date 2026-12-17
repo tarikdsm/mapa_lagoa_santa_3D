@@ -9,6 +9,58 @@ float lampFalloff(vec3 ray, vec3 n, float size){
   float d2=dot(ray,ray);
   return size/(size+d2)*(.22+.78*max(0.,dot(ray,n)*inversesqrt(d2+.006)));
 }
+// The circular lobby receives side light through two storeys. The breakfast
+// room has strip lights in the wood ceiling, the guest room two reading lamps.
+vec3 atlanticaLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
+  vec2 d=p.xz-vec2(-1584.674,-102.993),u=vec2(.25325145,-.96740049),v=vec2(u.y,-u.x);
+  float s=dot(d,u),t=dot(d,v),h=p.y-25.078;
+  bool lobby=abs(s)<6.677&&t> -10.993&&h>=-.006&&h<6.364&&
+       (t<.017||length(vec2(s,t+4.42))<8.05);
+  bool cafe=s>=6.62&&s<17.892&&t<-.988&&t> -10.936&&h>=-.006&&h<3.251;
+  bool suite=s> -13.571&&s< -4.103&&t> -19.333&&t< -11.102&&h>=9.39&&h<12.267;
+  if(!(lobby||cafe||suite))return scene;
+  if(mat==15.)return vec3(1.297,1.154,.887);
+  vec3 a=vec3(dot(n.xz,u),n.y,dot(n.xz,v));
+  vec3 q=vec3(s,h,t),ray;
+  float sky,ambient=1.,spot=0.;
+  if(suite){
+    ray=vec3(s< -8.615?-10.988:-6.234,12.21,t< -15.43?-17.73:-13.13)-q;
+    spot=.66*lampFalloff(vec3(-13.217,10.805,t< -14.45?-16.036:-12.864)-q,a,2.341);
+    sky=smoothstep(11.6,19.145,-t);
+    ambient*=.64+.36*smoothstep(.0,.361,h-9.39+min(min(-4.17-s,s+13.497),-11.13-t));
+    if(h<9.41){
+      vec2 b=max(abs(q.xz+vec2(12.36,14.45))-vec2(1.13,1.085),.0);
+      vec2 r=max(abs(q.xz+vec2(6.226,17.4))-vec2(1.657,1.517),.0);
+      ambient*=.37+.63*smoothstep(.0,.51,min(length(b),length(r)));
+    }
+  }else if(cafe){
+    ray=vec3(clamp(s,7.1,17.436),3.103,clamp(t,-10.56,-6.19))-q;
+    sky=smoothstep(-9.197,-1.,t);
+    spot=.54*lampFalloff(vec3(clamp(s,7.1,17.4),2.62,-10.41)-q,a,1.37);
+    ambient*=.725+.275*smoothstep(.01,.47,h+min(17.706-s,t+10.839));
+  }else{
+    ray=t< -5.02?vec3(sign(s)*3.99,2.95,clamp(t,-10.14,-6.1))-q:
+      (s<0.?vec3(-4.48,2.92,-2.94):vec3(4.163,2.64,-.779))-q;
+    sky=smoothstep(-8.08,3.33,t);
+    spot=.58*lampFalloff(vec3(-3.23,.69,clamp(t,-3.55,.15))-q,a,2.272);
+    if(h<.041){
+      float feet=length(vec2(abs(s-4.163)-1.144,abs(t+.779)-.967));
+      vec2 counter=max(abs(q.xz+vec2(3.668,1.694))-vec2(.377,2.012),.0);
+      ambient*=.371+.629*smoothstep(.01,.659,min(length(counter),max(.0,feet-.271)));
+    }
+  }
+  float light=lampFalloff(ray,a,4.63);
+  if(suite)ambient*=.805+.102*smoothstep(1.77,2.767,q.y-9.391);
+  if(mat==53.)return scene;
+  vec3 fill=vec3(1.,.828,.611)*(.495+.472*light+spot)+uFill*(.424+.464*sky);
+  vec3 base=mat==16.||mat==19.?mix(c,vStyle.rgb,.485):c;
+  vec3 result=base*fill*ambient+.085*scene;
+  if(lobby&&s>3.2)result*=.83+.25*lampFalloff(vec3(6.07,5.974,-1.61)-q,a,6.);
+  if(lobby&&h<1.143&&h>.11&&s< -3.25&&t> -3.7)result+=vec3(.123,.097,.069)*spot;
+  if(mat==43.||mat==39.||mat==53.)result+=vec3(.123,.091,.065)*light;
+  vec3 excess=max(vec3(.0),result-.759);
+  return result-excess+excess/(1.+excess*2.871);
+}
 // Vary the warm edge spots and skylight along the two glass entrance halls.
 vec3 receptionLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   vec2 offset=p.xz-vec2(-1584.9,181.1),u=vec2(-.32910253,-.94429419),v=vec2(u.y,-u.x);

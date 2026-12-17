@@ -102,6 +102,13 @@ export class Site extends Batch {
     }
   }
   post(a:V,r:number){this.access.fence(a,a,r)}
+  /** Closed rectangular plan, with four straight edges and round-off only
+   * from the radius of the visitor. Use for large pieces of furniture. */
+  solid(f:Frame,s:number,t:number,w:number,d:number){
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>f.at(s+i*w/2,0,t+j*d/2))
+    this.access.exclude(corners)
+    for(let i=0;i<4;i++)this.access.fence(corners[i],corners[(i+1)%4],.006)
+  }
   wall(f:Frame,s:number,t:number,width:number,thickness:number){
     this.access.fence(f.at(s-width*.5,0,t),f.at(s+width*.5,0,t),thickness*.5)
   }

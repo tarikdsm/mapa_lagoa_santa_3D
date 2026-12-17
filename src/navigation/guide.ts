@@ -100,6 +100,13 @@ export const guide:Record<string,Chapter>={
     access:'Alameda, bancos, passarela e escorregador',
     source:'https://turismo.lagoasanta.mg.gov.br/index.php/orla-da-lagoa-central/'
   },
+  atlantica:{
+    name:'Transamerica Lagoa Santa',area:'Joana d’Arc · MG-010',stops:['transamerica','balcao','estar','cafe','suite','banheira','cascata','barcobertura','parapeito'],
+    summary:'Entre pela torre de vidro. Ao fundo, o elevador da esquerda leva à suíte e o da direita sobe ao terraço, com uma cascata e vista para a lagoa.',
+    description:'O antigo Ramada tem duas fileiras de varandas de cada lado da entrada. As fotos do hotel orientaram a curva da fachada, o salão de pé-direito duplo e o perfil da piscina. As cotas, a distribuição da suíte e as conexões internas são estimadas. Toque no botão do elevador ou pressione X.',
+    access:'Interiores virtuais de um hotel privado',
+    source:'https://www.letsatlantica.com.br/hotel/transamerica-lagoa-santa'
+  },
   lagoon:{
     name:'Lagoon Prime Hotel',area:'Joana d’Arc · MG-010',stops:['lagoon','saguao','relogios','mesaslagoon','dequelagoon','rooftop','janelalagoon'],
     summary:'Entre pela marquise de vidro. Vire à esquerda perto dos relógios e pegue o elevador para o terraço. Suba ao deque e olhe para a lagoa ao amanhecer.',

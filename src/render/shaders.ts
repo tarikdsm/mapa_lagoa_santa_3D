@@ -307,6 +307,7 @@ void main(){
     if(seed>.804)inside+=vec3(.681,.427,.193)*(1.-uDay);
     outRgb=(.672+.24*fres)*view*(c*.481+.625)+inside;
   }
+  if(abs(vPos.x+1573.)<30.&&abs(vPos.z+104.)<33.)outRgb=atlanticaLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1574.)<15.&&abs(vPos.z-184.)<15.)outRgb=receptionLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1370.)<53.&&abs(vPos.z+193.)<45.)outRgb=hotelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+593.)<8.&&abs(vPos.z+1628.)<8.)outRgb=museumLight(vPos,n,m,c,outRgb);

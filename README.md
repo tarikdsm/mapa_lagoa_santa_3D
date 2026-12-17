@@ -71,6 +71,8 @@ Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a
 
 - [Lagoon Prime Hotel](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=lagoon&hora=15.5) · [Saguão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=saguao) · [Amanhecer na cobertura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=rooftop&hora=6.6)
 
+- [Transamerica](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=transamerica&hora=14.4) · Atravesse a torre de vidro, visite a [suíte](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=suite) e acompanhe o nascer do sol na [cobertura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=parapeito&hora=7.4).
+
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 
 ## Como o modelo foi feito
