@@ -1,7 +1,7 @@
 import { heading,button,streetUrl } from './inspect.ts'
 import { repository } from '../navigation/links.ts'
 
-export function controls(){
+export function controls(controller=false){
   const actions=[
     ['Girar a câmera','Arraste com o mouse'],
     ['Mover a vista lateralmente','Botão direito + arraste'],
@@ -11,6 +11,8 @@ export function controls(){
     ['Descer e subir no voo','Q|E'],
     ['Pular a pé ou pausar o passeio','Espaço'],
     ['Órbita, voo e caminhada','1|2|3'],
+    ['Usar elevador diante da porta','X'],
+    ['Ativar ou desativar controle','U'],
     ['Roteiro pela cidade','J'],
     ['Vista anterior e próxima no roteiro','PageUp|PageDown'],
     ['Pausar ou retomar a visita automática','K'],
@@ -26,7 +28,9 @@ export function controls(){
     <h3>Mouse e teclado</h3>`+
     actions.map(([t,k])=>`<div class="detail"><span>${t}</span><b>${k.length>12&&!k.includes('|')?k:k.split('|').map(x=>`<kbd>${x}</kbd>`).join('')}</b></div>`).join('')+`
     <h3>Celular e controle</h3>
-    <p>Use dois dedos para aproximar e mover o mapa. Para voar ou andar, arraste no canto inferior esquerdo para se deslocar e no lado direito para olhar. Com um controle padrão, use os dois analógicos, os gatilhos para mudar a altura, A para pular e Y para trocar de modo.</p>
+    <p>Use dois dedos para aproximar e mover o mapa. Para voar ou andar, arraste no canto inferior esquerdo para se deslocar e no lado direito para olhar.</p>
+    <p>Para usar um controle padrão, ative-o com U e solte os botões e analógicos. Use os analógicos para andar e olhar, os gatilhos para mudar a altura, A para pular, X para usar o elevador e Y para trocar de modo.</p>
+    <div class="row action">${button('controller','detail',controller?'Desativar controle':'Ativar controle')}</div>
     <h3>O que é estimado</h3>
     <p>O relevo de origem tem cerca de 30 m de resolução. As alturas são em grande parte estimadas por satélite. O mobiliário e as fachadas são interpretações visuais. A simulação é destinada a exploração e jogos.</p>
     <div class="row action">${button('share','share','Copiar link desta vista')}</div>

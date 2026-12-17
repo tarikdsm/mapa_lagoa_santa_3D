@@ -27,7 +27,7 @@ const layers:[Layer|'contours',string,string][]=[
 const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
   KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
-  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share',KeyX:'lift'}
+  Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share',KeyX:'lift',KeyU:'controller'}
 type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'|'library'|'story'
 const tips={
   orbit:'Arraste para girar  ·  Role para aproximar  ·  Clique para inspecionar',
@@ -418,7 +418,14 @@ export class Explorer {
       case 'layers':this.layerPanel();break
       case 'satellite':case 'model':city.setSatellite(cmd==='satellite');this.layerPanel(true);break
       case 'quality':this.quality=arg as Quality;this.resize();this.layerPanel(true);break
-      case 'help':this.open('help',controls());break
+      case 'controller':{
+        this.input.controller=!this.input.controller
+        this.input.reset()
+        if(this.panel==='help')this.close()
+        this.note(this.input.controller?'Controle ativado · solte os comandos para começar':'Controle desativado')
+        break
+      }
+      case 'help':this.open('help',controls(this.input.controller));break
       case 'credits':this.open('credits',credits());break
       case 'measure':i.path=[];this.measurePanel();break
       case 'undo':i.path.pop();this.measurePanel(true);break

@@ -11,6 +11,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Órbita, voo e caminhada | 1, 2 e 3 |
 | Olhar e aproximar | Arrastar e girar a roda do mouse |
 | Mover, acelerar, subir e descer em voo | W A S D, Shift, E e Q |
+| Ativar ou desativar o controle de jogos | U, depois solte os botões e analógicos |
 | Usar o elevador perto de uma porta sinalizada | X ou botão na tela |
 | Roteiro pela cidade | J, Page Up e Page Down para mudar de vista, K para pausar ou continuar |
 | Passeios nas duas lagoas | P, escolha o percurso pelo nome e use espaço para pausar |

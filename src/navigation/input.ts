@@ -12,7 +12,10 @@ export class Input {
   readonly keys=new Set<string>()
   readonly pointers=new Map<number,Pointer>()
   private multi=false
-  private controller=false
+  // A connected controller may be in use by another game. Enable input
+  // explicitly per page, then require neutral on entry and after losing focus.
+  controller=false
+  private padReady=false
   private joystick={x:0,z:0}
   private enabled=true
   private lastPad:boolean[]=[]
@@ -92,7 +95,7 @@ export class Input {
     canvas.addEventListener('pointerup',release)
     canvas.addEventListener('pointercancel',release)
     canvas.addEventListener('lostpointercapture',release)
-    window.addEventListener('gamepadconnected',()=>this.controller=true)
+    window.addEventListener('gamepaddisconnected',()=>{this.padReady=false})
   }
   private translate(dx:number,dy:number){
     const n=this.nav,d=n.mode==='orbit'?n.radius:Math.max(9,n.altitude)
@@ -107,6 +110,7 @@ export class Input {
   }
   reset(){
     this.keys.clear();this.pointers.clear();this.joystick={x:0,z:0}
+    this.padReady=false;this.lastPad=[]
     this.canvas.classList.remove('held')
     const k=document.getElementById('stick')
     if(k)k.hidden=true
@@ -124,15 +128,22 @@ export class Input {
     c.yaw=k('ArrowRight')-k('ArrowLeft')
     c.pitch=k('ArrowUp')-k('ArrowDown')
     c.boost=!!(k('ShiftLeft')||k('ShiftRight'))
-    if(this.controller&&this.enabled){
+    if(this.controller&&this.enabled&&!document.hidden&&document.hasFocus()){
       const pad=navigator.getGamepads?.().find(p=>p?.mapping==='standard')
-      if(pad){
+      if(!pad){this.padReady=false;return c}
+      if(!this.padReady){
+        this.padReady=pad.axes.slice(0,4).every(v=>dead(v)===0)&&!pad.buttons.some(v=>v.pressed||v.value>.15)
+        this.lastPad=[]
+        return c
+      }
+      if(pad.connected){
         const hit=(i:number)=>!!pad.buttons[i]?.pressed
         c.side+=dead(pad.axes[0]||0);c.forward-=dead(pad.axes[1]||0)
         c.yaw+=dead(pad.axes[2]||0);c.pitch-=dead(pad.axes[3]||0)
-        c.up+=(pad.buttons[7]?.value||0)-(pad.buttons[6]?.value||0)
+        c.up+=dead(pad.buttons[7]?.value||0)-dead(pad.buttons[6]?.value||0)
         c.boost||=hit(4)||hit(5)
         if(hit(0)&&!this.lastPad[0])this.nav.jump()
+        if(hit(2)&&!this.lastPad[2])this.command('KeyX')
         if(hit(3)&&!this.lastPad[3])this.command('KeyV')
         this.lastPad=pad.buttons.map(b=>b.pressed)
       }

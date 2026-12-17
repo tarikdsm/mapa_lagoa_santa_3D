@@ -21,6 +21,14 @@ try{
     if(m.type()==='error')problems.push(m.text().slice(0,130))
   })
   page.on('pageerror',e=>{console.error(e.message,e.stack?.slice(0,360));problems.push(e.message)})
+  if(mode==='lifts'||mode==='all'){
+    // A controller already in use elsewhere must never change the linked camera.
+    await page.addInitScript(()=>{
+      const pad={mapping:'standard',connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]}
+      pad.buttons[3].pressed=true
+      Object.defineProperty(navigator,'getGamepads',{value:()=>[pad,null]})
+    })
+  }
   const requests=[]
   if(url.protocol==='file:')await page.route(/^https?:/,async r=>{requests.push(r.request().url());await r.abort()})
   const delay=ms=>page.waitForTimeout(ms)
@@ -46,6 +54,18 @@ try{
   console.log('Inicial',await coords())
   await snap('inicio')
   if(mode==='lifts'||mode==='all'){
+    await page.evaluate(()=>window.dispatchEvent(new Event('gamepadconnected')))
+    await delay(240)
+    assert.equal((await coords())[0],'orbit')
+    await page.keyboard.press('u')
+    await delay(250)
+    assert.equal((await coords())[0],'orbit')
+    await page.evaluate(()=>navigator.getGamepads()[0].buttons[3].pressed=false)
+    await delay(270)
+    await page.evaluate(()=>navigator.getGamepads()[0].buttons[3].pressed=true)
+    await page.waitForFunction(()=>window.lsTest.nav.mode==='fly',null,{timeout:5000})
+    await page.keyboard.press('u')
+    assert.equal(await page.evaluate(()=>window.lsTest.input.controller),false)
     const count=await page.evaluate(()=>window.lsTest.nav.survey.access.lifts.length)
     assert.ok(count>=4)
     for(let i=0;i<count;i++){
