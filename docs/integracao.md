@@ -8,7 +8,7 @@ Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/Th
 
 ## Usar com um projeto existente
 
-Instale o pacote local com `npm install ./lagoa-santa-3d-0.4.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.4.1.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
 
 ```ts
 import * as THREE from 'three'
@@ -20,7 +20,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuff
 renderer.setSize(innerWidth, innerHeight)
 document.body.appendChild(renderer.domElement)
 
-const city = await createLagoaSanta({ base: '/lagoa/', hour: 13.8 })
+const city = await createLagoaSanta({ base: '/lagoa/', hour: 13.8, maxTextureSize: renderer.capabilities.maxTextureSize })
 scene.add(city.root)
 const survey = new Survey(city.world)
 const target = city.world.coords.fromGPS(-19.651771, -43.9077683)
@@ -43,7 +43,7 @@ const mesh = collisionTile(city.world, tile)
 console.log(mesh.positions, mesh.indices, mesh.ranges)
 ```
 
-No código atual da branch principal, passe `maxTextureSize: renderer.capabilities.maxTextureSize` nas opções de `createLagoaSanta` para adequar as imagens ao limite da placa. A textura de solo e a vista orbital continuam cobrindo a mesma extensão projetada. O visualizador já faz esse ajuste. A versão 0.4.0 corresponde à API anterior.
+A partir da versão 0.4.1, `maxTextureSize` permite adequar as imagens ao limite da placa. A textura de solo e a vista orbital continuam cobrindo a mesma extensão projetada. O visualizador já faz esse ajuste.
 
 As malhas estáticas de `sites(world).models` contêm coordenadas `Float64Array`, UVs `Float32Array`, cores e materiais `Uint8Array` e índices `Uint16Array` ou `Uint32Array`. Leia esses buffers como dados compartilhados. Para editar em outro projeto, copie-os primeiro. A preparação da câmera reordena uma cópia dos índices para deixar de desenhar ornamentos pequenos a distância. Consulte `survey.landmark` para obter o índice da face na malha completa.
 

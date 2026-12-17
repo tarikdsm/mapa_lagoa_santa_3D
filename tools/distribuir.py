@@ -1,6 +1,7 @@
 """Build checked, self-contained ZIPs for a version of Lagoa Santa em 3D."""
 import hashlib
 import json
+import sys
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -57,6 +58,8 @@ if __name__ == '__main__':
         archive('GLB', 'Importe GLB/Lagoa-Santa.glb em um editor 3D. Consulte GLB/cena.json.',
                 [OUT / 'GLB' / 'Lagoa-Santa.glb', OUT / 'GLB' / 'cena.json']),
     ]
+    if '--filme' in sys.argv:
+        items.append(DEST / 'Lagoa-Santa-90s.mp4')
     with (DEST / 'SHA256SUMS.txt').open('w', encoding='ascii', newline='\n') as sums:
         for file in sorted(items):
             with file.open('rb') as source:

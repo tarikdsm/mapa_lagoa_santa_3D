@@ -25,7 +25,12 @@ function error(e:unknown){
   loading.classList.remove('done')
   const tip=el('problem')
   tip.hidden=false
-  tip.textContent=(e instanceof Error?e.message:String(e))+' · Use a versão portátil, ou abra pelo iniciador local em um navegador com WebGL 2.'
+  tip.textContent=(e instanceof Error?e.message:String(e))+' · Use a versão portátil ou abra pelo iniciador local em um navegador com WebGL 2.'
+  const video=document.createElement('a')
+  video.href='https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/download/v0.4.1/Lagoa-Santa-90s.mp4'
+  video.textContent='Baixar o passeio em vídeo · 97 MB'
+  video.target='_blank';video.rel='noopener'
+  tip.append(document.createElement('br'),video)
 }
 
 async function start(){

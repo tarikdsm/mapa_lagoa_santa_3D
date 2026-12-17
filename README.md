@@ -32,7 +32,7 @@ Em **Roteiro**, escolha **Filme de 90 s**. O botão **Explorar aqui** deixa voc�
 
 [Abrir a apresentação](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1) · [Cúpula da Matriz](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1&segundo=29&pausa=1) · [MG-010](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1&segundo=47&pausa=1) · [Terraço do Lagoon Prime](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?filme=1&segundo=83&pausa=1)
 
-A apresentação é renderizada ao vivo. Para criar o MP4 localmente, use `npm run filme` com o FFmpeg disponível no PATH. O vídeo inclui sete segundos adicionais de créditos. Para gerar apenas os quadros de conferência, use `node tools/filme.mjs --prova`.
+[Baixar em MP4 · Full HD, sem áudio, 97 MiB](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/download/v0.4.1/Lagoa-Santa-90s.mp4). A apresentação interativa é renderizada ao vivo. Para criar o MP4 localmente, use `npm run filme` com o FFmpeg disponível no PATH. O vídeo inclui sete segundos adicionais de créditos. Para gerar apenas os quadros de conferência, use `node tools/filme.mjs --prova`.
 
 ## Passeios contínuos
 
