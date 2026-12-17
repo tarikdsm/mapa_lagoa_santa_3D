@@ -97,11 +97,15 @@ export class Explorer {
       else if(t.dataset.layer)city.setLayer(t.dataset.layer as Layer,t.checked)
     })
     const ride=el<HTMLSelectElement>('ride')
-    for(const {id,name} of nav.rides)ride.add(new Option(name,id))
+    for(const [walk,title] of [[false,'Voltas nas lagoas'],[true,'Caminhadas guiadas']] as const){
+      const group=document.createElement('optgroup')
+      group.label=title
+      for(const r of nav.rides)if(!!r.walk===walk)group.append(new Option(r.name,r.id))
+      ride.append(group)
+    }
     ride.onchange=()=>{nav.startRide(ride.value);ride.blur()}
     el<HTMLInputElement>('seek').oninput=e=>{
-      nav.tourPosition=Number((e.target as HTMLInputElement).value)/1000*nav.length
-      nav.tour(0,true)
+      nav.seek(Number((e.target as HTMLInputElement).value)/1000*nav.length)
     }
     const params=new URLSearchParams(location.search)
     const state=loadLocation(params,w)
@@ -116,7 +120,7 @@ export class Explorer {
       }else{
         nav.startRide(state.ride)
         nav.paused=state.paused
-        nav.tourPosition=(state.along??nav.tourPosition)%nav.length
+        nav.seek(state.along??nav.tourPosition)
         if(state.speed!==undefined&&[.5,1,2,4].includes(state.speed))nav.speed=state.speed
         nav.tour(0,true)
       }
@@ -454,7 +458,7 @@ export class Explorer {
         if(document.fullscreenElement)void document.exitFullscreen()
         else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>this.note('Tela cheia indisponível neste navegador.'))
         break
-      case 'pause':nav.paused=!nav.paused;break
+      case 'pause':nav.togglePause();break
       case 'stop':nav.setMode(nav.ride.onFoot?'walk':'fly');break
       case 'speed':nav.speed=nav.speed>=4?.5:nav.speed*2;break
       case 'photo':void this.photo(0);break
@@ -508,7 +512,11 @@ export class Explorer {
       el('speed').textContent=String(nav.speed).replace('.',',')+'×'
       const select=el<HTMLSelectElement>('ride')
       if(select.value!==nav.ride.id&&document.activeElement!==select)select.value=nav.ride.id
-      el('road-distance').textContent=num(nav.tourPosition/1000,2)+' / '+num(nav.length/1000,2)+' km'
+      const label=nav.finished?'Recomeçar a caminhada':nav.paused?'Continuar o passeio':'Pausar o passeio'
+      el('pause').title=label
+      el('pause').setAttribute('aria-label',label)
+      el('road-distance').textContent=nav.ride.walk?num(nav.tourPosition,1)+' / '+num(nav.length,1)+' m':
+        num(nav.tourPosition/1000,2)+' / '+num(nav.length/1000,2)+' km'
       el<HTMLInputElement>('seek').value=String(Math.round(1000*nav.tourPosition/nav.length))
     }
     if(nav.mode==='photo')el('compare').textContent=nav.comparing?'Voltar à foto':'Comparar em 3D'

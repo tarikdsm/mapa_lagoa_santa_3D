@@ -72,6 +72,12 @@ A biblioteca expõe `featured`, `itinerary`, `guide` e `nearestStop`. Para posic
 
 O GLB contém câmeras de perspectiva no grupo **Câmeras**. Cada nó traz `id`, `key`, `order`, `mode`, `access`, `link` e `source` em `extras`. O arquivo `GLB/cena.json` e a lista `GIS/vistas.json` guardam as mesmas poses, com posição local `eye`, rotação em quaternion na ordem XYZW e campo de visão vertical em graus. As câmeras olham no sentido do eixo −Z local. A camada `vistas` do GeoPackage e o arquivo `vistas.geojson` contêm os pontos visitados. Em órbita, esse ponto é o foco, enquanto `camera_E`, `camera_N` e `camera_H` dão a posição do observador. A ordem 0 identifica uma vista fora da sequência automática.
 
+### Caminhadas contínuas
+
+`circuits(world)` retorna os circuitos das orlas e os trajetos guiados. Em cada `Ride`, `path` e `distance` descrevem a linha horizontal no sistema local e a sua distância acumulada em metros. Nos trajetos com `walk`, use `walkPose(ride, survey, metros)` para obter a posição dos olhos e a orientação `yaw, pitch` em radianos. O piso, as curvas e as rotações do olhar podem ser examinados sem WebGL.
+
+Para reproduzir uma caminhada, use `nav.startRide('matriz')`, atualize com `nav.update(dt, neutral)` e controle com `nav.seek(metros)` ou `nav.togglePause()`. `nav.finished` sinaliza o fim de um trajeto aberto. Os circuitos das lagoas se repetem. A troca `nav.setMode('walk')` conserva o piso elevado. Os parâmetros `trilha`, `trecho` e `pausa` permitem abrir uma etapa pelo link público.
+
 ## Ciclo de vida
 
 Use `city.update(segundos, camera.position, qualidade)` com `low`, `medium`, `high` ou `ultra`, seguido de `city.prepare(renderer,camera)` para sombras e reflexos. A raiz deve ficar sem rotação, escala ou deslocamento. Use uma PerspectiveCamera sem transformação herdada. `city.setWeather(tempestade, noite)` aceita valores de 0 a 1. `city.setHour(horaDecimal)` simula a iluminação diurna. `city.setContours(true)` exibe isolinhas. Ao sair, pare o ciclo e chame `city.dispose()`. Libere também a física criada pela aplicação hospedeira.

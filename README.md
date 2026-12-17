@@ -14,7 +14,7 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Ativar ou desativar o controle de jogos | U, depois solte os botões e analógicos |
 | Usar o elevador perto de uma porta sinalizada | X ou botão na tela |
 | Roteiro pela cidade | J, Page Up e Page Down para mudar de vista, K para pausar ou continuar |
-| Passeios nas duas lagoas | P, escolha o percurso pelo nome e use espaço para pausar |
+| Passeios na orla e caminhadas pelos pontos de interesse | P, escolha o percurso pelo nome e use espaço para pausar |
 | Procurar um lugar ou par de coordenadas | / |
 | Abrir mapa, camadas e hora do dia | M, L e T |
 | Consultar terreno e edifícios | Clique sobre o mapa 3D |
@@ -33,6 +33,29 @@ Mapa 3D navegável de Lagoa Santa, Minas Gerais. O recorte de 8,960 × 5,376 km 
 | Lagoa Olhos d’Água | [Pista · 1,92 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=olhos&hora=14.5) | [Recanto do Poeta](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=recanto&hora=15.2) |
 
 Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a velocidade de 0,5× a 4×. Ao apertar W ou sair da caminhada automática, você continua a pé no mesmo lugar. A tecla C copia um link que preserva a posição, os ângulos, o circuito, a velocidade e a pausa.
+
+### Caminhadas guiadas
+
+Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e retomar, arraste para olhar em outra direção e assuma a caminhada com **W**. No fim, a câmera fica onde chegou. O botão de reprodução reinicia o percurso. Os tempos são aproximados a 1×.
+
+| Passeio | Distância horizontal | Tempo |
+| --- | ---: | ---: |
+| [Capela do Rosário · do portão ao altar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rosario&hora=10.3) | 35 m | 28 s |
+| [Matriz · escadaria, cúpula e presbitério](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=matriz&hora=10.8) | 45 m | 36 s |
+| [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
+| [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
+| [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
+| [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
+| [Boeing 737 · escada e cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ppsma&hora=15.47) | 27 m | 28 s |
+| [Iate Clube · píer do Joá](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=iate&hora=14.4) | 145 m | 82 s |
+| [Praça Felipe Rodrigues · travessia até o píer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=felipe&hora=10.67) | 134 m | 72 s |
+| [Parque Girassol · jardim e brinquedos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=girassol&hora=14.06) | 63 m | 46 s |
+| [UAIffel · pelos arcos e pelo terraço vizinho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=uaiffel&hora=16.1) | 80 m | 59 s |
+| [Praça do Piquenique · pela passarela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=piquenique&hora=14.1) | 80 m | 55 s |
+| [Lagoa Olhos d’Água · academia até a margem](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=academia&hora=15.47) | 27 m | 22 s |
+| [eSuites · da rua à piscina](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=esuites&hora=11.5) | 81 m | 53 s |
+| [Lagoon Prime · deque superior](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lagoon&hora=7.2) | 36 m | 28 s |
+| [Transamerica · da cascata ao mirante](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=atlantica&hora=8.55) | 21 m | 20 s |
 
 ## Lugares para conhecer
 

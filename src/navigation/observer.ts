@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Vector3 } from 'three'
 import { along, clamp, closest, lerpAngle, mix, rad, type XZ } from '../world/geo.ts'
+import { advance, walkPose } from './walk.ts'
 import { circuits, type Ride } from './rides.ts'
 import type { World } from '../world/data.ts'
 import { Survey } from '../world/survey.ts'
@@ -180,16 +181,40 @@ export class Observer {
     const {x,z}=at??this.looking
     this.ride=this.rides.find(q=>q.id===id)??this.rides[0]
     const k=closest(x,z,this.ride.path)
-    this.tourPosition=k.distance<(this.ride.onFoot?48:265)?k.at:this.ride.start
+    this.tourPosition=this.ride.walk?0:k.distance<(this.ride.onFoot?48:265)?k.at:this.ride.start
     this.rideYaw=0;this.ridePitch=0
     this.paused=false
-    this.level=''
+    this.level=this.ride.walk?.level??''
     this.mode='tour'
     this.fov(this.ride.onFoot?66:60)
     this.tour(0,true)
   }
+  get finished(){return !!this.ride.walk&&this.tourPosition>=this.length-.00051}
+  togglePause(){
+    if(this.finished){
+      this.tourPosition=0
+      this.rideYaw=this.ridePitch=0
+      this.paused=false
+      this.tour(0,true)
+    }else this.paused=!this.paused
+  }
+  seek(metres:number){
+    this.tourPosition=this.ride.walk?clamp(metres,0,this.length):wrap(metres,this.length)
+    if(this.finished){this.tourPosition=this.length;this.paused=true}
+    this.tour(0,true)
+  }
   tour(dt:number,snap=false){
-    const foot=this.ride.onFoot
+    const {walk,onFoot:foot}=this.ride
+    if(walk){
+      if(!this.paused)this.tourPosition=advance(walk,this.tourPosition,dt*this.speed,this.length)
+      if(this.finished)this.paused=true
+      const p=walkPose(this.ride,this.survey,this.tourPosition)
+      this.eye.set(p.x,p.y,p.z)
+      this.yaw=p.yaw+this.rideYaw
+      this.pitch=p.pitch+this.ridePitch
+      this.apply()
+      return
+    }
     if(!this.paused)this.tourPosition=wrap(this.tourPosition+dt*(foot?2.1:15.6)*this.speed,this.length)
     const at=(s:number)=>along(this.ride.path,this.track,wrap(this.tourPosition+s,this.length))
     const here=at(0)
@@ -282,7 +307,7 @@ export class Observer {
   }
   jump(){
     if(this.mode==='walk'&&this.jumpHeight<.002)this.jumpSpeed=4.42
-    else if(this.mode==='tour')this.paused=!this.paused
+    else if(this.mode==='tour')this.togglePause()
   }
   private step(dx:number,dz:number,dt:number){
     const {eye:p,survey:s}=this

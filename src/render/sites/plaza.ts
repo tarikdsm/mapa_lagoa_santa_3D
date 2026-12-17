@@ -23,14 +23,17 @@ export function platform(b:Site,f:Frame,path:Pair[],level:number,depth:number,
 
 /** One-sided curved tread, with solid riser on the exposed edge. */
 export function ringStep(b:Site,f:Frame,start:number,end:number,inner:number,outer:number,y:number,rise:number,
-                          c:number,m:number=Mat.Stone,face:'in'|'out'='out',walk=true){
-  const steps=Math.max(3,Math.ceil((end-start)*outer/.428))
+                          c:number,m:number=Mat.Stone,face:'in'|'out'='out',walk=true,
+                          steps=Math.max(4,Math.ceil((end-start)*12.5/.418)),outerStart=start,outerEnd=end){
+  // Common angular stations on each shared rim avoid hairline gaps between
+  // consecutive rows. A constant-width aisle needs different angles at its ends.
   const at=(a:number,r:number,h=y)=>f.at(Math.sin(a)*r,h,Math.cos(a)*r)
   for(let i=0;i<steps;i++){
-    const a=start+(end-start)*i/steps,d=start+(end-start)*(i+1)/steps
-    const r=face==='out'?outer:inner
+    const u=start+(end-start)*i/steps,v=start+(end-start)*(i+1)/steps
+    const p=outerStart+(outerEnd-outerStart)*i/steps,q=outerStart+(outerEnd-outerStart)*(i+1)/steps
+    const [a,d,r]=face==='out'?[p,q,outer]:[u,v,inner]
     const l=(a+d)*.5
-    const A=at(a,inner),B=at(d,inner),C=at(d,outer),D=at(a,outer)
+    const A=at(u,inner),B=at(v,inner),C=at(q,outer),D=at(p,outer)
     b.quad(A,B,C,D,c,m,(d-a)*outer,outer-inner,a*outer,inner)
     if(walk){b.access.triangle(A,B,C);b.access.triangle(A,C,D)}
     b.quad(at(a,r,y-rise),at(d,r,y-rise),at(d,r),at(a,r),tint(c,.865),m,(d-a)*r,rise,a*r,y-rise)

@@ -40,13 +40,13 @@ function court(b:Site,f:Frame){
   // The central treads are lower than the side platforms.
   for(let j=0;j<11;j++){
     const y=-(j+1)*.176
-    b.slab(f,0,y,17.139+j*.339,10.846,.368,.351,0xb8ab99,Mat.Stone)
+    b.slab(f,0,y,17.139+j*.339,10.846,.397,.351,0xb8ab99,Mat.Stone)
     f.box(0,y-.032,17.313+j*.339,10.849,.042,.053,0x58534d)
   }
   b.slab(f,0,-2.112,23.313,19.992,5.318,1.962,0xc0b5a4,Mat.Stone)
   for(let j=0;j<6;j++){
     const y=-2.112-(j+1)*.1615
-    b.slab(f,0,y,26.154+j*.325,8.916,.361,.606,limestone,Mat.Marble)
+    b.slab(f,0,y,26.154+j*.325,8.916,.379,.606,limestone,Mat.Marble)
     f.box(0,y-.037,26.33+j*.325,8.932,.055,.029,0x7c7062)
   }
   for(const side of [-1,1]){

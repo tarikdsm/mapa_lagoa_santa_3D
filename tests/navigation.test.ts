@@ -122,8 +122,9 @@ test('margens, ilhas e perfis respeitam o plano da água',()=>{
 
 test('voltas a pé pelas duas lagoas seguem o pavimento, com câmeras e links retomáveis',()=>{
   const nav=new Observer(w)
-  assert.deepEqual(nav.rides.map(t=>t.id),['central','calcada','olhos','recanto'])
-  for(const ride of nav.rides){
+  const loops=nav.rides.filter(t=>!t.walk)
+  assert.deepEqual(loops.map(t=>t.id),['central','calcada','olhos','recanto'])
+  for(const ride of loops){
     nav.startRide(ride.id)
     nav.tourPosition=36.738
     nav.tour(0,true)
@@ -151,6 +152,64 @@ test('voltas a pé pelas duas lagoas seguem o pavimento, com câmeras e links re
   }
   nav.startRide('fora')
   assert.equal(nav.ride.id,'central')
+})
+
+test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto permitem caminhar livremente',()=>{
+  const nav=new Observer(w)
+  const walks=nav.rides.filter(t=>t.walk)
+  assert.ok(walks.length>=16)
+  assert.equal(new Set(nav.rides.map(r=>r.id)).size,nav.rides.length)
+  for(const ride of walks){
+    nav.startRide(ride.id)
+    assert.equal(nav.tourPosition,0)
+    assert.ok(itinerary.some(p=>p.key===ride.walk!.site))
+    assert.ok(ride.length>=10&&ride.length<500)
+    const {level}=ride.walk!
+    // 5 mm spacing catches seams at portals and between curved treads that a
+    // character advancing in 10 cm increments can skip altogether.
+    let prev=nav.eye.y-1.72
+    for(let i=0;i<=Math.ceil(ride.length/.005);i++){
+      const d=Math.min(ride.length,i*.005)
+      const {x,z}=along(ride.path,ride.distance,d)
+      const floor=nav.survey.floor(x,z,level)
+      if(!nav.survey.canStand(x,z,.285,level)||Math.abs(prev-floor)>.251)
+        assert.fail(ride.id+' a '+d.toFixed(3)+' m, salto de '+(floor-prev).toFixed(3))
+      prev=floor
+    }
+    nav.seek(ride.length*.635)
+    nav.togglePause()
+    const pos=nav.eye.clone(),angle=nav.yaw
+    nav.tour(.08)
+    assert.ok(nav.eye.distanceTo(pos)<1e-5)
+    const params=new URL(shareLocation(nav,11.05)).searchParams
+    const link=loadLocation(params,w)
+    assert.ok(link.tour&&link.ride===ride.id&&link.paused)
+    nav.startRide(link.ride)
+    nav.seek(link.along!)
+    assert.ok(nav.eye.distanceTo(pos)<.0025)
+    assert.ok(Math.abs(nav.yaw-angle)<.015)
+    nav.seek(0)
+    let t=0
+    while(t++<4800&&!nav.finished){
+      const prev=nav.eye.clone(),a=nav.yaw,p=nav.pitch
+      nav.tour(.05)
+      assert.ok(nav.eye.distanceTo(prev)<.219,ride.id)
+      assert.ok(Math.hypot(nav.pitch-p,nav.yaw-a)<.081,ride.id)
+      assert.ok(Math.abs(nav.altitude-1.72)<.121)
+    }
+    assert.ok(nav.finished&&nav.paused,ride.id)
+    const end=nav.eye.clone()
+    nav.tour(.043)
+    assert.ok(nav.eye.distanceTo(end)<1e-6)
+    nav.jump()
+    assert.ok(nav.tourPosition===0&&!nav.paused)
+    nav.seek(ride.length*.621)
+    const eye=nav.eye.clone()
+    nav.update(.016,{...neutral,forward:1})
+    assert.equal(nav.mode,'walk')
+    assert.equal(nav.level,level)
+    assert.ok(nav.eye.distanceTo(eye)<.189)
+  }
 })
 
 test('orla completa sem trechos submersos, circuito fechado e passeio contínuo',()=>{

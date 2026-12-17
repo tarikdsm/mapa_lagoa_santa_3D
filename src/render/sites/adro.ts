@@ -55,6 +55,9 @@ export function chapelYard(b:Site,f:Frame){
     fence(b,f,v,u)
   }
   fence(b,f,a,[-1.935,6]);fence(b,f,[-3.87,6],d)
+  // The timber floor ends at t=.0215. A narrow stone threshold spans the
+  // joint with the first chord of the curved tread at t=.043.
+  b.slab(f,0,.004,.022,2.144,.163,.078,stone,Mat.Stone)
   // Two curved treads and a half-round doorstep.
   for(let i=0;i<3;i++){
     const r=1.622-.176*i

@@ -65,7 +65,7 @@ function balcony(b:Site,f:Frame){
   // The steps and slide are collision faces, not a trigger to switch cameras.
   for(let j=0;j<6;j++){
     const z=2.277-j*.277
-    b.slab(f,3.616,.19*(j+1),z,1.093,.281,.067,tint(log,.96+(j%2)*.048),Mat.Wood)
+    b.slab(f,3.616,.122+.204*j,z,1.093,.286,.067,tint(log,.96+(j%2)*.048),Mat.Wood)
   }
   for(const k of [-1,1]){
     const x=3.616+.547*k
@@ -74,7 +74,7 @@ function balcony(b:Site,f:Frame){
     timber(f,f.at(x,-.121,2.421),f.at(x,1.073,2.421),.057)
     b.access.fence(f.at(x,0,.719),f.at(x,0,2.443),.042)
   }
-  const sections=[[.661,1.382],[.939,1.369],[1.224,1.267],[2.678,.353],[2.887,.241],[3.115,.191],[3.542,.172]]
+  const sections=[[.661,1.382],[.939,1.369],[1.224,1.267],[2.678,.337],[2.887,.212],[3.115,.144],[3.542,.093]]
   for(let j=1;j<sections.length;j++){
     const [t,y]=sections[j-1],[u,h]=sections[j]
     const p=(k:number,d:number,i:number)=>f.at(k*.436,(i?h:y)+d,i?u:t)

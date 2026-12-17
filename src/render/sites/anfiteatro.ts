@@ -17,13 +17,15 @@ export function stageFrame(b:Site){
 export function amphitheatre(b:Site){
   const f=stageFrame(b)
   const rise=2.75/9
-  platform(b,f,arc(0,0,3.5,3.5,0,tau*47/48,47),0,1.25,0x827e70,Mat.Stone)
+  platform(b,f,arc(0,0,3.517,3.517,0,tau*47/48,47),0,1.25,0x827e70,Mat.Stone)
   for(let j=0;j<9;j++){
     const r=3.5+j,h=(j+1)*rise
-    const a=Math.asin(.544/r)
+    const a=Math.asin(.544/r),outer=j===8?r+1.018:r+1
+    const z=Math.asin(.544/outer)
     for(const side of [-1,1]){
       const start=side<0?-fanAngle:a,end=side<0?-a:fanAngle
-      ringStep(b,f,start,end,r,r+1,h,rise+.016,tint(red,1+(j%2)*.081),Mat.Stone,'in')
+      ringStep(b,f,start,end,r,outer,h,rise+.016,tint(red,1+(j%2)*.081),Mat.Stone,'in',true,
+        38,side<0?-fanAngle:z,side<0?-z:fanAngle)
       // Side walls of the bleachers.
       const angle=side*fanAngle
       const at=(r:number,v:number)=>f.at(r*Math.sin(angle),v,r*Math.cos(angle))
@@ -32,7 +34,8 @@ export function amphitheatre(b:Site){
     }
     for(let i=0;i<2;i++){
       const q=h-(1-i)*rise*.5
-      ringStep(b,f,-a,a,r+.5*i,r+.5*(i+1),q,rise+.007,0xc2aa94,Mat.Stone,'in')
+      const lo=r+.5*i,hi=i?outer:r+.5,from=Math.asin(.544/lo),to=Math.asin(.544/hi)
+      ringStep(b,f,-from,from,lo,hi,q,rise+.007,0xc2aa94,Mat.Stone,'in',true,6,-to,to)
     }
   }
   membrane(b,f)

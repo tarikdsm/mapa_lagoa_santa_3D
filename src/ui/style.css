@@ -177,6 +177,7 @@ kbd:first-child{margin-left:0}
 #road-distance,#photo-index{color:var(--muted);white-space:nowrap;font-size:12px}
 .transport .ride-pick{display:flex;align-items:center;position:relative;flex:1;min-width:0;border-radius:8px;background:var(--key)}
 .ride-pick select{appearance:none;border:0;background:none;padding:8px 25px 8px 10px;min-width:0;width:100%;color:var(--mint);font:700 13px Manrope,sans-serif;text-overflow:ellipsis;cursor:pointer}
+.ride-pick select optgroup{color:var(--mint);background:#163238}
 .ride-pick select option{background:#173036;color:white}
 .ride-pick>svg,.ride-pick>i{position:absolute;right:6px;pointer-events:none;color:var(--mint)}
 @media(max-width:430px){

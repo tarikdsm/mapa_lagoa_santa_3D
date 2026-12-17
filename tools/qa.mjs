@@ -125,14 +125,17 @@ try{
     const ride=page.locator('#ride')
     if(!await ride.isVisible())await click('tour')
     await ready()
-    assert.equal(await ride.locator('option').count(),4)
+    assert.equal(await ride.locator('option').count(),await page.evaluate(()=>window.lsTest.nav.rides.length))
+    assert.ok(await ride.locator('optgroup').count()===2)
+    assert.ok(await ride.locator('option').count()>=20)
     const status=()=>page.evaluate(()=>{
       const {nav:n,renderer:r}=window.lsTest
       const x=document.querySelector('.transport').getBoundingClientRect()
       return {id:n.ride.id,onFoot:n.ride.onFoot,mode:n.mode,altitude:n.altitude,paused:n.paused,
         progress:n.tourPosition,offscreen:x.x<0||x.right>innerWidth||x.bottom>innerHeight+1,gl:r.getContext().getError()}
     })
-    for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668]]){
+    for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
+      ['rosario',360,733],['matriz',1256,755],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -150,8 +153,26 @@ try{
       await snap('passeio-'+id+'-'+width)
       await click('speed')
     }
+    await page.locator('#seek').evaluate(r=>{r.value='1000';r.dispatchEvent(new Event('input'))})
+    const done=await status()
+    assert.equal(done.paused,true)
+    assert.equal(await page.evaluate(()=>window.lsTest.nav.finished),true)
+    await click('pause')
+    const replay=await status()
+    assert.ok(replay.progress<done.progress/2&&!replay.paused)
     await click('stop')
     await ready()
+    assert.equal((await coords())[0],'walk')
+    assert.equal(await page.evaluate(()=>window.lsTest.nav.level),'atlantica')
+    await page.keyboard.press('j')
+    await click('stop-at:rosario')
+    await click('story')
+    await snap('roteiro-capela')
+    await click('ride:rosario')
+    await ready()
+    assert.equal((await status()).id,'rosario')
+    assert.equal((await status()).mode,'tour')
+    await page.keyboard.press('Escape')
     assert.equal((await coords())[0],'walk')
   }else if(mode!=='initial'&&mode!=='lifts'&&mode!=='surface'){
     const check=async (name,expect,test=null)=>{

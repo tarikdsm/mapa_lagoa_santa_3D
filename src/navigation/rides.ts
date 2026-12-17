@@ -1,3 +1,6 @@
+import { waterside } from './lakeside.ts'
+import { visits } from './visits.ts'
+import type { Walk } from './walk.ts'
 import type { World } from '../world/data.ts'
 import { area, lengths, type Ring } from '../world/geo.ts'
 
@@ -10,6 +13,7 @@ export type Ride = {
   onFoot:boolean
   start:number
   side:number
+  walk?:Walk
 }
 export function circuits(w:World):Ride[]{
   const list:Ride[]=[]
@@ -23,5 +27,5 @@ export function circuits(w:World):Ride[]{
   insert('calcada','Lagoa Central · a pé',promenade,4620,true)
   insert('olhos','Olhos d’Água · a pé',w.olhos,106,true)
   insert('recanto','Olhos d’Água · voo',w.olhos,1029,false)
-  return list
+  return list.concat(visits(),waterside())
 }
