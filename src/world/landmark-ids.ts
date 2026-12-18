@@ -35,6 +35,7 @@ export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENC
  * retaining trees that stand in the way of new stairs and restored gateways.
  * These visual additions are independent of the count in the canopy dataset. */
 export const planted=[
+  [-523.91,-1633.503,13.47,366],[-527.059,-1636.276,14.3,345],[-508.196,-1641.19,8.82,353],
   [-2072.614,491.873,9.432,374],[-2075.939,512.676,11.233,358],[-2090.685,493.784,12.553,376],
   [-2086.167,511.57,7.289,352],[-2089.876,505.862,8.536,360],[-2071.782,519.685,11.57,385],
   [-2099.852,491.118,13.238,370],[-2072.292,522.439,8.522,737],
@@ -84,6 +85,10 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if(x> -537&&x< -495&&z> -1655&&z< -1624){
+    const s=(x+516.66)*.848-(z+1640.77)*.529996,t=-(x+516.66)*.529996-(z+1640.77)*.848
+    if(Math.abs(s)<23&&Math.abs(t)<5.6)return true
+  }
   if(x> -1618&&x< -1522&&z> -156&&z< -42){
     const s=(x+1584.674)*.25325145-(z+102.993)*.96740049,t=-(x+1584.674)*.96740049-(z+102.993)*.25325145
     if(Math.abs(s)<40.7&&t<10.7&&t> -39.5)return true

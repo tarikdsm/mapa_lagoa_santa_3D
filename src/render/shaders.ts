@@ -315,6 +315,26 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  // One submerged RGB light. The central plume rises from the upper bowl,
+  // overflows accelerate downwards and the landing ring spreads outwards.
+  if(abs(vPos.x+516.66)<3.58&&abs(vPos.z+1640.77)<3.58){
+    vec2 delta=p-vec2(-516.66,-1640.77);
+    float r=length(delta),h=vPos.y-33.4471;
+    vec3 led=.531+.397*cos(.35*uClock+vec3(2.8,1.,-.26));
+    float night=1.-uDay;
+    if(m==37.){
+      float ring=abs(r-1.66),foam=smoothstep(.48,.81,vStyle.r);
+      float a=sin(26.*ring-5.74*uClock+1.67*noise(delta*8.));
+      float fall=6.3*sqrt(max(0.,2.13-h))-uClock*9.1;
+      float pour=noise(delta*27.+vec2(h>2.13?h*10.-uClock*11.:fall,0.));
+      vec3 spray=mix(vStyle.rgb,vec3(.95,.994,1.),pow(pour,3.))*(.724+.55*pour);
+      vec3 ripple=vStyle.rgb*(.96+.13*a)+vec3(.27,.326,.335)*exp(-4.7*ring);
+      outRgb=mix(ripple,spray,foam)*(lit*.854+.139)+.18*pow(pour,5.);
+      outRgb+=led*night*(.2+.451*foam+.42*exp(-r))*(.72+.523*pour);
+    }else if(h<2.2){
+      outRgb+=led*c*night*(.08+.324*exp(-.67*r))*(1.-smoothstep(3.1,3.54,r));
+    }
+  }
   if(abs(vPos.x+246.)<13.&&abs(vPos.z+1658.)<17.)outRgb=sanctuaryLight(vPos,n,m,c,outRgb);
   if(length(vPos.xz-vec2(-250.41,-1698.54))<2.4){
     vec3 spot=vec3(-251.16,25.88,-1699.97)-vPos;

@@ -166,6 +166,14 @@ O [inventário municipal de 2024, item 02](https://www.lagoasanta.mg.gov.br/down
 
 As [fotografias de Geraldo Salomão e Odilson Sá](https://minas-gerais-brasil.blogspot.com/2012/09/lagoa-santa-cidade-das-aguas-que-curam.html) orientaram o desenho do pórtico aberto em três faces, do óculo, das janelas, da cúpula verde e da grade sobre o muro. A pintura ocre segue a foto de 2009. O [acervo de Lagoa Santa](https://www.lagoasanta.com.br/agosto/igrejas1.htm) também mostra a fachada clara. A altura e os degraus foram estimados a partir do terreno e das proporções visíveis. Os bancos, o desenho do piso, os lustres, o altar e a disposição interna são interpretações para a visita virtual.
 
+## Praça Marechal Floriano Peixoto
+
+A [ortofoto da Prefeitura, folha 7829/615](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_615_Rev_01/MapServer) orientou o desenho da ilha de cerca de 49 m de comprimento. A posição da fonte, as curvas das duas pontas, a jardineira retangular, as copas e duas travessias acompanham essa imagem. A faixa elevada e o passeio formam um piso contínuo sobre o relevo. O asfalto termina junto ao meio-fio. Os eixos do OpenStreetMap foram preservados.
+
+A [fotografia de Odilson Sá](https://minas-gerais-brasil.blogspot.com/2012/09/lagoa-santa-cidade-das-aguas-que-curam.html) mostra a taça sobre a coluna, os bancos com encosto, as lixeiras amarelas e as palmeiras. Os itens 31 e 33 do [termo de referência municipal sobre as fontes](https://www.lagoasanta.mg.gov.br/attachments/article/11001/ANEXO%20IV%20-%20TR_FONTES%20REVISADO.pdf) descrevem um projetor LED RGB e um jato fixo de espuma com altura máxima de 1,20 m. A geometria das bacias, os filetes de água, o ciclo de cores, os carros e o paisagismo são interpretações. O funcionamento da fonte no mapa é uma simulação.
+
+O percurso de 127 m começa na travessia junto às palmeiras e sai pela outra faixa. A câmera acompanha o chafariz e a esquina da padaria Florença antes de parar em frente à abertura da porta do CAALE. A caminhada livre continua até o interior do museu.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

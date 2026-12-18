@@ -55,6 +55,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Perpétuo Socorro · da rua à capela lateral](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=socorro&hora=9.4) | 45 m | 37 s |
 | [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
 | [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
+| [Praça Floriano Peixoto · da faixa ao CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=floriano&hora=10.25) | 127 m | 82 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
 | [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
@@ -96,7 +97,9 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 
 - [Mercadão Internacional](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=mercadao) · casario, bancas, exposição de arte e Maria Fumaça.
 
-- [CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=caale&hora=13.8) · Entre pela porta de correr, percorra as salas e leia os painéis da exposição virtual.
+- [Praça Marechal Floriano Peixoto](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=floriano&hora=10.25) · veja os [jardins de cima](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=ilhas&hora=10.25) e o [chafariz iluminado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafariz&hora=19.4). Ao terminar a [caminhada até o museu](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=floriano&hora=10.25), mantenha **W** pressionado para entrar.
+
+- [CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=caale&hora=13.8) · entre pela porta de correr, percorra as salas e leia os painéis da exposição virtual.
 
 - [Praça do Piquenique Literário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=piquenique&hora=13.6) · Caminhe entre o pergolado, a roda de leitura, o parquinho e as garças na margem.
 

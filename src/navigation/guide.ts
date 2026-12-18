@@ -108,6 +108,14 @@ export const guide:Record<string,Chapter>={
     access:'Adro, pórtico, nave e duas alas laterais',
     source:'https://minas-gerais-brasil.blogspot.com/2012/09/lagoa-santa-cidade-das-aguas-que-curam.html'
   },
+  floriano:{
+    name:'Praça Marechal Floriano Peixoto',area:'Centro · Rua Barão do Rio Branco',
+    stops:['floriano','canteiro','chafariz','ilhas'],
+    summary:'Entre na praça pela faixa junto às palmeiras. Contorne o chafariz entre os bancos curvos e siga pela outra faixa até a calçada. Passe pela padaria Florença e continue até a porta branca do museu.',
+    description:'A ortofoto municipal orientou as curvas do meio-fio e os canteiros. O documento da Prefeitura descreve um jato de espuma de até 1,20 m e um refletor submerso. As proporções das bacias seguem uma fotografia da praça. A queda d’água, as flores e as mudanças de cor são interpretações para o mapa.',
+    access:'Praça e caminhada até o CAALE',
+    source:'https://www.lagoasanta.mg.gov.br/attachments/article/11001/ANEXO%20IV%20-%20TR_FONTES%20REVISADO.pdf'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

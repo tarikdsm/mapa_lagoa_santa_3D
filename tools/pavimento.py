@@ -78,6 +78,36 @@ def encode(ix,iz,kind,tri):
             points.astype('<u4').tobytes()+indices.astype('<u2').tobytes())
 
 
+def floriano():
+    """Marechal Floriano Peixoto. Local metres from the fountain towards NE.
+
+    Four one-way axes with inferred widths leave angular, disconnected verges.
+    Tie the bitumen to the rounded island and two raised crossings visible on
+    municipal sheet 7829/615. Keep OSM's network and the outer shop fronts.
+    """
+    dx, dz = .848, -(1-.848**2)**.5
+    def plan(coords):
+        return sh.Polygon([(-516.66+dx*s+dz*t, -1640.77+dz*s-dx*t) for s,t in coords])
+
+    apron = plan([(-38.16,-8.54),(-16.79,11.71),(23.8,12.87),(34.13,1.11),
+                  (31.81,-2.04),(29.29,-4.95),(26.59,-7.38),(21.42,-7.92),
+                  (5.22,-8.18),(-21.74,-8.67)])
+    island = plan([(-24.66,-1.65),(-24.47,-.64),(-24.06,.45),(-23.23,1.58),
+                   (-22.1,2.64),(-20.35,3.55),(-18.87,4.06),(-16.77,4.38),
+                   (14.93,6.04),(16.75,5.99),(18.35,5.66),(20.23,5.08),
+                   (22.01,3.97),(23.19,3.04),(23.97,2.06),(24.44,.68),
+                   (24.77,-1.06),(24.62,-2.31),(24.16,-3.32),(23.22,-4.1),
+                   (21.98,-5.33),(20.92,-5.89),(19.92,-6.17),(18.01,-6.39),
+                   (-14.89,-6.58),(-18.59,-6.27),(-21.53,-5.5),(-23.14,-4.49),
+                   (-24.31,-3.17),(-24.57,-2.41)])
+    north = plan([(-9,4),(-5.6,4),(-5.6,15.7),(-9,15.7)])
+    east = sh.Polygon([(-496.42,-1652.35),(-486,-1652.68),
+                       (-486,-1649.28),(-496.42,-1648.95)])
+    foot = sh.union_all([island,north,east],grid_size=.01)
+    assert sh.covers(apron,island)
+    return apron,foot
+
+
 def build(roads, masks, lakes, olhos):
     path=sh.LineString(np.asarray(olhos).reshape(-1,2)/10).buffer(1.173,quad_segs=5)
     material, shapes = [3], [path]
@@ -99,6 +129,7 @@ def build(roads, masks, lakes, olhos):
         shapes.append(p)
     shapes,material=np.array(shapes),np.array(material)
     index=sh.STRtree(shapes)
+    apron,foot=floriano()
     def sector(pair):
         ix,iz=pair
         x,z=ix*TILE-HW,iz*TILE-HD
@@ -117,7 +148,13 @@ def build(roads, masks, lakes, olhos):
             if k in (0,1):
                 # A small fillet on re-entrant corners, leaving the mapped centrelines intact.
                 geom=geom.buffer(.42,quad_segs=3).buffer(-.42,quad_segs=3)
-            return geom.simplify(.075)
+            g=geom.simplify(.075)
+            if k in (0,1) and sh.intersects(box,foot):
+                if k==0:
+                    g=sh.difference(sh.union(g,apron,grid_size=.01),foot,grid_size=.01)
+                else:
+                    g=sh.union(g,foot,grid_size=.01)
+            return g
         occupied=patch(7)
         buf=bytearray()
         stats=Counter()

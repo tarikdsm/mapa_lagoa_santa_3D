@@ -79,7 +79,10 @@ function roadway(b:Batch,w:World,r:Road,start:number,end:number){
         }else dash(t,.117,paint,3.55,6.25,.064,3)
       }
     }
-    if(r.kind===0 || r.kind===1) {
+    // The Floriano Peixoto island has measured curbs and two zebra crossings.
+    // Offsetting the OSM axes by half the inferred width cuts across both.
+    const floriano=[181326509,181326517,181326519].includes(r.id)
+    if((r.kind===0 || r.kind===1)&&!floriano) {
       dash(-r.width*.5+.26,.12,one?ochre:paint,90,0,.064,3.1)
       dash(r.width*.5-.26,.119,paint,90,0,.064,3.1)
     }

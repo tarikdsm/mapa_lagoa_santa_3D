@@ -103,6 +103,10 @@ export const featured:Place[]=[
   {id:'campanario',name:'Cúpula de vidro verde',topic:'Perpétuo Socorro · Vista aérea',view:{mode:'fly',x:-1041.663,z:-1015.606,yaw:261.126,pitch:-37,distance:25,fov:42}},
   {id:'lustres',name:'Nave do Perpétuo Socorro',topic:'Arcos e lustres',view:{mode:'walk',x:-1064.586,z:-1013.839,yaw:234.126,pitch:8.4,distance:1.72,fov:70}},
   {id:'abside',name:'Capela lateral',topic:'Perpétuo Socorro · Janelas em leque',view:{mode:'walk',x:-1072.409,z:-1014.759,yaw:143.126,pitch:6,distance:1.72,fov:67}},
+  {id:'floriano',name:'Praça Marechal Floriano Peixoto',topic:'Centro · Fonte e bancos curvos',aliases:['praça floriano peixoto','praça marechal floreano peixoto','praça da fonte'],view:{mode:'walk',x:-511.1,z:-1642.346,yaw:254.995,pitch:-3.5,distance:1.72,fov:62}},
+  {id:'canteiro',name:'Jardim entre as palmeiras',topic:'Praça Floriano Peixoto',view:{mode:'walk',x:-503.015,z:-1654.258,yaw:200.995,pitch:-8,distance:1.72,fov:62}},
+  {id:'chafariz',name:'Chafariz da Praça Floriano Peixoto',topic:'Bacias de pastilhas e jato iluminado',view:{mode:'walk',x:-516.021,z:-1645.427,yaw:188.995,pitch:-4,distance:1.72,fov:64}},
+  {id:'ilhas',name:'Jardins e travessias',topic:'Praça Floriano Peixoto · Vista aérea',view:{mode:'fly',x:-518.674,z:-1666.634,yaw:171.995,pitch:-28,distance:17.55,fov:54}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

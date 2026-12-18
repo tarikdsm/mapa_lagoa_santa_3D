@@ -16,6 +16,7 @@ import { towerPoint } from '../src/render/sites/uaiffel.ts'
 import { jetPoint } from '../src/render/sites/ppsma.ts'
 import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
+import { plazaPoint } from '../src/render/sites/floriano.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { exercisePoint } from '../src/render/sites/recanto.ts'
 import { spaPoint } from '../src/render/sites/esuites.ts'
@@ -396,6 +397,36 @@ test('Perpétuo Socorro liga a rua, as três entradas da torre e os dois braços
   assert.equal(s.landmark(x,z)?.key,'socorro')
   assert.ok(s.surface(x,z)>y+12)
   assert.ok(Math.abs(s.floor(x,z)-y)<.001)
+})
+
+test('Praça Floriano Peixoto mantém as travessias elevadas e a volta completa ao redor da fonte',()=>{
+  const ring=Array.from({length:129},(_,i)=>plazaPoint(4.09*Math.sin(i*Math.PI/64),4.09*Math.cos(i*Math.PI/64)))
+  route(ring,.02)
+  route([...ring].reverse(),.02)
+  for(let i=0;i<=100;i++){
+    const t=i/100
+    for(const [x,,z] of [plazaPoint(-7.3,4.4+11.21*t),[-495.6+9.37*t,0,-1650.65-.293*t]]){
+      assert.equal(s.pavingAt(x,z),1)
+      assert.ok(s.canStand(x,z))
+      assert.ok(Math.abs(s.floor(x,z)-w.terrain.y(x,z)-.16)<.001)
+    }
+  }
+  for(const [u,t] of [[0,0],[3.12,0],[7.288,-.394],[14.12,.41],[19.88,-.01],[-10,-2.32]]){
+    const [x,,z]=plazaPoint(u,t)
+    assert.ok(!s.canStand(x,z))
+  }
+})
+
+test('no fim do passeio da praça, avançar em linha reta leva ao vestíbulo do CAALE',()=>{
+  const nav=new Observer(w)
+  nav.startRide('floriano')
+  nav.seek(nav.length)
+  assert.ok(nav.finished)
+  for(let i=0;i<120;i++)nav.update(1/60,{...neutral,forward:1})
+  const [x,,z]=archaeologyPoint(-.227,-1.23)
+  assert.equal(nav.mode,'walk')
+  assert.ok(Math.hypot(nav.eye.x-x,nav.eye.z-z)<.17)
+  assert.equal(s.landmark(nav.eye.x,nav.eye.z)?.key,'caale')
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{
