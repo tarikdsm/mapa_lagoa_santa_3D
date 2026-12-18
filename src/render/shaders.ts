@@ -215,6 +215,10 @@ void main(){
   }else if(m==25.){
     vec2 rotated=mat2(.8,-.6,.6,.8)*p;
     float detail=1.36*lum(tile(p/2.77,2.))+.76*lum(tile(rotated/4.21,2.));
+    if(abs(p.x-115.)<98.&&abs(p.y+573.)<123.){
+      float wear=noise(p*.173)+.381*noise(rotated*.747);
+      c=mix(vec3(.362,.458,.204),vec3(.719,.569,.359),smoothstep(.395,.98,wear));
+    }
     c*=(.18+detail)*(.888+.224*noise(p*.776));
   }else if(m==29.){
     vec3 p0=vPos/1.642;
@@ -330,6 +334,21 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(uDay<.995&&abs(p.x-115.)<98.&&abs(p.y+573.)<123.){
+    vec2 st=mat2(2.,1.,1.,-2.)*(p-vec2(122.06,-591.2))*.4472135955;
+    vec2 soccer=abs(st-vec2(.125,.155)),volley=abs(st-vec2(4.07,-51.485));
+    vec2 small=abs(st-vec2(9.91,-89.73));
+    float wash=(1.-smoothstep(10.,22.,soccer.x))*(1.-smoothstep(17.,27.,soccer.y));
+    wash+=(1.-smoothstep(7.,17.,volley.x))*(1.-smoothstep(10.,21.,volley.y));
+    wash+=(1.-smoothstep(4.,13.,small.x))*(1.-smoothstep(19.,28.,small.y));
+    float drop=1.-smoothstep(5.4,9.,vPos.y);
+    float lamps=.582+.157*sin(st.y*.482)*sin(st.x*.3);
+    vec2 gate=abs(st-vec2(6.25,-29.287));
+    float amber=(1.-smoothstep(10.,17.,gate.x))*(1.-smoothstep(2.,6.8,gate.y))*.59;
+    amber+=1.-smoothstep(3.,12.,length(st-vec2(-7.206,44.172)));
+    outRgb+=c*drop*(1.-uDay)*(vec3(.912,.961,1.)*wash*lamps*(.524+.476*max(n.y,0.))+
+      vec3(1.,.772,.451)*amber);
+  }
   if(uDay<.995&&abs(vPos.x+767.16)<86.&&abs(vPos.z+1664.38)<88.){
     vec2 st=mat2(.7889,-.61452159,-.61452159,-.7889)*(vPos.xz+vec2(767.16,1664.38));
     vec2 pitch=abs(st+vec2(1.35,1.8));

@@ -193,7 +193,7 @@ export class LagoaSanta {
       const model=this.compile(site,site.label)
       if(model){
         model.userData.site=site.key
-        model.userData.fineLeaves=site.surface.some((s,j)=>j%4===3&&s===Mat.Shoot)
+        model.userData.cutoutShadow=site.surface.some((s,j)=>j%4===3&&(s===Mat.Shoot||s===Mat.Net))
         this.visibility.add(model)
         this.civic.push(model)
       }

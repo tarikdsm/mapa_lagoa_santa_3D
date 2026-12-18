@@ -16,10 +16,12 @@ function rail(b:Site,f:Frame,x:number,t:number,u:number,v:number,y:number,h:numb
 }
 
 function treehouse(b:Site,f:Frame,s:number,y:number,roof:boolean){
+  // Keep an adult eye clear of the eaves at the start of the slide.
+  const eave=3.307
   b.slab(f,s,y,0,1.52,1.587,.118,dark,Mat.Wood)
   for(let j=-4;j<=4;j++)f.box(s+.164*j,y-.009,0,.157,.038,1.578,tint(log,.92+.063*(j%2)),Mat.Wood)
   for(const k of [-1,1])for(const d of [-1,1]){
-    const x=s+k*.712,z=d*.74,h=roof?3.067:2.364
+    const x=s+k*.712,z=d*.74,h=roof?eave+.042:2.364
     timber(f,f.at(x,-.281,z),f.at(x,h,z),.089)
     b.post(f.at(x,0,z),.086)
     f.upright(x,h-.028,z,.039,.09,end,9)
@@ -30,7 +32,7 @@ function treehouse(b:Site,f:Frame,s:number,y:number,roof:boolean){
   rail(b,f,s+side,-.722,s+side,.727,y,y,9)
   if(!roof)return
   for(const k of [-1,1]){
-    const z=k*.949,h=3.025
+    const z=k*.949,h=eave
     timber(f,f.at(-.882,h,z),f.at(.882,h,z),.069,red)
     for(const l of [-1,1])timber(f,f.at(l*.745,h,z),f.at(l*.745,h+.432,0),.056,log)
     for(let j=-6;j<=6;j++){
@@ -42,10 +44,10 @@ function treehouse(b:Site,f:Frame,s:number,y:number,roof:boolean){
     }
     timber(f,f.at(-.908,h+.033,z),f.at(.908,h+.033,z),.039,dark)
   }
-  timber(f,f.at(-.908,3.502,0),f.at(.908,3.502,0),.043,dark)
+  timber(f,f.at(-.908,eave+.477,0),f.at(.908,eave+.477,0),.043,dark)
 }
 
-function balcony(b:Site,f:Frame){
+export function balcony(b:Site,f:Frame){
   treehouse(b,f,0,1.391,true)
   treehouse(b,f,3.616,1.146,false)
   for(const k of [-1,1]){
@@ -88,7 +90,7 @@ function balcony(b:Site,f:Frame){
   for(const k of [-1,1])f.upright(k*.341,-.188,3.229,.388,.042,dark,8)
 }
 
-function swings(b:Site,f:Frame){
+export function swings(b:Site,f:Frame){
   const x=-4.153
   timber(f,f.at(-.698,2.68,-.715),f.at(x-.221,2.68,-.715),.102)
   for(const k of [-1,1]){

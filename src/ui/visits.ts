@@ -39,11 +39,17 @@ export class Visits {
   details(){
     const {chapter:c,id}=this.current
     const key=this.current.key
-    const ride=this.nav.rides.find(r=>r.walk?.site===key)||
-      this.nav.rides.find(r=>r.id===(key==='olhos'?'olhos':key==='piquenique'?'calcada':key==='deck'?'felipe':''))
+    const rides=this.nav.rides.filter(r=>r.walk?.site===key)
+    if(!rides.length){
+      const path=this.nav.rides.find(r=>r.id===(key==='olhos'?'olhos':key==='piquenique'?'calcada':key==='deck'?'felipe':''))
+      if(path)rides.push(path)
+    }
     return heading(esc(c.name))+`<p>${esc(c.summary)}</p><p>${esc(c.description)}</p>
       <h3>${esc(c.access)}</h3>
-      ${ride?'<div class="row action">'+button('ride:'+ride.id,'tour',ride.walk?'Caminhar pelo local · '+Math.round(ride.length)+' m':'Caminhada automática','control')+'</div>':''}
+      ${rides.map(ride=>{
+        const label=rides.length>1?ride.name:'Caminhar pelo local'
+        return '<div class="row action">'+button('ride:'+ride.id,'tour',ride.walk?esc(label)+' · '+Math.round(ride.length)+' m':'Caminhada automática','control')+'</div>'
+      }).join('')}
       <div class="visit-list">${c.stops.map(key=>{
         const {place:p}=itinerary[stopIndex(key)]
         return `<button data-act="stop-at:${key}" class="hit ${key===id?'selected':''}">${image(key)}

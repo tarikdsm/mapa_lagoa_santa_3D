@@ -98,6 +98,9 @@ export class Passes {
       flat varying float vMat;
       void main(){
         if(vMat==50.&&texture2D(uBranches,vUv).a<.36)discard;
+        // Most links project to less than one shadow texel. Distribute
+        // their area in light space so the fence never becomes a solid wall.
+        if(vMat==28.&&fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>.096)discard;
         gl_FragColor=vec4(1.);
       }`})
   private dirty=true
@@ -166,7 +169,7 @@ export class Passes {
       if(doA||doB) {
         items.horizon.visible=false;items.sky.visible=false
         this.mask.uniforms.uBranches.value=u.uBranches.value
-        for(const m of items.blocks) if(m.material===items.solids)m.material=m.userData.fineLeaves?this.mask:this.depth
+        for(const m of items.blocks) if(m.material===items.solids)m.material=m.userData.cutoutShadow?this.mask:this.depth
         for(const m of items.nearby)m.material=items.branchesDepth
         for(const m of items.trees)m.material=items.foliageDepth
         if(doA){

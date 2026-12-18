@@ -1,7 +1,6 @@
 import { Frame, Mat, type V } from '../batch.ts'
-import { mix } from '../../world/geo.ts'
 import { car } from '../furniture.ts'
-import { pitches, sand, synthetic, turf } from './football.ts'
+import { pitches, sand, screen, synthetic, turf } from './football.ts'
 import { club, stands } from './estadio-club.ts'
 import { relative } from './details.ts'
 import { letters } from './letters.ts'
@@ -11,32 +10,6 @@ const x=-767.16,z=-1664.38,dx=.7889,dz=-Math.sqrt(1-dx*dx)
 const lime=0xe1ded0,steel=0x504e49,dark=0x292c2c,brass=0xd9ae53
 export function stadiumPoint(s:number,t:number):V{
   return [x+dx*s+dz*t,0,z+dz*s-dx*t]
-}
-
-/** White retaining walls and tensioned wire follow the actual grade of each
- * terrace. The upper cord, uprights and rebars survive the mesh cutout at range. */
-function screen(b:Site,a:V,d:V,high:number,wall:number,spacing=3.1){
-  const length=Math.hypot(a[0]-d[0],a[2]-d[2])
-  const n=Math.ceil(length/spacing)
-  const at=(u:number,y:number):V=>[mix(a[0],d[0],u),mix(a[1],d[1],u)+y,mix(a[2],d[2],u)]
-  b.access.fence(a,d,.072)
-  const nx=.072*(d[2]-a[2])/length,nz=.072*(a[0]-d[0])/length
-  const edge=(u:number,y:number,k:number):V=>{
-    const [x,h,z]=at(u,y)
-    return [x+nx*k,h,z+nz*k]
-  }
-  for(const k of [-1,1]){
-    b.quad(edge(0,-1.49,k),edge(1,-1.49,k),edge(1,wall,k),edge(0,wall,k),
-      lime,Mat.Plaster,length,wall+1.49)
-    b.quad(edge((k+1)/2,-1.49,1),edge((k+1)/2,-1.49,-1),edge((k+1)/2,wall,-1),
-      edge((k+1)/2,wall,1),lime,Mat.Plaster,.144,wall+1.49)
-  }
-  b.quad(edge(0,wall,-1),edge(1,wall,-1),edge(1,wall,1),edge(0,wall,1),0xb6b2a7,Mat.Slab,length,.144)
-  if(high<=wall)return
-  for(let i=0;i<=n;i++)b.rod(at(i/n,wall),at(i/n,high+.05),.038,steel,5)
-  b.quad(at(0,wall),at(1,wall),at(1,high),at(0,high),steel,Mat.Net,length,high-wall)
-  b.rod(at(0,high),at(1,high),.026,steel,5)
-  if(high-wall>3)b.rod(at(0,(wall+high)*.5),at(1,(wall+high)*.5),.013,steel,4)
 }
 
 /** Open 90 × 210 cm door. The other 6 cm are taken up by the steel jambs. */

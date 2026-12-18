@@ -124,6 +124,14 @@ export const guide:Record<string,Chapter>={
     access:'Gramado, arquibancada, society e areia',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
   },
+  areiao:{
+    name:'Areião · Complexo Esportivo Chafir Alcici',area:'Várzea · Avenida Getúlio Vargas',
+    stops:['areiao','pergolado','playareiao','quiosque','duchas','volei','parcao','peteca','chafir','beiradagua'],
+    summary:'Passe sob o pergolado e vire à direita para entrar na quadra de futebol de areia. Pelo portão lateral, siga para o parquinho e atravesse a ponte de madeira. À esquerda do pergolado ficam as outras três quadras, as duchas, a academia e o parcão.',
+    description:'A foto do portal e a imagem aérea da Prefeitura orientaram a entrada, os alambrados, os caminhos e a posição do quiosque. A distribuição dos esportes segue o regulamento municipal de 2024. As alturas, os brinquedos, os aparelhos, as fachadas, o balcão e as mesas são aproximações.',
+    access:'Quatro quadras, áreas de lazer e solário',
+    source:'https://www.lagoasanta.mg.gov.br/noticias/10182-inauguracao-complexo-esportivo-chafir-alcici-areiao'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

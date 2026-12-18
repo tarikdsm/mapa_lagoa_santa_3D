@@ -18,6 +18,8 @@ import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { plazaPoint } from '../src/render/sites/floriano.ts'
 import { stadiumPoint } from '../src/render/sites/estadio.ts'
+import { beachPoint } from '../src/render/sites/areiao.ts'
+import { courts } from '../src/render/sites/areiao-courts.ts'
 import { sand, synthetic, turf } from '../src/render/sites/football.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { exercisePoint } from '../src/render/sites/recanto.ts'
@@ -487,6 +489,47 @@ test('avançar ao terminar o passeio do estádio leva da arquibancada à lateral
   assert.ok(Math.hypot(x-nav.eye.x,z-nav.eye.z)<.05)
   assert.ok(top-nav.eye.y>1.2)
   assert.ok(Math.abs(nav.altitude-1.72)<.01)
+})
+
+test('as quatro quadras do Areião acompanham o caimento da areia e mantêm as redes e os muros fechados',()=>{
+  assert.equal(courts.length,4)
+  for(const [index,{left:a,right:d,back:u,front:v,height}] of courts.entries()){
+    for(let i=0;i<=52;i++)for(let j=0;j<=80;j++){
+      const s0=a+(d-a)*i/52,t=u+(v-u)*j/80,h=height(s0,t)
+      const [x,,z]=beachPoint(s0,t)
+      assert.ok(h-w.terrain.y(x,z)>.03)
+      assert.equal(s.pavingAt(x,z),-1)
+      assert.ok(Math.abs(s.floor(x,z)-h)<.00001)
+    }
+    const [x,,z]=beachPoint((a+d)*.5,(u+v)*.5)
+    assert.equal(s.canStand(x,z),index===0)
+    const [wall,,out]=beachPoint(d,(u+v)*.5)
+    assert.ok(!s.canStand(wall,out))
+  }
+})
+
+test('os portões, brinquedos, duchas, parcão e solário do Areião têm acesso nos dois sentidos',()=>{
+  const routes=[
+    [[23.919,-29.287],[-7.77,-29.287],[-7.77,-10.764],[-14.364,-10.764],[-14.364,-8.471],[-18.475,-8.471],[-18.475,3.77],[-24.775,3.77],[-24.775,2.131],[-21.38,2.131],[-21.38,-1.485],[-25.353,-1.485],[-25.353,-4.754],[-18.475,-4.754]],
+    [[-14.364,-29.287],[-14.364,24.017],[-6.226,24.017],[-6.226,35.16],[-3,35.52],[-2.836,46.61],[-6.8,46.913],[-6.8,61.77],[-12.58,63.282]],
+    [[-14.364,-29.287],[-14.364,-33.813],[-12.147,-37.91],[-11.892,-48.792],[-11.892,-51.092],[-7.182,-51.092],[-7.182,-44.21],[-2.52,-44.21],[-1.138,-40.201],[-1.138,-29.287]],
+    [[-7.182,-44.21],[-7.182,-59.106],[-6.952,-66.936],[2.95,-66.96],[2.95,-72.36],[-2.46,-72.36],[-2.48,-78.165]],
+    [[2.327,-63.17],[2.327,-66.965],[2.95,-66.965],[2.95,-72.36],[7.124,-72.36],[8.447,-77.803]],
+    [[3.625,-108.396],[3.625,-94.1],[8.342,-94.1],[9.629,-99.45]],
+    [[2.95,-72.36],[2.95,-89.699],[3.625,-89.699],[3.625,-94.1]]
+  ]
+  for(const branch of routes){
+    const line=branch.map(([s,t])=>beachPoint(s,t))
+    route(line,.206);route([...line].reverse(),.206)
+  }
+  // The overhang above the slide must clear the camera after the bridge.
+  for(let i=0;i<122;i++){
+    const [x,,z]=beachPoint(-21.38-i*.01,-1.485)
+    const h=s.floor(x,z)
+    assert.ok(s.landmark(x,z,h+1.86)!.elevation-h<.11)
+  }
+  const [x,,z]=beachPoint(-41,-30.03)
+  assert.ok(w.lake(x,z)&&!s.canStand(x,z))
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

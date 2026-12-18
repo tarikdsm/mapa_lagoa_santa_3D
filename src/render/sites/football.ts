@@ -36,7 +36,7 @@ function natural(s:number,t:number){
 
 /** The projection used to lay the lines out also positions both goal frames,
  * their feet, the folded nylon and the collision barriers behind the posts. */
-function goal(b:Site,p:Projection,end:number,width:number,height:number,depth:number){
+export function goal(b:Site,p:Projection,end:number,width:number,height:number,depth:number){
   const side=Math.sign(end),r=width>5?.059:.045,x=width*.5+r,z=depth*.531
   const at=(u:number,y:number,t=0)=>p(u,end+t*side,y)
   const pipe=(a:V,d:V,rad:number)=>b.rod(a,d,rad,white,8,rad,Mat.Plain,true)
@@ -125,4 +125,31 @@ export function pitches(b:Site,f:Frame){
   const beach:Projection=(s,t,h=0)=>f.at(s,sand(s)+h,t)
   field(b,beach,35.92,62.92,15,50.5,12,17,Mat.Earth,(s,t)=>tint(0xe3c493,.965+.043*Math.cos(t*.81+s*.39)))
   for(const k of [-1,1])goal(b,(s,t,h)=>beach(49.42+s,32.75+t,h),16*k,3.2,2,1.12)
+}
+
+/** White retaining walls and tensioned wire follow the actual grade of each
+ * terrace. The upper cord, uprights and rebars survive the mesh cutout at range. */
+export function screen(b:Site,a:V,d:V,high:number,wall:number,spacing=3.1){
+  const lime=0xe1ded0,steel=0x504e49
+  const length=Math.hypot(a[0]-d[0],a[2]-d[2])
+  const n=Math.ceil(length/spacing)
+  const at=(u:number,y:number):V=>[mix(a[0],d[0],u),mix(a[1],d[1],u)+y,mix(a[2],d[2],u)]
+  b.access.fence(a,d,.072)
+  const nx=.072*(d[2]-a[2])/length,nz=.072*(a[0]-d[0])/length
+  const edge=(u:number,y:number,k:number):V=>{
+    const [x,h,z]=at(u,y)
+    return [x+nx*k,h,z+nz*k]
+  }
+  for(const k of [-1,1]){
+    b.quad(edge(0,-1.49,k),edge(1,-1.49,k),edge(1,wall,k),edge(0,wall,k),
+      lime,Mat.Plaster,length,wall+1.49)
+    b.quad(edge((k+1)/2,-1.49,1),edge((k+1)/2,-1.49,-1),edge((k+1)/2,wall,-1),
+      edge((k+1)/2,wall,1),lime,Mat.Plaster,.144,wall+1.49)
+  }
+  b.quad(edge(0,wall,-1),edge(1,wall,-1),edge(1,wall,1),edge(0,wall,1),0xb6b2a7,Mat.Slab,length,.144)
+  if(high<=wall)return
+  for(let i=0;i<=n;i++)b.rod(at(i/n,wall),at(i/n,high+.05),.038,steel,5)
+  b.quad(at(0,wall),at(1,wall),at(1,high),at(0,high),steel,Mat.Net,length,high-wall)
+  b.rod(at(0,high),at(1,high),.026,steel,5)
+  if(high-wall>3)b.rod(at(0,(wall+high)*.5),at(1,(wall+high)*.5),.013,steel,4)
 }

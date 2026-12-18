@@ -220,7 +220,8 @@ try{
     })
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
-      ['floriano',360,800],['estadio',393,852],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['floriano',360,800],['estadio',393,852],['areiao',375,812],['peteca',390,800],
+      ['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -279,6 +280,15 @@ try{
     await ready()
     await page.keyboard.press('Escape')
     assert.equal((await coords())[0],'walk')
+    await page.setViewportSize({width:360,height:746})
+    await page.keyboard.press('j')
+    await click('stop-at:areiao')
+    await click('story')
+    await snap('roteiro-areiao')
+    assert.ok(await page.locator('[data-act="ride:areiao"]').isVisible())
+    await click('ride:peteca')
+    await ready()
+    assert.equal((await status()).id,'peteca')
   }else if(mode!=='initial'&&mode!=='lifts'&&mode!=='surface'){
     const check=async (name,expect,test=null)=>{
       await ready()

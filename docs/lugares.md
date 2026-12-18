@@ -184,6 +184,16 @@ A ortofoto ainda mostra a quadra azul. A [memória de cálculo e o relatório fo
 
 Os três pisos têm caimentos estimados. O ajuste do modelo de terreno evita saliências artificiais no gramado. A altura das fileiras, a passagem até o campo de areia, a localização das portas, as inscrições, os abrigos e a iluminação noturna são interpretações para a visita virtual. Os vestiários e a sede têm representação externa.
 
+## Areião · Complexo Esportivo Chafir Alcici
+
+[Do pórtico à lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=areiao&hora=16.8) · [Da peteca ao vôlei](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=peteca&hora=9.6) · [Solário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=quiosque&hora=10.5) · [Vista noturna](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafir&hora=19.4)
+
+Na [imagem aérea municipal do Areião](https://geo.lagoasanta.mg.gov.br/server/rest/services/Arei%C3%A3o/MapServer), as quatro quadras acompanham a mudança de direção da margem. As medidas aproximadas entre as cercas são 25,6 × 40,2 m, 18 × 27 m, 9,9 × 20 m e 10,1 × 20,1 m. O [art. 7º do regulamento de 2024](https://www.lagoasanta.mg.gov.br/downloads/category/133-downloads?download=32615%3Aregulamentacao-areiao-2024-julho#page=3) orientou a distribuição dos esportes. A primeira recebe o futebol de areia, a segunda recebe o vôlei de praia e o futevôlei e as duas menores recebem a peteca.
+
+A [foto do portal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/areiao.png) mostra o letreiro branco sobre ripas escuras e a diferença de largura entre a entrada e o pergolado. O [comunicado de inauguração](https://www.lagoasanta.mg.gov.br/noticias/10182-inauguracao-complexo-esportivo-chafir-alcici-areiao) identifica as áreas de lazer. Os totens de 46 × 90 cm seguem as proporções do [projeto municipal de sinalização, p. 41](https://www.lagoasanta.mg.gov.br/attachments/article/11408/CONTRATO%20102-2025.pdf#page=41), com textos e símbolos simplificados.
+
+A imagem aérea orientou a implantação dos caminhos, das áreas cercadas, da cobertura do quiosque e dos bancos junto à água. Os caimentos, as posições exatas dos portões, a iluminação, as espécies vegetais, os equipamentos e os acabamentos são estimativas. O balcão, as mesas e os guarda-sóis compõem uma interpretação do solário. É possível chegar ao balcão e contornar o edifício. Os sanitários têm apenas representação externa.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

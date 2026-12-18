@@ -112,6 +112,16 @@ export const featured:Place[]=[
   {id:'arquibancada',name:'Arquibancada do Lagoa',topic:'Estádio · Lateral coberta',view:{mode:'walk',x:-734.904,z:-1680.3,yaw:-116.917,pitch:-4.33,distance:1.72,fov:63}},
   {id:'society',name:'Campo society',topic:'Estádio · Projeto da quadra',view:{mode:'walk',x:-692.616,z:-1663.57,yaw:-176.917,pitch:-4,distance:1.72,fov:67}},
   {id:'areia',name:'Campo de areia',topic:'Estádio · Junto à sede',view:{mode:'walk',x:-758.455,z:-1723.031,yaw:2.083,pitch:-3,distance:1.72,fov:60}},
+  {id:'areiao',name:'Areião',topic:'Complexo Esportivo Chafir Alcici · Várzea',aliases:['areião da lagoa','chafir alcici','complexo esportivo chafir alcici'],view:{mode:'walk',x:130.258,z:-554.082,yaw:-61.435,pitch:9.1,distance:1.72,fov:56}},
+  {id:'pergolado',name:'Pergolado de madeira',topic:'Areião · Entrada da orla',view:{mode:'walk',x:118.838,z:-560.067,yaw:-63.435,pitch:2.21,distance:1.72,fov:67}},
+  {id:'playareiao',name:'Brinquedos de madeira',topic:'Areião · Ponte e escorregador',view:{mode:'walk',x:101.951,z:-591.145,yaw:5.565,pitch:3,distance:1.72,fov:66}},
+  {id:'quiosque',name:'Quiosque e solário',topic:'Areião · Terraço junto à água',view:{mode:'walk',x:138.455,z:-640.514,yaw:205.565,pitch:3,distance:1.72,fov:63}},
+  {id:'duchas',name:'Duchas e academia',topic:'Areião · Exercícios ao ar livre',view:{mode:'walk',x:96.959,z:-560.018,yaw:-110.435,pitch:-4,distance:1.72,fov:64}},
+  {id:'volei',name:'Vôlei de praia',topic:'Areião · Quadra 2',aliases:['futevôlei','voleibol'],view:{mode:'walk',x:104.329,z:-533.666,yaw:-11.435,pitch:-1,distance:1.72,fov:64}},
+  {id:'peteca',name:'Quadras de peteca',topic:'Areião · Quadras 3 e 4',view:{mode:'walk',x:81.513,z:-491.298,yaw:38.565,pitch:-4,distance:1.72,fov:63}},
+  {id:'parcao',name:'Parcão',topic:'Areião · Circuito para cães',aliases:['pet play','espaço pet'],view:{mode:'walk',x:90.028,z:-526.177,yaw:-119.435,pitch:-11,distance:1.72,fov:67}},
+  {id:'beiradagua',name:'Garças na margem',topic:'Areião · Vista para o poente',view:{mode:'walk',x:76.965,z:-579.905,yaw:-53.435,pitch:-6.5,distance:1.72,fov:58}},
+  {id:'chafir',name:'Quadras de areia',topic:'Areião · Vista aérea',view:{mode:'fly',x:18.754,z:-538.876,yaw:70.565,pitch:-34,distance:71,fov:52}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){
