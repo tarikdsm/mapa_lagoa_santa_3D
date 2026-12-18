@@ -52,6 +52,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Capela do Rosário · do portão ao altar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rosario&hora=10.3) | 35 m | 28 s |
 | [Matriz · escadaria, cúpula e presbitério](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=matriz&hora=10.8) | 45 m | 36 s |
 | [Igreja de São Sebastião · portal, nave e vitrais](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=sebastiao&hora=15.47) | 50 m | 41 s |
+| [Perpétuo Socorro · da rua à capela lateral](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=socorro&hora=9.4) | 45 m | 37 s |
 | [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
 | [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
@@ -110,6 +111,8 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [Feira Lagoa Artesanta](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=feira&hora=10) · veja a [curva dos toldos verdes](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=toldos&hora=11.8), entre nas passagens e compare com a [avenida livre](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=toldos&feira=0&hora=11.8). Use **L** para ligar e desligar a feira.
 
 - [São Sebastião da Várzea](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=sebastiao&hora=15.47) · caminhe sob as duas torres, entre os bancos e até os vitrais da [nave lateral](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=vitrais).
+
+- [Capela Nossa Senhora do Perpétuo Socorro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=socorro&hora=9.4) · veja de cima a [cúpula de vidro verde](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=campanario&hora=10) e entre na [nave à luz dos lustres](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=lustres&hora=19.5).
 
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 

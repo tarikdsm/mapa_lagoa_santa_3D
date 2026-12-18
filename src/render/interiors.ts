@@ -1,5 +1,6 @@
 import { chapel } from './sites/rosario.ts'
 import { sanctuary } from './sites/dome.ts'
+import { socorro } from './sites/socorro.ts'
 
 /** Local light in rooms. The outdoor sun shadow map alone cannot give back
  * light from the wooden floor, candles or the opal glass sconces. Distances
@@ -8,6 +9,48 @@ export const interiors=`
 float lampFalloff(vec3 ray, vec3 n, float size){
   float d2=dot(ray,ray);
   return size/(size+d2)*(.22+.78*max(0.,dot(ray,n)*inversesqrt(d2+.006)));
+}
+// The transepts and the sanctuary receive light through a fan of green panes.
+// Use the local frame of the chapel to keep the lights on the hanging fixtures.
+vec3 socorroLight(vec3 p,vec3 n,float mat,vec3 base,vec3 scene){
+  vec2 side=vec2(${socorro.dx},${socorro.dz}),outward=vec2(side.y,-side.x);
+  vec2 d=p.xz-vec2(${socorro.x},${socorro.z});
+  vec3 q=vec3(dot(d,side),p.y-${socorro.y},dot(d,outward));
+  float x=abs(q.x),y=q.y,t=q.z;
+  float transept=length(vec2(max(0.,x-4.24),t+10.125));
+  float chancel=length(vec2(x,t+14.06));
+  bool within=t< -3.66&&t>=-14.061&&x<4.075&&y<7.47-.265*x;
+  within=within||(transept<2.92&&y<5.36-.33*transept)||(chancel<3.3&&y<5.82-.32*chancel);
+  if(!within||y<-.006)return scene;
+  if(mat==15.)return vec3(1.56,1.263,.714);
+  if(mat==42.){
+    if(dot(n.xz,d+outward*9.)>0.)return scene*.89;
+    return base*vec3(.81,1.01,.982)+vec3(.147,.183,.158)*uDay;
+  }
+  vec3 v=vec3(dot(n.xz,side),n.y,dot(n.xz,outward));
+  vec3 cord=vec3(0.,3.97,t< -8.925?-11.407:-6.443)-q;
+  float glow=lampFalloff(cord,v,5.73);
+  float altar=lampFalloff(vec3(0.,1.98,-13.39)-q,v,1.97);
+  float glass=smoothstep(2.,4.1,x)+smoothstep(13.,16.,-t);
+  float falloff=smoothstep(0.,.38,y-.316*smoothstep(11.91,12.3,-t));
+  vec3 ambient=vec3(.949,.91,.864)*(.366+.178*uDay+.098*v.y);
+  ambient+=vec3(.432,.859,.846)*uDay*glass*.209;
+  ambient+=vec3(1.,.714,.38)*(.846*glow+.755*altar);
+  float ao=mix(.66,1.,max(falloff,v.y));
+  if(y<.036&&t< -4.79&&t> -9.46){
+    float row=abs(fract((t+5.182)/.982+.5)-.5);
+    float pew=smoothstep(.482,.901,x)*(1.-smoothstep(2.92,3.255,x));
+    ao*=1.-pew*(.56-.29*smoothstep(.12,.5,row));
+  }
+  vec3 c=base*ambient*ao+scene*.075;
+  if(mat==19.||mat==40.||mat==43.){
+    vec3 r=reflect(normalize(p-cameraPosition),n);
+    vec3 refl=vec3(dot(r.xz,side),r.y,dot(r.xz,outward));
+    float hot=pow(max(0.,dot(refl,cord)*inversesqrt(dot(cord,cord)+.001)),28.);
+    c+=vec3(1.,.758,.482)*hot*(mat==40.?.581:.194);
+  }
+  vec3 high=max(c-.798,vec3(0.));
+  return c-high+high/(1.+high*2.63);
 }
 // The circular lobby receives side light through two storeys. The breakfast
 // room has strip lights in the wood ceiling, the guest room two reading lamps.

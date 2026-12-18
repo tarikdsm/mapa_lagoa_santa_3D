@@ -314,6 +314,7 @@ void main(){
   if(abs(vPos.x+2580.)<43.&&abs(vPos.z-1422.)<41.)outRgb=marketLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
+  if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+246.)<13.&&abs(vPos.z+1658.)<17.)outRgb=sanctuaryLight(vPos,n,m,c,outRgb);
   if(length(vPos.xz-vec2(-250.41,-1698.54))<2.4){
     vec3 spot=vec3(-251.16,25.88,-1699.97)-vPos;

@@ -99,6 +99,10 @@ export const featured:Place[]=[
   {id:'arcos',name:'Arcos da nave',topic:'São Sebastião · Nave central',view:{mode:'walk',x:320.553,z:-389.889,yaw:77.088,pitch:10.8,distance:1.72,fov:65.6}},
   {id:'vitrais',name:'Vitrais da Várzea',topic:'São Sebastião · Corredor lateral',view:{mode:'walk',x:333.096,z:-386.609,yaw:317.391,pitch:-5,distance:1.72,fov:73}},
   {id:'torres',name:'Torres de São Sebastião',topic:'Várzea · Vista aérea',view:{mode:'fly',x:304.399,z:-366.693,yaw:41.212,pitch:-27,distance:23.21,fov:40}},
+  {id:'socorro',name:'Capela Nossa Senhora do Perpétuo Socorro',topic:'Centro · Acadêmico Nilo Figueiredo',aliases:['igreja do perpétuo socorro','capela do perpétuo socorro','torre verde'],view:{mode:'walk',x:-1046.63,z:-1018.36,yaw:259.126,pitch:20.7,distance:1.72,fov:56}},
+  {id:'campanario',name:'Cúpula de vidro verde',topic:'Perpétuo Socorro · Vista aérea',view:{mode:'fly',x:-1041.663,z:-1015.606,yaw:261.126,pitch:-37,distance:25,fov:42}},
+  {id:'lustres',name:'Nave do Perpétuo Socorro',topic:'Arcos e lustres',view:{mode:'walk',x:-1064.586,z:-1013.839,yaw:234.126,pitch:8.4,distance:1.72,fov:70}},
+  {id:'abside',name:'Capela lateral',topic:'Perpétuo Socorro · Janelas em leque',view:{mode:'walk',x:-1072.409,z:-1014.759,yaw:143.126,pitch:6,distance:1.72,fov:67}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

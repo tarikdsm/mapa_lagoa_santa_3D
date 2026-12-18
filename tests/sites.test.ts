@@ -6,6 +6,8 @@ import { sectors } from '../src/render/city.ts'
 import { iateWalk } from '../src/render/sites/iate.ts'
 import { sites } from '../src/render/sites/index.ts'
 import { parishPoint } from '../src/render/sites/sebastiao.ts'
+import { socorroPoint } from '../src/render/sites/socorro.ts'
+import { gatePoint } from '../src/render/sites/socorro-yard.ts'
 import { chapelPoint } from '../src/render/sites/rosario.ts'
 import { gardenPoint } from '../src/render/sites/necropolis.ts'
 import { felipePoint } from '../src/render/sites/felipe.ts'
@@ -370,6 +372,30 @@ test('as duas naves laterais de São Sebastião comunicam com o portal e o altar
     const [x,,z]=parishPoint(k*5.863,-1.764)
     assert.ok(s.landmark(x,z)!.elevation>s.floor(x,z)+15)
   }
+})
+
+test('Perpétuo Socorro liga a rua, as três entradas da torre e os dois braços da nave',()=>{
+  const stairs=[5,-3.64].map(t=>socorroPoint(...gatePoint(0,t)))
+  const street=stairs[0]
+  const path=[...stairs,...[[-4.251,9.513],[-.282,4.54],[0,2.3],[0,-11.04],[0,-12.49]]
+    .map(([u,t])=>socorroPoint(u,t))]
+  route(path,.21)
+  route([...path].reverse(),.21)
+  assert.ok(s.floor(path[4][0],path[4][2])-s.floor(street[0],street[2])>1.95)
+  for(const k of [-1,1]){
+    const side=[[k*3.72,-1.78],[0,-1.78],[0,-10.416],[k*6.441,-10.416]]
+      .map(([u,t])=>socorroPoint(u,t))
+    route(side,.226)
+    route([...side].reverse(),.226)
+    for(const [u,t] of [[1.292,-.16],[1.603,-7.141],[5.96,-7.96],[0,-13.27]]){
+      const [x,,z]=socorroPoint(k*u,t)
+      assert.ok(!s.canStand(x,z),String([k*u,t]))
+    }
+  }
+  const [x,y,z]=socorroPoint(0,-1.78)
+  assert.equal(s.landmark(x,z)?.key,'socorro')
+  assert.ok(s.surface(x,z)>y+12)
+  assert.ok(Math.abs(s.floor(x,z)-y)<.001)
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

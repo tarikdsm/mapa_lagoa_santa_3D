@@ -4,7 +4,7 @@ import { foliageCluster, oval } from './garden.ts'
 import { type Site } from './site.ts'
 
 /** A rounded flowering crown with a trunk and reaching branches. */
-export function flowering(b:Site,f:Frame,h:number,seed:number,tone=0xfac330,density=.54){
+export function flowering(b:Site,f:Frame,h:number,seed:number,tone=0xfac330,density=.54,clusterScale=1){
   const rng=random(seed)
   const neck=f.at(.015,h*.269,0)
   const r=.025*h
@@ -25,7 +25,8 @@ export function flowering(b:Site,f:Frame,h:number,seed:number,tone=0xfac330,dens
       const theta=j*2.3999,dx=scale*Math.cos(theta),dz=scale*Math.sin(theta)
       const d=.45+rng()*.49
       const c=tint(rng()<density?tone:0x769638,.74+rng()*.349)
-      oval(b,[top[0]+dx*d,top[1]+(.396+rng()*.31)*scale,top[2]+dz*d],scale*.31,scale*.24,scale*.32,c,Mat.Plain,5,3,.81,seed+j*11)
+      const size=scale*clusterScale
+      oval(b,[top[0]+dx*d,top[1]+(.396+rng()*.31)*scale,top[2]+dz*d],size*.31,size*.24,size*.32,c,Mat.Plain,5,3,.81,seed+j*11)
     }
   }
 }

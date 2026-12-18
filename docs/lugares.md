@@ -160,6 +160,12 @@ A [Arquidiocese de Belo Horizonte](https://arquidiocesebh.org.br/regiao-rensc/a-
 
 O modelo substitui dois contornos contíguos que se sobrepunham à nave na reconstrução. Alturas, recuos e degraus são estimados. Os vitrais coloridos, as arcadas internas, os bancos, as luminárias e o presbitério são interpretações para a visita virtual. O percurso começa na esquina, cruza o portal, se aproxima do altar e termina na lateral. Também é possível percorrer o corredor oposto e voltar pela porta principal.
 
+## Capela Nossa Senhora do Perpétuo Socorro
+
+O [inventário municipal de 2024, item 02](https://www.lagoasanta.mg.gov.br/downloads/133-downloads?download=32068:patrimonio-inventariado-tombado-e-registrado-em-lagoa-santa-2024#page=1) situa a capela na Rua Acadêmico Nilo Figueiredo, no Centro. A [ortofoto da Prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7828_615_Rev_01/MapServer) mostra a torre a nordeste, o telhado da nave, três coberturas poligonais e o caminho até o portão. O eixo longitudinal aponta para a rua a cerca de 54° do norte da quadrícula. A capela ocupa duas projeções da base. Uma terceira detecção no jardim coincide com a copa de uma árvore. A cena substitui as três e preserva os registros de origem na base geográfica.
+
+As [fotografias de Geraldo Salomão e Odilson Sá](https://minas-gerais-brasil.blogspot.com/2012/09/lagoa-santa-cidade-das-aguas-que-curam.html) orientaram o desenho do pórtico aberto em três faces, do óculo, das janelas, da cúpula verde e da grade sobre o muro. A pintura ocre segue a foto de 2009. O [acervo de Lagoa Santa](https://www.lagoasanta.com.br/agosto/igrejas1.htm) também mostra a fachada clara. A altura e os degraus foram estimados a partir do terreno e das proporções visíveis. Os bancos, o desenho do piso, os lustres, o altar e a disposição interna são interpretações para a visita virtual.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

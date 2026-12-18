@@ -100,6 +100,14 @@ export const guide:Record<string,Chapter>={
     access:'Portal, nave e dois corredores laterais',
     source:'https://www.lagoasanta.com.br/agosto/igrejas1.htm'
   },
+  socorro:{
+    name:'Capela Nossa Senhora do Perpétuo Socorro',area:'Centro · Rua Acadêmico Nilo Figueiredo',
+    stops:['socorro','campanario','lustres','abside'],
+    summary:'Suba a escada do portão e siga o caminho sob a torre verde. Na nave, repare nas três coberturas de madeira que se abrem em leque sobre as janelas.',
+    description:'A cúpula de vidro, o óculo e os arcos sob a torre seguem fotografias da capela. A ortofoto municipal mostra o caminho em diagonal e os telhados poligonais. A pintura ocre reproduz uma fase registrada em 2009. A altura, as escadas e o interior são interpretações para a visita virtual.',
+    access:'Adro, pórtico, nave e duas alas laterais',
+    source:'https://minas-gerais-brasil.blogspot.com/2012/09/lagoa-santa-cidade-das-aguas-que-curam.html'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

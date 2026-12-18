@@ -26,8 +26,10 @@ const lagoon=['obt2023-2839-2895-8705','0c536894-f6e2-4507-a1b7-dc014050b94f',
 const atlantica=['086b9ae8-151c-47fa-9f0d-66ae31d1751f','5919727e-6675-4a82-aa75-bd341cff527d',
   '60a1bbb8-d190-4a3a-a952-43fbd92b1648','bb1a7e5c-1ca3-469b-9721-77fbf3750cc4','obt2023-2570-2892-7891']
 const parish=['87c14d08-2dff-44db-bd2b-0f53b12488fe','b4ffe544-2159-4547-ac36-a258421822be']
-export const replaced=new Set([...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MAMACA,PADARIA,LOJAS,ESCOLA,MATRIZ,ADRO,...varzea,...plane,...market,CAALE,FLORENCA])
-export const accessible=new Set([...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+// Two detections over the chapel and one over the flowering tree in the yard.
+const socorro=['bf00431f-a584-4a4e-936f-3a2bd9775961','obt2023-1668-3404-4224','ead6b70a-9c80-4011-b1de-af69e74209b1']
+export const accessible=new Set([...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.

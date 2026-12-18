@@ -1,5 +1,7 @@
 import { sanctuaryPoint } from '../render/sites/dome.ts'
 import { parishPoint } from '../render/sites/sebastiao.ts'
+import { socorroPoint } from '../render/sites/socorro.ts'
+import { gatePoint } from '../render/sites/socorro-yard.ts'
 import { chapelPoint } from '../render/sites/rosario.ts'
 import { gardenPoint } from '../render/sites/necropolis.ts'
 import { archaeologyPoint } from '../render/sites/caale.ts'
@@ -54,6 +56,13 @@ export function visits(w:World){
       [-1.577,-14.158,163.2,12.3],[-3.859,-14.158,122,10],[-5.633,-14.158,71.1,7.1],
       [-5.711,-11.319,25,3.6],[-5.719,-8.069,-21,12.7],[-5.719,-6.694,-44.9,19.3],[-5.719,-5.066,-86.3,25]
     ],{pace:1.336,radius:.262}),
+    trail('socorro','Capela do Perpétuo Socorro',socorroPoint,[
+      [6.858,12.589,205,20.7],[2.197,15.413,188,17.6],[...gatePoint(0,2.94),194,12.01],
+      [...gatePoint(0,1.45),217,5.3],[...gatePoint(0,-1.245),219,7.5],[...gatePoint(0,-3.641),168,18],
+      [-4.251,9.513,155.4,22.3],[-.282,4.54,173,10.4],[0,2.3,180,-5.6],[0,-1.513,180,5.72],
+      [0,-4.65,180,11.2],[0,-7.03,177,23],[0,-9.834,180,11.8],[0,-10.601,184,9.5],
+      [-2.194,-10.601,152.81,9.51],[-4.58,-10.496,114,8.9],[-5.33,-10.41,89,6]
+    ],{pace:1.276,radius:.326}),
     trail('lund','Praça Dr. Lund',metric,[
       [-274,1559,-11,4],[-279.355,1575.483,10,9],[-275.51,1591.18,28,2],
       [-269.28,1598.9,33,-6],[-269.15,1611,45,10],[-269,1624,38,11.5]
