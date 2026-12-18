@@ -140,6 +140,38 @@ export const guide:Record<string,Chapter>={
     access:'Entrada, salão e caixas',
     source:'https://www.martminas.com.br/loja/lagoa-santa/'
   },
+  rubao:{
+    name:'Posto Rubão',area:'Av. Prefeito João Daher, 770',
+    stops:['rubao','pistarubao','abastecer','rubnoite'],
+    summary:'Passe entre as bombas na esquina da Aquiles de Lisboa e veja o Mart Minas do outro lado da avenida. Ao fundo, o pátio dá acesso às lojas do Centro Empresarial Rubão.',
+    description:'A cobertura única vem da imagem aérea municipal. A ANP registra o Auto Posto LS Lundcea com bandeira branca em novembro de 2026. O nome local também é usado pela autopeças. A quantidade de bombas, o letreiro e as cores da pista são uma interpretação.',
+    access:'Pista, ilhas e ligação às lojas',
+    source:'https://atualautopecas.com.br/index.php/unidade-lagoa-santa/'
+  },
+  atual:{
+    name:'Atual Auto Peças',area:'Av. Prefeito João Daher, 770',
+    stops:['atual','portaatual','prateleiras','rodasatual','vendasatual'],
+    summary:'Suba pela rampa do pátio, atravesse a porta de vidro e vá até o balcão. Dê a volta na estante de rodas e desça pela escada lateral.',
+    description:'A própria loja situa a unidade junto ao Posto Rubão. A imagem publicada no perfil da filial em março de 2026 mostra seis vãos, vagas em dois níveis, o guarda-corpo azul e o balcão à direita. A planta interna e os produtos em exposição são ilustrativos.',
+    access:'Rampa, loja e escada lateral',
+    source:'https://atualautopecas.com.br/index.php/unidade-lagoa-santa/'
+  },
+  lavo:{
+    name:'Lavô Lagoa Santa Centro',area:'Av. Prefeito João Daher, 770, loja 03',
+    stops:['lavo','lavadoras','balcaolavo'],
+    summary:'Entre pela frente turquesa e percorra as duas fileiras de tambores até o banco do fundo. Na volta, a porta de vidro emoldura a avenida e o Mart Minas.',
+    description:'A foto da filial indica julho de 2026 e mostra o painel turquesa, a placa redonda, a vitrine roxa e o acesso demarcado em azul. A quantidade das máquinas e a distribuição interna são estimativas.',
+    access:'Vitrine, máquinas e bancada',
+    source:'https://www.google.com/maps/search/?api=1&query=Lavanderia+Lav%C3%B4+Lagoa+Santa+Centro+Jo%C3%A3o+Daher+770'
+  },
+  entrefarma:{
+    name:'Entrefarma Lundcéia',area:'Av. Prefeito João Daher, 770, loja 04',
+    stops:['entrefarma','entradaentre','salaoentre','balcaoentre'],
+    summary:'Siga pela rampa do lado da João Daher, entre pela vidraça e caminhe entre as prateleiras. Do balcão, volte pela porta principal até a pista.',
+    description:'O cadastro da filial identifica a loja 04. Uma foto indicada como julho de 2023 mostra a entrada, o painel amarelo, as faixas na parede e a iluminação. A fachada superior segue referências da rede. A posição da porta, o interior e os acessos são estimados.',
+    access:'Rampa, salão, balcão e escada',
+    source:'https://www.google.com/maps/search/?api=1&query=Farm%C3%A1cia+Entrefarma+Jo%C3%A3o+Daher+770+Lagoa+Santa+MG'
+  },
   meubhar:{
     name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
     stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],

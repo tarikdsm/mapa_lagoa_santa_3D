@@ -36,6 +36,10 @@ import { biondini } from './don-biondini.ts'
 import { naBrasa } from './na-brasa.ts'
 import { cabana } from './cabana.ts'
 import { meuBhar } from './bhar.ts'
+import { rubao } from './rubao.ts'
+import { atual } from './atual.ts'
+import { lavo } from './lavo.ts'
+import { entrefarma } from './entrefarma.ts'
 import { martMinas } from './mart.ts'
 import { preferido } from './preferido.ts'
 
@@ -105,6 +109,10 @@ export function sites(w:World){
   make('nabrasa','Na Brasa Grill',-70.688,-1461.051,naBrasa)
   make('cabana','Cabana da Praia',-36.47,-1503.768,cabana)
   make('meubhar','Meu Bhar Orla',-16.236,-1518.311,meuBhar)
+  make('rubao','Auto Posto Rubão · Centro Empresarial',-1123.067,-1508.468,rubao)
+  make('atual','Atual Auto Peças',-1153.023,-1531.014,atual)
+  make('lavo','Lavô · Lagoa Santa Centro',-1142.447,-1484.201,lavo)
+  make('entrefarma','Entrefarma · Lundcéia',-1144.222,-1493.628,entrefarma)
   make('martminas','Mart Minas · João Daher',-1126.45,-1447.16,martMinas)
   make('preferido','Posto Preferido',-1623.6,-482.17,preferido)
   const collection={models,access,fairAccess}

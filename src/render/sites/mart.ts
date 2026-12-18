@@ -1,7 +1,9 @@
-import { Frame, Mat, type V } from '../batch.ts'
+import { Frame, Mat } from '../batch.ts'
 import { mountCar, vehicleTypes } from '../../world/vehicle.ts'
 import { drawCar } from '../vehicles.ts'
 import { relative } from './details.ts'
+import { daher } from './daher.ts'
+export { daherPoint as martPoint } from './daher.ts'
 import { cart, checkout, cooler, fruit, shelving } from './grocery.ts'
 import { letters } from './letters.ts'
 import { bollard, extinguisher } from './fuel.ts'
@@ -9,14 +11,10 @@ import type { Site } from './site.ts'
 
 // Long eave faces João Daher. Back of the hall narrows against the diagonal
 // street. The datum is the continuous upper sales floor, not the roof.
-const E=-1126.45,S=-1447.16,dx=.79473253287,dz=-.60695980196,level=47.55
+const level=47.55
 const lime=0x6eab1c,green=0x00873e,deep=0x005a32,red=0xce201e,black=0x1d2826
 const steel=0x697576,light=0xc0c3bf,grey=0x929a9b,cream=0xe6e5da,white=0xf5f5ee
 const amber=0xfdb72e,brick=0xaf5b36
-
-export function martPoint(s:number,t:number):V{
-  return [E+dx*s+dz*t,0,S+dz*s-dx*t]
-}
 
 const left=(t:number)=>-41.54-.534*t
 const pitch=(t:number)=>10.864-Math.abs(t+32.24)*(t> -32.24?.064:.061)
@@ -397,7 +395,7 @@ function stock(b:Site,f:Frame){
 }
 
 export function martMinas(b:Site){
-  const f=new Frame(b,E,level,S,dx,dz)
+  const f=daher(b,level)
   structure(b,f)
   service(b,f)
   storefront(b,f)

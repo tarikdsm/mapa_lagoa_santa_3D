@@ -526,6 +526,39 @@ void main(){
     float light=(room*.569+tent*.483+door*.637+yard*.519)*(.856+.152*cos(st.x*1.779)*cos(st.y*1.526));
     outRgb+=c*light*mix(vec3(1.28,.923,.611),vec3(.271,.231,.186),uDay)*(1.-smoothstep(4.78,7.42,vPos.y));
   }
+  if(abs(p.x+1137.)<55.&&abs(p.y+1519.)<48.){
+    vec2 st=mat2(.79473253,-.606959802,-.606959802,-.79473253)*(p+vec2(1126.45,1447.16));
+    // Red concession apron in the branch photo. Preserve the service
+    // lane's original walkable triangles and all neighbouring roads.
+    if(m==9.&&abs(st.y-69.7)<3.9&&st.x>17.&&st.x<51.1){
+      float paint=smoothstep(17.,20.2,st.x)*(1.-smoothstep(47.5,51.1,st.x));
+      outRgb*=mix(vec3(1.),vec3(1.777,.771,.741),paint*(.701+.193*noise(st*.69)));
+    }
+    vec2 pump=mat2(.99985,-.017278,.017278,.99985)*(st-vec2(39.906,46.674));
+    float roof=(1.-smoothstep(6.978,9.431,abs(pump.x)))*(1.-smoothstep(11.873,14.98,abs(pump.y)));
+    vec2 a=vec2(min(abs(abs(pump.x)-5.983),abs(abs(pump.x)-1.616)),mod(pump.y+2.404,4.808)-2.404);
+    float light=roof*(.511+.237*exp(-.363*dot(a,a)))*(1.-smoothstep(50.211,50.539,vPos.y));
+    outRgb+=c*light*mix(vec3(1.136,1.047,.934),vec3(.224,.203,.187),uDay);
+    float laundry=(1.-smoothstep(1.966,2.173,abs(st.x-9.769)))*(1.-smoothstep(3.776,4.233,abs(st.y-38.774)));
+    float room=(1.-smoothstep(5.087,5.713,abs(st.y-47.717)))*(1.-smoothstep(5.713,6.068,abs(st.x-14.008)));
+    float shop=laundry*(1.-smoothstep(49.347,49.498,vPos.y))+room*(1.-smoothstep(49.217,49.751,vPos.y));
+    outRgb+=c*shop*(.651+.099*cos(st.x*2.527)*cos(st.y*2.339))*mix(vec3(.963,1.014,1.084),vec3(.276,.302,.315),uDay);
+    float lip=exp(-.952*abs(st.y-34.913)-.327*abs(st.x-9.76));
+    outRgb+=c*lip*(1.-uDay)*.612*vec3(.871,1.157,1.194)*(1.-smoothstep(50.1,50.5,vPos.y));
+    float parts=(1.-smoothstep(13.899,14.38,abs(st.x-29.778)))*(1.-smoothstep(5.771,8.44,abs(st.y-83.76)));
+    float lamps=.51+.161*cos((st.y-77.946)*2.567)*cos((st.x-29.778)*2.507);
+    outRgb+=c*lamps*parts*(1.-smoothstep(48.63,48.99,vPos.y))*mix(vec3(1.036,1.069,1.121),vec3(.367,.352,.352),uDay);
+    if(m==67.&&abs(st.y-83.3)<6.6&&abs(st.x-29.778)<14.42){
+      vec2 a=abs(st-vec2(27.536,81.776));
+      float d=length(max(vec2(abs(a.x-1.999)-.50,a.y-1.16),vec2(0.)));
+      d=min(d,length(max(abs(st-vec2(27.923,86.66))-vec2(3.384,.51),vec2(0.))));
+      d=min(d,length(max(abs(st-vec2(41.208,82.952))-vec2(.47,3.286),vec2(0.))));
+      d=min(d,length(max(abs(st-vec2(36.881,81.927))-vec2(1.55,.25),vec2(0.))));
+      outRgb*=1.-.42*exp(-2.53*d);
+    }
+    if(st.y>76.981&&st.y<77.713&&abs(st.x-29.778)<14.6)
+      outRgb+=vec3(.024,.074,.311)*c*(1.-uDay)*smoothstep(48.678,49.096,vPos.y);
+  }
   if(abs(p.x+1115.)<63.&&abs(p.y+1424.)<65.){
     vec2 st=mat2(.79473253,-.606959802,-.606959802,-.79473253)*(p+vec2(1126.45,1447.16));
     float side=st.y> -8.?-30.:-41.54-.534*st.y;

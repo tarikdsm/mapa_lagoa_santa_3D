@@ -16,7 +16,10 @@ supernossovarzea;Supernosso · Várzea;mercado;Rua Conde Dolabela, 1711;442;-158
 nilo2057;Supermercado · Nilo 2057;mercado;Av. Acadêmico Nilo Figueiredo, 2057;-1492;-248;;;https://diariodocomercio.com.br/economia/confira-onde-114-lojas-do-epa-e-do-mineirao-adquiridas-pelo-supermercados-bh/;Epa Plus|Epa Supermercado;461d4d17
 anp1012684;Posto Preferido · PETRONAS;posto;Av. Acadêmico Nilo Figueiredo, 1750;-1624;-482;preferido;;ANP;Posto Ponto de Parada|Ponto de Parada|Nexta;f76a719d 961a0311
 anp1257439;Santo Posto Lagoa Santa;posto;Rua Pinto Alves, 1059;-1092;-2479;;;ANP;Posto Petroline|Raízen;9e909e24
-anp1260805;Auto Posto LS Lundcea;posto;Av. Prefeito João Daher, 770;-1120;-1502;;;ANP;Posto Rubão;
+anp1260805;Posto Rubão;posto;Av. Prefeito João Daher, 770;-1123;-1508;rubao;;ANP;Auto Posto LS Lundcea|Centro Empresarial Rubão|Auto Posto Rubão;
+aedccb55;Lavanderia Lavô Lagoa Santa Centro;lavanderia;Av. Prefeito João Daher, 770, loja 03;-1140;-1481;lavo;;https://www.google.com/maps/search/?api=1&query=Lavanderia+Lav%C3%B4+Lagoa+Santa+Centro+Jo%C3%A3o+Daher+770;Lavô Centro|Lavo Lagoa Santa;aedccb55
+entrefarma;Farmácia Entrefarma · Lundcéia;farmácia;Av. Prefeito João Daher, 770, loja 04;-1140;-1496;entrefarma;;https://www.google.com/maps/search/?api=1&query=Farm%C3%A1cia+Entrefarma+Jo%C3%A3o+Daher+770+Lagoa+Santa+MG;Entrefarma Lagoa Santa|Entrefarma Lundcéia|Drogaria Farmaalves;
+atual;Atual Auto Peças;autopeças;Av. Prefeito João Daher, 770;-1152;-1526;atual;;https://atualautopecas.com.br/index.php/unidade-lagoa-santa/;Atual Autopeças;
 anp1260806;Posto Boca do Rancho;posto;Av. Acadêmico Nilo Figueiredo, 2563;-1632;460;;;ANP;Auto Posto LS Santos Dumont|Shell|Raízen;064ee087 9460f702 w238998842
 anp1263165;Posto REM 2;posto;Rua Conde Dolabela Portela, 1494;413;-324;;;ANP;ALE;
 anp1284731;R-Q-P Combustíveis;posto;Rua Pinto Alves, 425;-595;-2075;;;ANP;Grupo Rone;

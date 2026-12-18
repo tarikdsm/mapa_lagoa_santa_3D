@@ -1,4 +1,4 @@
-"""Small local constraints from the approved design levels of civic spaces.
+"""Local constraints from design levels and estimated slopes at modelled sites.
 
 The regional terrain is a support surface. Thin architectural elements, steps and
 walkable terraces belong to the scene geometry and keep their own elevations.
@@ -6,6 +6,20 @@ walkable terraces belong to the scene geometry and keep their own elevations.
 import numpy as np
 from scipy.interpolate import RBFInterpolator
 from geo import ZERO
+
+
+def posto_rubao(y, x, z):
+    # The regional grid carries the crossfall between the service road and
+    # Aquiles de Lisboa through the pump lanes. A short flatter pad keeps both
+    # access roads on the hillside, with the steeper slope at their edges.
+    az, bz = .79473253287, -.60695980196
+    s = (x+1126.45)*az+(z+1447.16)*bz
+    t = (x+1126.45)*bz-(z+1447.16)*az
+    active = (s>24.5)&(s<55.9)&(t>27.8)&(t<67.3)
+    s, t, h = s[active], t[active], y[active]
+    k = np.clip(np.minimum.reduce([(s-24.5)/8,(55.9-s)/8,(t-27.8)/8,(67.3-t)/8]),0,1)
+    target = 44.756-.028*(s-40)-.014*(t-46)
+    y[active] = h+k*k*(3-2*k)*(target-h)
 
 
 def posto_preferido(y, x, z):
@@ -16,6 +30,8 @@ def posto_preferido(y, x, z):
     t = (x+1623.60)*south-(z+482.17)*east
     active = (s>-39)&(s<36)&(t>-58)&(t<45)
     s, t, h = s[active], t[active], y[active]
+    # Use the centimetre grid the apron was fitted to, including its rim.
+    h = np.rint(h*100)/100
     k = np.clip(np.minimum.reduce([(s+39)/17,(36-s)/19,(t+58)/27,(45-t)/19]),0,1)
     slope = 27.49+.026*t-.022*s
     lift = np.interp(s,[-39,-22,-13.5,-8.2,-5,8,17,36],[1.55,.98,.86,0,0,0,-.13,-.54])

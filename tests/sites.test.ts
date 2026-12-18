@@ -23,6 +23,7 @@ import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
 import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { grillPoint } from '../src/render/sites/na-brasa.ts'
 import { preferidoPoint } from '../src/render/sites/preferido.ts'
+import { daherPoint } from '../src/render/sites/daher.ts'
 import { martPoint } from '../src/render/sites/mart.ts'
 import { cabanaPoint } from '../src/render/sites/cabana.ts'
 import { bharPoint } from '../src/render/sites/bhar.ts'
@@ -70,6 +71,27 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('as quatro lojas da João Daher têm acessos distintos e ligados ao posto',()=>{
+  const check=(a:number[][],step=.18)=>{
+    const path=a.map(([s,t])=>daherPoint(s,t))
+    route(path,step)
+    route(path.reverse(),step)
+  }
+  check([[40,29.24],[40,61],[31,64],[32.8,73.8],[32.619,76.53],[27.41,77.291],
+    [27.41,84.362],[27.41,79.694],[39.384,79.694],[39.398,84.934],[39.395,79.122],
+    [40.556,78.102],[42.473,77.93],[42.473,71.321]])
+  check([[9.04,29.155],[9.04,35.779],[9.779,37.71],[9.774,41.089]])
+  check([[9.655,32.02],[19.872,32.02],[19.875,36.8],[20.157,42.489],[20.157,46.77],
+    [11.776,46.77],[24.852,46.77],[32.134,46.77],[32.159,58.092],
+    [39.675,58.059],[46.821,57.959],[46.824,35.177],[53.29,35.167]])
+  for(const [a,d] of [[36.48,40.81],[43.43,52.67],[36.414,46.716],[43.43,46.745],[50.211,31.581],
+    [36.881,81.927],[41.208,82.952],[27.923,86.66],[8.13,38.87],[11.337,39.352],
+    [14.74,48.535],[15.734,45.102],[19.475,50.923],[20.636,43.233]]){
+    const [x,,z]=daherPoint(a,d)
+    assert.ok(!s.canStand(x,z,.285),`Barreira ausente em ${a},${d}`)
+  }
+})
 
 test('o Mart Minas tem as duas ligações com a calçada e um piso plano até os fundos',()=>{
   const path=[[-22.9,10.18],[-22.9,-26.05],[-12.52,-26.05],[-12.52,-13.2],[-7.326,-13.2],

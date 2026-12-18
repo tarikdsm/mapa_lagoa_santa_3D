@@ -4,15 +4,15 @@ O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é r
 
 ## Explorar no mapa
 
-O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 740 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
+O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 742 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
-| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 11 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 15 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
 | No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
-| Endereço de referência | 12 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
+| Endereço de referência | 11 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
 | Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
-| Área aproximada | 507 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
+| Área aproximada | 506 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
 
 As [55 fichas com foto do guia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) estão distribuídas entre os grupos acima. **Foto do guia** abre o arquivo no servidor da Prefeitura. Uma foto de um prato, por exemplo, ajuda a identificar o negócio e deixa em aberto o desenho da entrada.
 
@@ -28,6 +28,15 @@ As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
 ## Visitas reconstruídas
+
+### Centro Empresarial Rubão
+
+As quatro fichas do número 770 da Avenida Prefeito João Daher têm entradas e roteiros próprios. A [ortofoto municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_615_Rev_01/MapServer) diferencia a cobertura na esquina da Aquiles de Lisboa, a galeria a oeste e o galpão ao fundo. As datas das imagens abaixo são as indicadas nos perfis públicos. As cores e posições que extrapolam o campo da foto são aproximações. Os materiais e elementos gráficos dos modelos foram desenhados para esta cena.
+
+- **[Posto Rubão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=anp1260805&hora=17.71)**. O [passeio entre as ilhas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rubao&hora=17.71) tem 71 m. A [página da loja vizinha](https://atualautopecas.com.br/index.php/unidade-lagoa-santa/) usa o nome local. A [ANP](../dados/comercio/postos.csv) registra o Auto Posto LS Lundcea, código 1260805, com bandeira branca desde 17 de novembro de 2026. Ainda falta uma foto recente da pista. A [cobertura](../src/render/sites/rubao.ts) segue a projeção na imagem aérea. As cores, o letreiro, as bombas, o totem e a posição das ilhas são interpretações.
+- **[Atual Auto Peças](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=atual&hora=10.61)**. O [percurso de 65 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=atual&hora=10.61) entra pela frente e passa pelo balcão de vendas. O [endereço publicado pela empresa](https://atualautopecas.com.br/) e a [imagem da filial de março de 2026](https://www.google.com/maps/search/?api=1&query=Atual+Auto+Pe%C3%A7as+Lagoa+Santa+Jo%C3%A3o+Daher+770) orientam os seis vãos, a divisão das vagas em dois níveis e o guarda-corpo. O [interior](../src/render/sites/atual.ts) combina os balcões visíveis com estantes e produtos ilustrativos.
+- **[Lavanderia Lavô Lagoa Santa Centro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=aedccb55&hora=11.67)**. A [foto de julho de 2026](https://www.google.com/maps/search/?api=1&query=Lavanderia+Lav%C3%B4+Lagoa+Santa+Centro+Jo%C3%A3o+Daher+770) mostra o painel turquesa, o letreiro circular, a comunicação vertical da loja 03 e a faixa azul na entrada. A [visita de 22 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lavo&hora=11.67) inclui um [interior estimado](../src/render/sites/lavo.ts), com oito tambores frontais, banco, bancada e terminal. O código da ficha antiga foi preservado.
+- **[Farmácia Entrefarma](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=entrefarma&hora=11.58)**. O [perfil da filial](https://www.google.com/maps/search/?api=1&query=Farm%C3%A1cia+Entrefarma+Jo%C3%A3o+Daher+770+Lagoa+Santa+MG) indica a loja 04 e exibia em dezembro de 2026 uma atualização do horário feita pela empresa 12 semanas antes. A imagem de julho de 2023 mostra a porta, as faixas internas, os painéis da vitrine e parte das prateleiras. A placa superior considera a [identidade visual usada em outra unidade](https://entrefarmaprata.com.br/). A [posição da porta e o restante da planta](../src/render/sites/entrefarma.ts) são aproximados. O [trajeto de 39 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=entrefarma&hora=11.58) usa a rampa e a escada modeladas para vencer o desnível.
 
 ### Mart Minas
 
