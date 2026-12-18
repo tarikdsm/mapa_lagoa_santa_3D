@@ -8,7 +8,7 @@ Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/Th
 
 ## Usar com um projeto existente
 
-Instale o pacote local com `npm install ./lagoa-santa-3d-0.7.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.8.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
 
 ```ts
 import * as THREE from 'three'
@@ -104,9 +104,13 @@ O GLB contém câmeras de perspectiva no grupo **Câmeras**. Cada nó traz `id`,
 
 Para reproduzir uma caminhada, use `nav.startRide('matriz')`, atualize com `nav.update(dt, neutral)` e controle com `nav.seek(metros)` ou `nav.togglePause()`. `nav.finished` sinaliza o fim de um trajeto aberto. Os circuitos das lagoas se repetem. A troca `nav.setMode('walk')` conserva o piso elevado. Os parâmetros `trilha`, `trecho` e `pausa` permitem abrir uma etapa pelo link público.
 
+Na Praça da Bíblia, use `nav.startRide('biblia')` e `nav.seek(113.06)` para olhar para a bandeira a partir da diagonal sudeste. O tecido e a vegetação seguem o tempo em segundos fornecido a `city.update`. Mantenha esse relógio em andamento mesmo com a caminhada pausada para que o vento continue. A animação da bandeira ocorre a até 850 m do mastro. Ela atualiza apenas a região dos atributos de posição e normal correspondente ao tecido. A malha para colisão exclui o tecido e as folhas, mas mantém a base, o mastro e os troncos.
+
 ### Usar uma caminhada do GLB
 
 Escolha a câmera **LS_Walk** e uma animação. **LS_floriano** passa pelo chafariz, **LS_socorro** entra na capela e **LS_estadio** vai da Rua João Pinheiro até a arquibancada. Todas as caminhadas usam essa câmera. Reproduza uma por vez. Os clipes preservam as curvas, a velocidade de cada trecho, a altura suavizada nos degraus e os movimentos do olhar. A iluminação dinâmica e o movimento da água são recursos do navegador da cidade.
+
+**LS_biblia** inclui a volta pelo passeio da praça. A bandeira do GLB é estática, com duas malhas de triângulos sobrepostas, normais opostas e letras orientadas para a leitura em cada face. Preserve o descarte de faces traseiras do material `Bandeira nacional` ao importar para o motor.
 
 No Three.js, use a cena devolvida pelo GLTFLoader. O exemplo parte de um GLB já carregado em `gltf`. A interpolação entre quadros segue os [canais de animação do glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#animations).
 
