@@ -22,6 +22,7 @@ import { stadiumPoint } from '../src/render/sites/estadio.ts'
 import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
 import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { grillPoint } from '../src/render/sites/na-brasa.ts'
+import { preferidoPoint } from '../src/render/sites/preferido.ts'
 import { cabanaPoint } from '../src/render/sites/cabana.ts'
 import { bharPoint } from '../src/render/sites/bhar.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
@@ -68,6 +69,27 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('o Posto Preferido abre as duas pistas e a entrada da conveniência',()=>{
+  const p=preferidoPoint
+  const axis=[[3.6,-23],[2.82,-15],[2.82,16],[0,17],[-2.95,16],[-2.95,-15],
+    [1,-21],[1,-30],[1,-33],[-2.63,-34]].map(([u,v])=>p(u,v))
+  route(axis,.024)
+  route(axis.reverse(),.024)
+  for(const v of [-10,0,10])for(const u of [0,-.53,.53]){
+    const [x,,z]=p(u,v)
+    assert.ok(!s.canStand(x,z))
+  }
+  for(let v=-20;v<=19;v+=.25)for(let u=-5.8;u<=5.4;u+=.2){
+    const [x,,z]=p(u,v),y=s.floor(x,z)
+    assert.ok(Math.abs(y-(27.708+.026*v-.022*u))<.001)
+    assert.ok(y>w.terrain.y(x,z)+.039)
+  }
+  for(const [u,v] of [[-6.53,3.1],[3.86,-32.19],[.009,-36.14],[-3.9,-32.5]]){
+    const [x,,z]=p(u,v)
+    assert.ok(!s.canStand(x,z))
+  }
+})
 
 test('o Meu Bhar mantém a escada livre e respeita o salão vizinho',()=>{
   const p=bharPoint

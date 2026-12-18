@@ -46,13 +46,15 @@ const cantina='a8d01a16-d0d5-4468-bf39-406146dc597a'
 const grill=['9c268be6-bbf3-4170-b38e-1bc959117bc3','a77aacd6-8302-40ac-b0ec-8149df2f8214','b4ace7fa-1539-4427-9702-4404782356e8']
 const cabana=['7a496018-994b-4569-9d9a-344f23c9c369','d4c460b5-dc75-4bdf-93d1-d7ed6db21400','dbb7b47f-471c-4b2c-b8d7-0d74005ac888']
 const bhar='1e14d851-d350-445e-aa33-aa995b434085'
-export const accessible=new Set([cantina,...grill,...cabana,bhar,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+const preferido=['5118d884-597d-4b02-90c6-36b59b8cf14e','f9a0441e-dea5-402d-b7ce-781646179532']
+export const accessible=new Set([cantina,...grill,...cabana,bhar,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
  * These visual additions are independent of the count in the canopy dataset. */
 export const planted=[
+  [-1632.01,-480.91,9.44,388], // Canopy next to the west wall, MG-010.
   // Tree line along the uncovered bleachers and the west wall, Várzea.
   [714.226,-133.774,11.53,376],[722.117,-136.654,9.91,381],[730.972,-139.815,10.27,345],
   [684.143,-184.613,10.77,359],[687.693,-172.492,12.04,398],[692.11,-160.906,9.77,347],

@@ -124,6 +124,14 @@ export const guide:Record<string,Chapter>={
     access:'Gramado, arquibancada, society e areia',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
   },
+  preferido:{
+    name:'Posto Preferido',area:'Av. Acadêmico Nilo Figueiredo, 1750',
+    stops:['preferido','bombas','pistapref','lojapref','cafepref'],
+    summary:'Cruze a pista sob as duas fileiras de luminárias. Passe entre as bombas, siga a faixa verde na cobertura e entre na loja de conveniência.',
+    description:'A publicação de julho de 2026 mostra a testeira PETRONAS, a parede lateral e o expositor junto à bomba. A ANP registra vínculo com a Nexta. A ilha entre as pistas acompanha a ortofoto municipal. A quantidade de bombas, a altura da cobertura e o interior da loja são estimativas.',
+    access:'Pátio, bombas e conveniência',
+    source:'https://www.autoyas.com/BR/Lagoa-Santa/232377230457196/Meu-Posto-Preferido'
+  },
   meubhar:{
     name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
     stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],

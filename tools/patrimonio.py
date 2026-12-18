@@ -8,6 +8,21 @@ from scipy.interpolate import RBFInterpolator
 from geo import ZERO
 
 
+def posto_preferido(y, x, z):
+    # Long island between the two carriageways. Fit the pump apron in their
+    # median and keep their elevation difference on the retaining wall side.
+    east, south = .98891243192, -.14849983838
+    s = (x+1623.60)*east+(z+482.17)*south
+    t = (x+1623.60)*south-(z+482.17)*east
+    active = (s>-39)&(s<36)&(t>-58)&(t<45)
+    s, t, h = s[active], t[active], y[active]
+    k = np.clip(np.minimum.reduce([(s+39)/17,(36-s)/19,(t+58)/27,(45-t)/19]),0,1)
+    slope = 27.49+.026*t-.022*s
+    lift = np.interp(s,[-39,-22,-13.5,-8.2,-5,8,17,36],[1.55,.98,.86,0,0,0,-.13,-.54])
+    target = slope+lift
+    y[active] = h+k*k*(3-2*k)*(target-h)
+
+
 def orla_gastronomica(y, x, z):
     # Diagonal along Getúlio Vargas. The longitudinal carriageway is between
     # two fit constraints (cycle lane + shore). Dampen the secondary ridge

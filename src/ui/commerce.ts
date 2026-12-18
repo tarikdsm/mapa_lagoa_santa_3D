@@ -38,10 +38,10 @@ export function shopBadge(b:Business){
 export function shopDetails(b:Business,dir:Directory){
   const chapter=b.roteiro&&guide[b.roteiro]
   const stop=chapter?chapter.stops[0]:b.nivel==='complexo'?'mercadao':''
-  const url=b.link||(chapter?chapter.source:b.origem==='ANP'?anp:'')
+  const url=b.link||(chapter?chapter.source:'')
   const photo=b.guia&&dir.data.fotos[b.guia]
   const query=encodeURIComponent([b.nome,b.endereco,'Lagoa Santa MG'].filter(Boolean).join(', '))
-  const meta=b.origem==='ANP'?'ANP · cadastro de 18/12/2026':b.origem.startsWith('Overture')?
+  const meta=b.origem==='ANP'?'ANP · cadastro de '+dir.data.anp.split('-').reverse().join('/'):b.origem.startsWith('Overture')?
     b.origem+' · edição '+dir.data.edicao.split('.')[0]:b.origem
   return `<section class="shop-info">
     ${heading(esc(b.nome))}
@@ -52,7 +52,8 @@ export function shopDetails(b:Business,dir:Directory){
     ${stop?`<button class="shop-visit" data-act="stop-at:${esc(stop)}">${icon('walk',18)}${chapter?'Abrir roteiro 3D':'Conhecer o Mercadão'}</button>`:''}
     <div class="shop-links">
       ${photo?link(photo,'Foto do guia','camera'):''}
-      ${url?link(url,b.origem==='ANP'?'Cadastro ANP':'Referência'):''}
+      ${url?link(url,'Referência'):''}
+      ${b.origem==='ANP'?link(anp,'Cadastro ANP'):''}
       ${link('https://www.google.com/maps/search/?api=1&query='+query,'Google Maps','pin')}
       ${button('shop-copy:'+b.id,'share','Copiar link')}
     </div>

@@ -488,6 +488,17 @@ void main(){
     float light=(room*.569+tent*.483+door*.637+yard*.519)*(.856+.152*cos(st.x*1.779)*cos(st.y*1.526));
     outRgb+=c*light*mix(vec3(1.28,.923,.611),vec3(.271,.231,.186),uDay)*(1.-smoothstep(4.78,7.42,vPos.y));
   }
+  if(abs(p.x+1623.6)<24.&&abs(p.y+482.17)<48.){
+    vec2 st=mat2(.98891243,-.14849984,-.14849984,-.98891243)*(p+vec2(1623.6,482.17));
+    float ceiling=1.-smoothstep(32.58,32.79,vPos.y);
+    float coverage=(1.-smoothstep(4.18,7.48,abs(st.x)))*(1.-smoothstep(13.61,17.88,abs(st.y)));
+    vec2 bulbs=vec2(abs(st.x)-2.374,mod(st.y,4.72)-2.36);
+    float spill=(.454+.285*exp(-.283*dot(bulbs,bulbs)))*coverage*ceiling;
+    float shop=(1.-smoothstep(5.79,6.39,abs(st.x)))*(1.-smoothstep(3.78,6.93,abs(st.y+32.6)));
+    float lime=exp(-.767*abs(abs(st.y)-14.72)-.64*abs(vPos.y-32.62))*(1.-smoothstep(4.48,6.37,abs(st.x)));
+    outRgb+=c*(spill+shop*.674*(1.-smoothstep(30.54,30.85,vPos.y)))*mix(vec3(1.134,1.13,.953),vec3(.241,.257,.211),uDay);
+    outRgb+=vec3(.054,.239,.024)*lime*(1.-uDay);
+  }
   if(abs(p.x+71.)<25.&&abs(p.y+1461.)<26.){
     vec2 st=mat2(-.70710678,.70710678,.70710678,.70710678)*(p+vec2(64.324,1454.687));
     float room=(1.-smoothstep(9.66,10.37,abs(st.x)))*(1.-smoothstep(5.42,7.18,abs(st.y+13.94)));

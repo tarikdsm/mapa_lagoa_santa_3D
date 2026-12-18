@@ -8,9 +8,9 @@ O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
-| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 9 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 10 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
 | No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
-| Endereço de referência | 14 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
+| Endereço de referência | 13 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
 | Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
 | Área aproximada | 507 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
 
@@ -28,6 +28,12 @@ As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
 ## Visitas reconstruídas
+
+### Posto Preferido
+
+Na [ficha da Avenida Acadêmico Nilo Figueiredo, 1750](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=anp1012684&hora=17.83), escolha o roteiro ou siga a [caminhada de 54,66 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=preferido&hora=17.83). As [publicações de 14 e 17 de julho de 2026](https://www.autoyas.com/BR/Lagoa-Santa/232377230457196/Meu-Posto-Preferido) identificam a unidade PETRONAS. A foto da cobertura mostra o recorte da testeira, a faixa de luz verde, a posição do expositor em relação à bomba e a parede de contenção. A [tabela da ANP](../dados/comercio/postos.csv) mantém a razão social Ponto de Parada e o vínculo com a Nexta desde 18/05/2026.
+
+A [ortofoto municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7828_614_Rev_01/MapServer) permite distinguir a cobertura alongada e um segundo telhado com painéis solares. O [modelo](../src/render/sites/preferido.ts) segue esses dois volumes. As três ilhas, a altura livre, os equipamentos e o interior da conveniência são aproximações. Os visores das [bombas](../src/render/sites/fuel.ts) são cenográficos.
 
 ### Meu Bhar Orla
 
