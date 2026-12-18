@@ -8,6 +8,7 @@ import { archaeologyPoint } from '../render/sites/caale.ts'
 import { plazaPoint } from '../render/sites/floriano.ts'
 import { stadiumPoint } from '../render/sites/estadio.ts'
 import { arenaPoint } from '../render/sites/tricolor.ts'
+import { cantinaPoint } from '../render/sites/don-biondini.ts'
 import { beachPoint } from '../render/sites/areiao.ts'
 import { skatePoint } from '../render/sites/ninho.ts'
 import { entryPoint } from '../render/sites/ninho-entry.ts'
@@ -123,6 +124,14 @@ export function visits(w:World){
       [-3.85,43.6,-135,-1.1],[-6.343,42.286,-167,-4.2],[-8.245,41.818,-205,-6.4],
       [-9.97,41.423,-230,-5.85],[-10.69,41.02,-235.9,-5.44]
     ],{pace:1.86,radius:.39}),
+    trail('donbiondini','Don Biondini · da rua ao mural',cantinaPoint,[
+      [-4.9,6.7,151,2],[-3.05,4.57,166,3.1],[-.62,3.64,147,5.24],
+      [1.73,3.28,172,11.3],[2.31,2.2,180,9.3],[2.32,.26,180,-1],
+      [2.38,-1.63,147,-5.2],[2.36,-3.94,164,-7.3],[2.21,-5.29,179,-5.6],
+      [2.16,-6.92,205,-2.5],[1.67,-9.44,226,-3.8],[1.42,-11.93,236,-3.1],
+      [1.54,-12.92,235,-4.5],[3.43,-13.35,161,-1.3],[5.87,-13.927,172,-1.4],
+      [7.13,-13.39,188,-1.1],[7.171,-12.586,192.5,-1.2]
+    ],{pace:1.17,radius:.43}),
     trail('areiao','Areião · do pórtico à lagoa',beachPoint,[
       [23.919,-29.287,-90,9.8],[19.376,-29.287,-90,20],[16.975,-29.287,-90,11],
       [13.214,-29.287,-90,4],[6.56,-29.287,-71,8.3],[1.76,-29.287,-92,-1.2],

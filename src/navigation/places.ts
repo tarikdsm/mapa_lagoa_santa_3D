@@ -168,6 +168,10 @@ export const featured:Place[]=[
   {id:'crista',name:'Crista do Topo do Mundo',topic:'Curva do caminho · Cerca de 954 m',view:{mode:'walk',x:4259.7,z:-180.6,yaw:-91,pitch:-4,distance:1.72,fov:38}},
   {id:'bicicleta',name:'Bicicleta na crista',topic:'Topo do Mundo · Cena de cicloturismo',aliases:['bike','mtb','mountain bike'],view:{mode:'walk',x:4279.3,z:-174.5,yaw:-129,pitch:-12,distance:1.72,fov:36}},
   {id:'lgt305',name:'LGT-305',topic:'Volta para a bifurcação',view:{mode:'walk',x:4372.9,z:-522.1,yaw:-98,pitch:-4,distance:1.72,fov:52}},
+  {id:'donbiondini',name:'Don Biondini',topic:'Cantina italiana · Rua Cecília Dolabela Portela, 175',aliases:['ristorante don biondini','restaurante italiano','cantina don biondini','pizzaria orla'],view:{mode:'walk',x:-65.484,z:-1497.033,yaw:233.806,pitch:1.5,distance:1.72,fov:55,minHFov:78}},
+  {id:'portalbiondini',name:'Entrada da cantina',topic:'Don Biondini · Varanda',view:{mode:'walk',x:-67.086,z:-1492.023,yaw:232.906,pitch:5.1,distance:1.72,fov:72,minHFov:52}},
+  {id:'salaobiondini',name:'Mesas da cantina',topic:'Don Biondini · Salão',view:{mode:'walk',x:-74.846,z:-1486.303,yaw:164.806,pitch:-12.6,distance:1.72,fov:59}},
+  {id:'canalbiondini',name:'Painel do canal',topic:'Don Biondini · Mural interpretativo',view:{mode:'walk',x:-77.011,z:-1478.839,yaw:256.506,pitch:-2,distance:1.72,fov:60,minHFov:71}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

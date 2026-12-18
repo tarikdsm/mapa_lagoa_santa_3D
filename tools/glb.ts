@@ -71,6 +71,8 @@ const specs:Record<number,Spec>={
   [Mat.AutoPaint]:{name:'Verniz automotivo',rough:.273,metal:.224},
   [Mat.AutoGlass]:{name:'Vidro automotivo',rough:.162,metal:.427},
   [Mat.Tire]:{name:'Pneu',rough:.867},
+  [Mat.Neon]:{name:'Letreiro luminoso',rough:.42},
+  [Mat.Linen]:{name:'Toalha de mesa',rough:.94},
   [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
   [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
   [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712},
@@ -154,7 +156,8 @@ export class GLB {
       },
       ...(s.cut?{alphaMode:'MASK',alphaCutoff:.36}:{}),
       ...(key===Mat.Crystal||key===Mat.Pool?{alphaMode:'BLEND'}:{}),
-      ...(key===Mat.Lamp?{emissiveFactor:[.4,.28,.14]}:{})
+      ...(key===Mat.Lamp?{emissiveFactor:[.4,.28,.14]}:{}),
+      ...(key===Mat.Neon?{emissiveFactor:[.24,.24,.24]}:{})
     })-1
     this.colors.set(key,index)
     return index

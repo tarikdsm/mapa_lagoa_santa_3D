@@ -42,7 +42,8 @@ const ninho=['639bb202-dc70-4c51-b313-4c4c065b2bd1','88d78189-85f4-40bc-94c4-d47
   '94f9f231-309c-4914-8973-8377cda8df48','97923bbb-5e3e-4d6a-8b7f-b917eeae74d7',
   'c83e87d0-9b44-4e83-9148-09dd391edf9d','c94e56a0-b105-4cd8-ba53-3ff47126d3a8',
   'f89d221f-35c3-4fbd-a8aa-72cd0427b03f']
-export const accessible=new Set([RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+const cantina='a8d01a16-d0d5-4468-bf39-406146dc597a'
+export const accessible=new Set([cantina,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while

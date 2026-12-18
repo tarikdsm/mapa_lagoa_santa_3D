@@ -4,7 +4,7 @@ import { inscriptions } from './inscriptions.ts'
 
 /** Individually extruded letters. The optional bend is the half-angle in
  * radians of a circular baseline, so the centre remains on (s,y,t). */
-export function letters(f:Frame,title:string,s:number,y:number,t:number,width:number,h:number,depth:number,c:number,bend=0,tracking=.112,rotation=0){
+export function letters(f:Frame,title:string,s:number,y:number,t:number,width:number,h:number,depth:number,c:number,bend=0,tracking=.112,rotation=0,face=0){
   const add=tracking*1000
   const glyphs=Array.from(title,ch=>{
     const glyph=inscriptions[ch]
@@ -25,7 +25,7 @@ export function letters(f:Frame,title:string,s:number,y:number,t:number,width:nu
     for(const [perimeter,...holes] of parts){
       const flat=[perimeter,...holes].flat()
       for(const [a,u,v] of triangles(perimeter,holes)){
-        f.b.triangle(at(flat,2*a),at(flat,2*u),at(flat,2*v),c)
+        f.b.triangle(at(flat,2*a),at(flat,2*u),at(flat,2*v),c,face)
         if(depth>.049)f.b.triangle(at(flat,2*v,0),at(flat,2*u,0),at(flat,2*a,0),tint(c,.697))
       }
       for(const p of [perimeter,...holes])for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){

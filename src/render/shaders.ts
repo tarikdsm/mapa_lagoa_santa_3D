@@ -381,6 +381,17 @@ void main(){
     c*=1.-clearcoat;
     gloss=m==60.?.342:.435;
   }
+  if(m==63.){
+    glow=c*mix(1.27,.193,uDay);
+    gloss=.162;
+  }
+  if(m==64.){
+    vec2 q=vUv*13.;
+    vec2 band=mix(.5+.5*tanh(4.*sin(6.283185*q)),vec2(.5),smoothstep(.18,.62,fwidth(q)));
+    float check=.29*(band.x+band.y)+.24*band.x*band.y;
+    c=mix(c,vec3(.952,.875,.756),check)*(.932+.144*noise(vUv*248.));
+    gloss=.035;
+  }
   if(m==62.){
     float tread=1.-smoothstep(.067,.078,abs(vUv.x));
     float cut=lines(vUv.x*31.,.078);
@@ -457,6 +468,27 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(abs(p.x+78.)<23.&&abs(p.y+1487.)<23.){
+    vec2 st=mat2(.60868185,.7934144,.7934144,-.60868185)*(p+vec2(70.525,1492.284));
+    float hall=(1.-smoothstep(8.5,9.34,abs(st.x-1.18)))*(1.-smoothstep(8.,9.16,abs(st.y+8.24)));
+    float pool=.493+.119*cos(1.75*st.x+.92)*cos(1.77*st.y+2.72);
+    float fascia=(1.-smoothstep(.18,1.23,abs(st.y)))*(1.-smoothstep(3.41,4.166,abs(st.x+3.91)));
+    float spots=.76+.24*cos(5.1628*(st.x+.853));
+    float light=hall*pool*(1.-smoothstep(6.01,8.31,vPos.y));
+    outRgb+=c*light*mix(vec3(1.17,.716,.398),vec3(.294,.249,.216),uDay)*(.77+.23*max(n.y,0.));
+    outRgb+=c*fascia*spots*mix(.815,.138,uDay)*smoothstep(2.69,4.92,vPos.y)*(1.-smoothstep(5.23,5.53,vPos.y))*vec3(.787,.867,1.);
+    float backWall=(1.-smoothstep(.33,1.7,abs(st.y+16.68)))*(1.-smoothstep(5.95,6.46,vPos.y));
+    outRgb+=c*backWall*(.342+.061*cos(3.927*(st.x-7.059)))*vec3(1.21,1.,.82);
+    // Diffuse contact under the rows of chairs and tables.
+    if(m==39.&&n.y>.8&&vPos.y<3.237&&st.y<0.){
+      vec2 low=vec2(min(abs(st.x+.412),abs(st.x-4.527-2.04*clamp(round((st.x-4.527)/2.04),0.,2.))),
+                    min(abs(st.y+1.394),abs(st.y+3.719)));
+      vec2 high=vec2(min(min(abs(st.x+5.235)-1.009,abs(st.x+.52)),abs(st.x-4.712-2.035*clamp(round((st.x-4.712)/2.035),0.,2.))),
+                     min(abs(st.y+8.369),abs(st.y+11.244)));
+      vec2 u=(st.y< -6.?high:low)*vec2(1.478,.984);
+      outRgb*=1.-.53*exp(-dot(u,u)*2.5);
+    }
+  }
   if(abs(p.x+1047.43)<42.&&abs(p.y+1480.57)<42.){
     vec2 st=mat2(.98928459,-.146,-.146,-.98928459)*(p+vec2(1047.43,1480.57));
     vec2 hall=abs(st-vec2(2.5,-3.));

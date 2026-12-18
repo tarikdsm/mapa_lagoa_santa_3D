@@ -124,6 +124,14 @@ export const guide:Record<string,Chapter>={
     access:'Gramado, arquibancada, society e areia',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
   },
+  donbiondini:{
+    name:'Don Biondini',area:'Rua Cecília Dolabela Portela, 175',
+    stops:['donbiondini','portalbiondini','salaobiondini','canalbiondini'],
+    summary:'Passe sob a placa preta da cantina. Siga entre as mesas até o balcão e procure a ponte no painel do salão.',
+    description:'O guia municipal e as fotos publicadas em abril de 2025 orientaram a fachada de pedra, as jardineiras, a cobertura e as mesas. O painel foi criado para a cena. Os degraus, a altura do telhado e o arranjo do balcão são estimativas para acomodar o desnível da rua.',
+    access:'Da calçada ao salão',
+    source:'https://portalimpactto.com.br/noticia/7784/don-biondini-um-pedaco-da-italia-em-lagoa-santa'
+  },
   fluminense:{
     name:'Campo do Fluminense',area:'Várzea · Arena LG Tricolor',
     stops:['fluminense','portaoarena','sintetico','salaoarena','areiaarena','torcidaflu','sedetri','janelatri'],

@@ -20,6 +20,7 @@ import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { plazaPoint } from '../src/render/sites/floriano.ts'
 import { stadiumPoint } from '../src/render/sites/estadio.ts'
 import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
+import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
 import { courts } from '../src/render/sites/areiao-courts.ts'
 import { plazaHeight, skatePoint } from '../src/render/sites/ninho.ts'
@@ -64,6 +65,20 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('a cantina liga a rua aos dois salões e deixa as mesas fora dos corredores',()=>{
+  const p=cantinaPoint
+  route([[2.32,3.7],[2.32,-7.25],[1.91,-12.96],[3.45,-13.38],[5.86,-13.91],[7.3,-13.34]]
+    .map(([x,t])=>p(x,t)),.171)
+  for(const [x,t] of [[-.412,-1.394],[4.527,-3.719],[4.712,-8.369],[-2,-14.36],[5.526,-13.12]]){
+    const [a,,c]=p(x,t)
+    assert.ok(!s.canStand(a,c))
+  }
+  for(let x=-7.6;x<9.93;x+=.17)for(let t=-.09;t> -16.63;t-=.19){
+    const [a,,c]=p(x,t)
+    if(s.canStand(a,c))assert.ok(s.floor(a,c)-w.terrain.y(a,c)>.019)
+  }
+})
 
 test('a lateral da Várzea acompanha o plano do sintético e mantém o solo enterrado',()=>{
   const [cx,,cz]=arenaPoint(0,0)

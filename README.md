@@ -74,6 +74,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
 | [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
+| [Don Biondini · da rua ao mural](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=donbiondini&hora=18.6) | 31 m | 26 s |
 | [Aviãozinho T-6 · volta pelo canteiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=aviaozinho&hora=16.33) | 48 m | 44 s |
 | [Boeing 737 · escada e cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ppsma&hora=15.47) | 27 m | 28 s |
 | [Iate Clube · píer do Joá](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=iate&hora=14.4) | 145 m | 82 s |
@@ -148,6 +149,10 @@ Clique nas construções especiais para ler a descrição e ver a referência. C
 
 Clique em qualquer parte de um marco para consultar a cota, a altura sobre o solo ou sobre a água e o ângulo da face selecionada. Em **GeoJSON** você salva esse ponto 3D com as medidas do modelo. Use **A pé aqui** em um piso livre para explorar o andar clicado. A tecla **G** mede o perfil do terreno.
 
+## Comércio na orla
+
+- [Don Biondini](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=donbiondini&hora=18.42) · passe pela [entrada de vidro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=portalbiondini&hora=18.5), caminhe entre as [mesas da cantina](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=salaobiondini&hora=18.3) e procure a ponte no mural.
+
 ## Fachadas e ruas
 
 Veja o [levantamento de comércios](docs/comercio.md), com as fichas fotográficas de alimentação, a relação de postos e a conferência de nomes e endereços.
@@ -158,7 +163,7 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 - [Avenida Álvaro José dos Santos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0b86749f-73d2-4ba6-b69b-3996543ea7fb&hora=19.6) · restaurante ilustrativo em uma ladeira, com toldo e iluminação noturna.
 - [Rua Conde Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0cf26ef3-39d2-4a64-a14d-253b10db8be8&hora=10.3) · fachada comercial sob as janelas do segundo piso.
 
-Há 22.724 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
+Há 22.723 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
 ## Carros nas ruas
 

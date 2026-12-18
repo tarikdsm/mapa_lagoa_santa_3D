@@ -11,6 +11,14 @@ O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é r
 
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
+## Visitas reconstruídas
+
+### Don Biondini
+
+[Entre pela Rua Cecília Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=donbiondini&hora=18.42) ou [acompanhe a caminhada de 31 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=donbiondini&hora=18.6). A placa suspensa, a alvenaria revestida de pedra, os vidros, as jardineiras e a bandeira se baseiam na [foto do guia municipal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/dom-biondini.jpg) e nas [imagens publicadas em abril de 2025](https://portalimpactto.com.br/noticia/7784/don-biondini-um-pedaco-da-italia-em-lagoa-santa).
+
+A [ortofoto municipal](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_616_Rev_01/MapServer) e o endereço do CNEFE ajudam a separar esta entrada da varanda vizinha na Getúlio Vargas. No modelo há dois pisos com quatro espelhos de 13,9 cm para acomodar o desnível do terreno. A escada, as dimensões, a posição do bar, as mesas e o painel em relevo são interpretações para o passeio. A malha original da cantina foi criada em [don-biondini.ts](../src/render/sites/don-biondini.ts).
+
 ## Conferência visual
 
 Cada ficha do guia recebeu uma classificação da imagem. Em 24 aparece uma entrada ou fachada, em 23 um balcão e em 15 uma área externa. Outras 25 mostram interiores, 14 mostram detalhes, produtos ou pessoas e 3 destacam uma placa ou marca. A classificação descreve a parte mais útil para reconstruir a cena. As fotos continuam com os respectivos autores nos sites de origem.
