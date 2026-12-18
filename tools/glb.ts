@@ -4,6 +4,7 @@ import { openSync, writeSync, closeSync } from 'node:fs'
 import { Mat, type MeshData } from '../src/render/batch.ts'
 import type { Images } from './glb-textures.ts'
 import type { World } from '../src/world/data.ts'
+import { walkCamera, type Track } from './tracks.ts'
 
 export const LAKE=80,TREE=81
 type Spec={name:string; image?:string; repeat?:[number,number]; gain?:number; rough?:number; metal?:number; cut?:boolean}
@@ -48,8 +49,8 @@ const specs:Record<number,Spec>={
   [Mat.Blacktop]:{name:'Pátio',image:'asphalt_02',repeat:[5.4,5.4],gain:1.09},
   [Mat.Solar]:{name:'Painel solar',rough:.29,metal:.23},
   [Mat.Blind]:{name:'Portão',image:'sheet',repeat:[2.44,1.32]},
-  [Mat.Mosaic]:{name:'Pastilhas cerâmicas',rough:.38},
-  [Mat.Fountain]:{name:'Espelho da fonte',rough:.17,metal:.23},
+  [Mat.Mosaic]:{name:'Pastilhas cerâmicas',image:'mosaic',repeat:[16/23,16/23],gain:1.15,rough:.38},
+  [Mat.Fountain]:{name:'Espelho da fonte',image:'ripples',repeat:[1.75,1.75],gain:1.18,rough:.17,metal:.23},
   [Mat.Canvas]:{name:'Membrana tensionada',rough:.77},
   [Mat.Stone]:{name:'Pedra clara',image:'grey_plaster_03',repeat:[2.8,2.8],gain:1.2},
   [Mat.Bronze]:{name:'Bronze patinado',metal:.74,rough:.35},
@@ -83,6 +84,7 @@ export class GLB {
   private images:Json[]=[]
   private nodes:{name:string;mesh?:number;children?:number[];extras?:Json;camera?:number;translation?:number[];rotation?:number[]}[]=[]
   private cameras:Json[]=[]
+  private animations:Json[]=[]
   private meshes:Json[]=[]
   private roots:number[]=[]
   private loaded=new Map<string,number>()
@@ -233,7 +235,35 @@ export class GLB {
       this.roots.push(parent)
     }
     const parent=this.groups.get('Câmeras')!
-    this.nodes[parent].children!.push(this.nodes.push({name,translation,rotation,camera,extras})-1)
+    const node=this.nodes.push({name,translation,rotation,camera,extras})-1
+    this.nodes[parent].children!.push(node)
+    return node
+  }
+  walks(tracks:Track[]){
+    const first=tracks[0]
+    if(!first)return
+    const fov=first.info.fov
+    const node=this.view(walkCamera,first.info.start,first.rotations.slice(0,4),fov*Math.PI/180,
+      {id:walkCamera,mode:'tour'})
+    for(const {info,eyes,rotations} of tracks){
+      const {fps,frames}=info
+      if(info.fov!==fov||eyes.length!==3*frames||rotations.length!==4*frames)
+        throw Error('Dados de câmera incompatíveis em '+info.id)
+      // Animation samplers have no GL buffer target. Compute time bounds
+      // after conversion to float32 so accessors match the bytes on disk.
+      const keys=(data:Float32Array,type:string)=>this.accessors.push({
+        bufferView:this.chunk(data),count:frames,type,componentType:5126,
+        ...(type==='SCALAR'?{min:[data[0]],max:[data[frames-1]]}:{})
+      })-1
+      const input=keys(Float32Array.from({length:frames},(_,i)=>i/fps),'SCALAR')
+      const translation=keys(new Float32Array(eyes),'VEC3')
+      const rotation=keys(new Float32Array(rotations),'VEC4')
+      this.animations.push({
+        name:info.clip,extras:info,
+        samplers:[translation,rotation].map(output=>({input,output,interpolation:'LINEAR'})),
+        channels:['translation','rotation'].map((path,sampler)=>({sampler,target:{node,path}}))
+      })
+    }
   }
   save(filename:string) {
     const {origin,epsg,width,depth,limits,step}=this.world.meta
@@ -244,6 +274,7 @@ export class GLB {
       scene:0,scenes:[{name:'Lagoa Santa · MG', nodes:this.roots}],
       nodes:this.nodes,meshes:this.meshes,materials:this.materials,
       ...(this.cameras.length?{cameras:this.cameras}:{}),
+      ...(this.animations.length?{animations:this.animations}:{}),
       ...(this.images.length?{images:this.images,textures:this.textures,samplers:[
         {magFilter:9729,minFilter:9987,wrapS:10497,wrapT:10497},
         {magFilter:9729,minFilter:9987,wrapS:33071,wrapT:33071}]}:{}),

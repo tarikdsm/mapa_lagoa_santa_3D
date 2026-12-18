@@ -417,6 +417,19 @@ test('Praça Floriano Peixoto mantém as travessias elevadas e a volta completa 
   }
 })
 
+test('no colisor do jogo, a taça da fonte sustenta o personagem e o jato não forma um obstáculo',()=>{
+  const [x,,z]=plazaPoint(0,0)
+  const t=sectors(w,256).find(t=>t.x<=x&&t.z<=z&&x<t.x+t.width&&z<t.z+t.depth)!
+  const m=collisionTile(w,t,{terrain:false,roads:false,buildings:false,landmarks:true})
+  const {start,count}=m.ranges.find(k=>k.id==='floriano')!
+  let high=0
+  for(const i of m.indices.subarray(start,start+count)){
+    const [u,y,v]=m.positions.subarray(i*3,i*3+3)
+    if(Math.hypot(u-x,v-z)<2)high=Math.max(high,y-s.floor(x,z))
+  }
+  assert.ok(high>2.11&&high<2.21)
+})
+
 test('no fim do passeio da praça, avançar em linha reta leva ao vestíbulo do CAALE',()=>{
   const nav=new Observer(w)
   nav.startRide('floriano')

@@ -45,15 +45,16 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
       end('building',building.uid)
     }
   }
-  // Preserve portals, stepped platforms and piers. Visual leaves and light fittings
-  // do not form solid colliders. A landmark belongs to the tile of its local origin.
+  // Preserve portals, stepped platforms and piers. Falling water, light fittings
+  // and leaves have no solid volume. Keep the stone under the water collidable.
   if(options.landmarks??options.buildings!==false)for(const site of sites(w).models){
     if(site.x<x||site.x>=x+width||site.z<z||site.z>=z+depth)continue
     if(site.key==='feira'&&options.fair===false)continue
     const table=new Map<number,number>()
     for(let i=0;i<site.indices.length;i+=3){
       const mat=site.surface[4*site.indices[i]+3]
-      if(mat===Mat.Leaves||mat===Mat.Shoot||mat===Mat.Palm||mat===Mat.Lamp||mat===Mat.Sign||mat===Mat.LitSign)continue
+      if(mat===Mat.Leaves||mat===Mat.Shoot||mat===Mat.Palm||mat===Mat.Lamp||
+         mat===Mat.Sign||mat===Mat.LitSign||mat===Mat.Fountain)continue
       for(let j=i;j<i+3;j++){
         const k=site.indices[j]
         let v=table.get(k)

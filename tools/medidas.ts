@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { localWorld } from './local.ts'
 import { cityViews } from './views.ts'
+import { walkTracks } from './tracks.ts'
 import { measureBuilding } from '../src/world/metrics.ts'
 
 const world=await localWorld()
@@ -15,4 +16,9 @@ for(const b of world.buildings){
 mkdirSync('output/GIS',{recursive:true})
 writeFileSync('output/GIS/volumes.csv',lines.join('\n')+'\n')
 writeFileSync('output/GIS/vistas.json',JSON.stringify(cityViews(world),null,2)+'\n')
+const tracks=walkTracks(world)
+writeFileSync('output/GIS/caminhadas.json',JSON.stringify({
+  epsg:world.meta.epsg,origin:world.meta.origin,axes:['east','up','south'],units:'m',tracks
+})+'\n')
+console.log(tracks.length,'caminhadas e',tracks.reduce((n,t)=>n+t.info.frames,0),'poses')
 console.log(world.buildings.length,'volumes integrados')

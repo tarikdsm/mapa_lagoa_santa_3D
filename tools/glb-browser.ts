@@ -1,5 +1,6 @@
 import { lettering } from '../src/render/assets.ts'
 import { exhibits } from '../src/render/exhibits.ts'
+import { random } from '../src/world/geo.ts'
 
 export async function bake() {
   const images:Record<string,string>={}
@@ -44,6 +45,28 @@ export async function bake() {
     c.fillStyle=color;c.fillRect(x,y,w,h)
   }
   canvas.width=canvas.height=512
+  // Greyscale maps multiply the vertex tint. Keep the same 23 tiles/metre
+  // as the real-time material, with a periodic water pattern for still exports.
+  const rng=random(17349)
+  rect(0,0,512,512,'#ffffff')
+  for(let j=0;j<512;j+=32)for(let i=0;i<512;i+=32){
+    const k=169+Math.floor(rng()*65)
+    rect(i+1,j+1,30,30,'#9b9b9b')
+    rect(i+1,j+2,29,29,'rgb('+k+','+k+','+k+')')
+    rect(i+1,j+2,1,28,'#eeeeee')
+  }
+  images.mosaic=canvas.toDataURL('image/jpeg',.95)
+  const surface=c.getImageData(0,0,512,512)
+  for(let j=0;j<512;j++)for(let i=0;i<512;i++){
+    const u=i*Math.PI/256,v=j*Math.PI/256
+    const a=Math.sin(5*u+2*Math.sin(4*v)+Math.cos(2*u-7*v))
+    const b=Math.sin(8*v+2*Math.sin(3*u)+Math.cos(7*u-3*v))
+    const ripple=Math.pow(1-Math.abs(.5*a+.5*b),7)
+    const k=4*(j*512+i)
+    surface.data[k]=surface.data[k+1]=surface.data[k+2]=204+17*a+12*b+74*ripple
+  }
+  c.putImageData(surface,0,0)
+  images.ripples=canvas.toDataURL('image/jpeg',.94)
   for(const kind of ['wall','tower','shop','garage','sheet','glass']){
     rect(0,0,512,512,'#f6f5f1')
     const h=kind==='shop'?388:kind==='tower'?281:205

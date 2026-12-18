@@ -81,6 +81,26 @@ def vectors():
             'acesso':[v['access'] for v in views], 'visitar':[v['link'] for v in views],
             'fonte':[v['source'] for v in views],
         },credit='Lagoa Santa em 3D · enquadramentos do modelo',geojson=True)
+        walks=load(DEST/'caminhadas.json')
+        assert walks['origin']==META['origin'] and walks['epsg']==META['epsg']
+        tracks=walks['tracks']
+        paths=[sh.LineString(np.asarray(t['path']).reshape(-1,2)) for t in tracks]
+        labels=[t['info'] for t in tracks]
+        assert np.allclose(sh.length(paths),[v['length'] for v in labels],atol=.0001,rtol=0)
+        for t in tracks:
+            n=t['info']['frames']
+            assert n==len(t['floors'])==len(t['metres'])
+            assert len(t['rotations'])==n*4 and len(t['eyes'])==n*3
+            assert np.all(np.diff(t['metres'])>0)
+        layer('caminhadas','LineString',paths,{
+            'id':[v['id'] for v in labels], 'nome':[v['name'] for v in labels],
+            'marco':[v['key'] for v in labels], 'nivel':[v['level'] for v in labels],
+            'clipe_glb':[v['clip'] for v in labels], 'duracao_s':[v['seconds'] for v in labels],
+            'comprimento_m':np.round(sh.length(paths),3),
+            'piso_min_m':[round(min(t['floors'])+ZERO,3) for t in tracks],
+            'piso_max_m':[round(max(t['floors'])+ZERO,3) for t in tracks],
+            'visitar':[v['link'] for v in labels]
+        },credit='Lagoa Santa em 3D · trajetos virtuais para a cena, inclusive interiores estimados',geojson=True)
     else:
         print('Execute npm ci antes para incluir também os volumes calculados com o telhado 3D.')
     shapes = [sh.Polygon(xy(a[0]),[xy(r) for r in a[9]]) for a in roofs]

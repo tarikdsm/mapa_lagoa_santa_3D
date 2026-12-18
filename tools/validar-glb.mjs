@@ -14,7 +14,7 @@ assert.ok(doc.meshes.length>150)
 assert.ok(doc.materials.length>=15)
 assert.ok(doc.images.every(i=>i.bufferView!==undefined&&!i.uri))
 const notes=JSON.parse(await readFile(file.replace(/Lagoa-Santa(-compacto)?\.glb$/,'cena$1.json'),'utf8'))
-const cameras=doc.nodes.filter(n=>n.camera!==undefined)
+const cameras=doc.nodes.filter(n=>n.camera!==undefined&&n.extras.mode!=='tour')
 assert.equal(cameras.length,notes.cameras.length)
 assert.ok(cameras.length>20)
 for(const [index,c] of cameras.entries()){
@@ -27,6 +27,46 @@ for(const [index,c] of cameras.entries()){
   assert.ok(Math.abs(Math.hypot(...c.rotation)-1)<.000001)
 }
 console.log(cameras.length,'câmeras e transformações conferidas')
+const animated=doc.nodes.filter(n=>n.camera!==undefined&&n.extras.mode==='tour')
+assert.equal(animated.length,1)
+assert.ok(notes.walks.length>=20)
+assert.equal(doc.animations.length,notes.walks.length)
+const bin=28+glb.readUInt32LE(12)
+function floats(id,type,frames){
+  const a=doc.accessors[id],v=doc.bufferViews[a.bufferView]
+  assert.equal(a.count,frames)
+  assert.equal(a.type,type)
+  assert.equal(a.componentType,5126)
+  assert.ok(v.target===undefined&&v.byteStride===undefined)
+  const data=new Float32Array(glb.buffer,glb.byteOffset+bin+v.byteOffset,v.byteLength/4)
+  assert.equal(data.length,frames*({SCALAR:1,VEC3:3,VEC4:4})[type])
+  assert.ok(data.every(Number.isFinite))
+  return data
+}
+for(const [i,a] of doc.animations.entries()){
+  const walk=notes.walks[i],{frames,fps}=walk
+  assert.deepEqual(a.extras,walk)
+  assert.equal(a.name,walk.clip)
+  assert.equal(walk.camera,animated[0].name)
+  assert.deepEqual(a.channels.map(c=>c.target.path),['translation','rotation'])
+  assert.ok(a.channels.every(c=>doc.nodes[c.target.node]===animated[0]))
+  const [p,q]=a.channels.map(c=>a.samplers[c.sampler])
+  assert.equal(p.input,q.input)
+  const times=floats(p.input,'SCALAR',frames),xyz=floats(p.output,'VEC3',frames),xyzw=floats(q.output,'VEC4',frames)
+  assert.ok(frames>1&&fps===30)
+  for(let j=0;j<frames;j++){
+    assert.equal(times[j],Math.fround(j/fps))
+    const v=xyzw.subarray(j*4,j*4+4)
+    assert.ok(Math.abs(Math.hypot(...v)-1)<1e-6,a.name)
+    if(j){
+      assert.ok(v.reduce((n,f,k)=>n+f*xyzw[(j-1)*4+k],0)>.999,a.name)
+      assert.ok(Math.hypot(...[0,1,2].map(k=>xyz[j*3+k]-xyz[(j-1)*3+k]))<.18,a.name)
+    }
+  }
+  assert.deepEqual(Array.from(xyz.subarray(0,3)),walk.start.map(Math.fround))
+  assert.deepEqual(Array.from(xyz.subarray(-3)),walk.end.map(Math.fround))
+}
+console.log(doc.animations.length,'caminhadas com chaves de tempo, posição e rotação conferidas')
 const result=await validateBytes(new Uint8Array(glb.buffer,glb.byteOffset,glb.length),{uri:basename(file),maxIssues:300})
 await mkdir('.cache',{recursive:true})
 await writeFile('.cache/glb-report.json',JSON.stringify(result,null,2))

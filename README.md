@@ -145,7 +145,7 @@ O mapa online recebe as atualizações de `main`. Os pacotes são publicados em 
 | Pacote | Como usar |
 | --- | --- |
 | [Offline](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-Offline.zip) | Extraia o ZIP e abra `Lagoa-Santa.html` no navegador. |
-| [Cena 3D](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-GLB.zip) | Importe o GLB com texturas incorporadas no editor 3D. |
+| [Cena 3D](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-GLB.zip) | Importe o GLB no editor 3D. Para percorrer a praça, selecione a câmera `LS_Walk` e a animação `LS_floriano`. |
 | [Dados geográficos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-GIS.zip) | Abra o GeoPackage e os GeoTIFF no QGIS. |
 | [Biblioteca Three.js](https://github.com/tarikdsm/mapa_lagoa_santa_3D/releases/latest/download/Lagoa-Santa-ThreeJS.zip) | Entre em `ThreeJS` e rode `node servir.mjs --open`. O ZIP traz também o pacote de instalação para npm. |
 
@@ -153,6 +153,7 @@ O mapa online recebe as atualizações de `main`. Os pacotes são publicados em 
 
 - [Módulo para Three.js](docs/integracao.md). `npm run kit` gera a biblioteca, os tipos e um exemplo isolado. `npm run test:kit` verifica iluminação, passeio, descarte da cena e uma malha de colisão. Os setores fornecem triângulos de terreno, pavimento e construções em metros.
 - `npm run export` produz `output/GLB/Lagoa-Santa.glb` com texturas incorporadas, terreno, volumes, ruas, guias, copas, água e destaques locais. O acabamento das ruas tem maior detalhe nos pontos de interesse. Materiais em movimento e efeitos de iluminação pertencem ao visualizador.
+- Os [percursos de câmera](docs/integracao.md#usar-uma-caminhada-do-glb) são animações a 30 quadros por segundo. Veja também a camada `caminhadas` no GeoPackage e as posições do piso e da câmera em `GIS/caminhadas.json`.
 - `npm run export -- --compacto` omite guias e detalhes próximos. `--setores` grava também blocos de até 1.024 m, com a mesma origem e um arquivo compartilhado para água e marcos locais.
 - `npm run validate` testa o GLB completo com o validador da Khronos e renderiza com GLTFLoader. O preparo de texturas e os testes visuais usam Chrome ou Chromium via Playwright.
 - `python -m pip install -r tools/requirements.txt` e `python tools/intercambio.py` geram GeoPackage, GeoJSON, curvas de nível, GeoTIFF, PNG de 16 bits e R16 em `output/GIS`. A elevação em metros é `500 + valor / 100`. As linhas vão de norte a sul e as colunas de oeste a leste. Use a diagonal noroeste–sudeste.

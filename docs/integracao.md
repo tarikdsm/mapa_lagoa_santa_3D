@@ -83,6 +83,43 @@ O GLB contém câmeras de perspectiva no grupo **Câmeras**. Cada nó traz `id`,
 
 Para reproduzir uma caminhada, use `nav.startRide('matriz')`, atualize com `nav.update(dt, neutral)` e controle com `nav.seek(metros)` ou `nav.togglePause()`. `nav.finished` sinaliza o fim de um trajeto aberto. Os circuitos das lagoas se repetem. A troca `nav.setMode('walk')` conserva o piso elevado. Os parâmetros `trilha`, `trecho` e `pausa` permitem abrir uma etapa pelo link público.
 
+### Usar uma caminhada do GLB
+
+Escolha a câmera **LS_Walk** e uma animação, por exemplo **LS_floriano** para o chafariz ou **LS_socorro** para a capela. Todas as caminhadas usam essa câmera. Reproduza uma por vez. Os clipes preservam as curvas, a velocidade de cada trecho, a altura suavizada nos degraus e os movimentos do olhar. A iluminação dinâmica e o movimento da água são recursos do navegador da cidade.
+
+No Three.js, use a cena devolvida pelo GLTFLoader. O exemplo parte de um GLB já carregado em `gltf`. A interpolação entre quadros segue os [canais de animação do glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#animations).
+
+```js
+const walker = gltf.scene.getObjectByName('LS_Walk')
+const clip = gltf.animations.find(item => item.name === 'LS_floriano')
+const mixer = new THREE.AnimationMixer(gltf.scene)
+const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1)
+action.clampWhenFinished = true
+action.play()
+walker.aspect = renderer.domElement.width / renderer.domElement.height
+walker.updateProjectionMatrix()
+// No laço de renderização, com delta em segundos
+mixer.update(delta)
+renderer.render(scene, walker) // A cena deve conter gltf.scene e as luzes.
+```
+
+O catálogo `walks` de `GLB/cena.json` relaciona cada `clip` ao identificador de percurso `id`, ao marco `key`, ao nível `level` e ao link público. A lista `cameras` mantém as vistas fixas. A câmera móvel aparece em separado nos clipes.
+
+### Reaproveitar os trajetos e as cotas
+
+A camada `caminhadas` do GeoPackage e `caminhadas.geojson` guardam as linhas horizontais e as cotas mínima e máxima do piso. Incluem interiores e propriedades privadas reconstruídos para a cena. São trajetos virtuais.
+
+Em `GIS/caminhadas.json`, cada elemento de `tracks` traz o mesmo catálogo em `info` e o traçado local `path` em pares XZ. Os demais vetores usam o mesmo índice de quadro `i`, começando em zero. O instante em segundos é `i / info.fps`.
+
+| Campo | Leitura no quadro i |
+| --- | --- |
+| `eyes` | Três valores a partir de `3*i`, posição XYZ dos olhos em metros locais |
+| `rotations` | Quatro valores a partir de `4*i`, quaternion XYZW da câmera |
+| `metres[i]` | Distância horizontal percorrida desde a primeira posição |
+| `floors[i]` | Y local do piso sob os pés, antes de suavizar a altura dos olhos |
+
+Some a origem vertical de 738 m ao piso para obter a cota do modelo. Para posicionar um personagem entre amostras, consulte `survey.floor(x,z,level)` no nível indicado. As malhas de colisão mantêm a alvenaria das fontes e ignoram a água decorativa.
+
 ## Ciclo de vida
 
 Use `city.update(segundos, camera.position, qualidade)` com `low`, `medium`, `high` ou `ultra`, seguido de `city.prepare(renderer,camera)` para sombras e reflexos. A raiz deve ficar sem rotação, escala ou deslocamento. Use uma PerspectiveCamera sem transformação herdada. `city.setWeather(tempestade, noite)` aceita valores de 0 a 1. `city.setHour(horaDecimal)` simula a iluminação diurna. `city.setContours(true)` exibe isolinhas. Ao sair, pare o ciclo e chame `city.dispose()`. Libere também a física criada pela aplicação hospedeira.
