@@ -3,6 +3,7 @@ import { palm } from '../furniture.ts'
 import { relative, roofPlane } from './details.ts'
 import { bottle, pendant } from './dining.ts'
 import { letters } from './letters.ts'
+import { parasol, patioTable } from './patio.ts'
 import type { Site } from './site.ts'
 
 const E=-64.324,S=-1454.687,q=Math.SQRT1_2
@@ -55,61 +56,6 @@ function badge(b:Site,base:Frame){
   }
   letters(g,'NA BRASA',0,3.208,.605,.736,.119,.017,dark)
   letters(g,'GRILL',0,3.039,.605,.357,.072,.017,red)
-}
-
-function parasol(f:Frame,c:number,y=2.219){
-  const b=f.b,peak=f.at(0,y+.461,0),pole=0x473825
-  f.upright(0,.74,0,y-.271,.031,pole,8,.029)
-  f.upright(0,y+.439,0,.066,.061,pole)
-  const corner=(i:number,h=0)=>f.at(1.548*Math.cos(i*Math.PI/4),y+h,1.548*Math.sin(i*Math.PI/4))
-  for(let j=0;j<8;j++){
-    const fabric=tint(c,j%2===0?.936:1)
-    b.triangle(corner(j),corner(j+1),peak,fabric)
-    b.quad(corner(j),corner(j,-.144),corner(j+1,-.144),corner(j+1),fabric)
-    b.rod(corner(j,-.028),f.at(0,y+.414),.013,pole,4)
-    const u=Math.PI*j/4
-    b.rod(f.at(.836*Math.cos(u),y+.144,.836*Math.sin(u)),f.at(0,y-.368),.012,pole,4)
-  }
-}
-
-function seat(b:Site,f:Frame,c:number,folding=false){
-  if(folding){
-    f.box(0,.419,0,.405,.046,.407,c,Mat.Wood)
-    f.box(0,.772,-.25,.433,.163,.045,c,Mat.Wood)
-    for(const s of [-.182,.182]){
-      b.rod(f.at(s,0,.205),f.at(s,.813,-.242),.03,c,4)
-      b.rod(f.at(s,0,-.219),f.at(s,.459,.164),.025,c,4)
-    }
-  }else{
-    f.box(0,.422,0,.402,.051,.404,c)
-    for(const d of [-1,1]){
-      for(const h of [-1,1])b.rod(f.at(.213*d,0,h*.217),f.at(.178*d,.41,h*.167),.029,c,4,.036)
-      f.box(d*.208,.559,0,.042,.061,.354,c)
-      b.rod(f.at(.177*d,.42,.148),f.at(.212*d,.561,.152),.019,c,4)
-    }
-    for(let j=-3;j<=3;j++)b.rod(f.at(.057*j,.412,-.166),f.at(.067*j,.789,-.244+.006*j*j),.018,c,4,.026)
-    f.box(0,.792,-.208,.464,.088,.052,c)
-  }
-  b.post(f.at(0,0,-.032),.236)
-}
-
-function grillTable(b:Site,f:Frame,kind:number,j:number){
-  const c=kind===0?ivory:kind===1?red:wood
-  const cover=kind===2?0xdbcdb2:c
-  for(const d of [-1,1])for(const h of [-1,1])f.box(.301*d,.35,.292*h,.063,.704,.064,c)
-  f.box(0,.733,0,.747,.067,.764,cover,kind===3?Mat.Wood:0)
-  b.solid(f,0,0,.736,.746)
-  const n=kind===2?2:4
-  for(let i=0;i<n;i++){
-    const g=relative(f,0,0,0,4*i/n)
-    seat(b,relative(g,0,0,-.702,Math.sin(i*4.3+j)*.069),c,kind>=2)
-  }
-  if(j%3===0){
-    f.box(.191,.835,-.192,.163,.128,.114,steel)
-    f.box(.191,.898,-.192,.149,.036,.083,ivory)
-    bottle(f,-.124,.767,-.176,red,.184)
-    bottle(f,-.221,.767,-.176,gold,.159)
-  }
 }
 
 function canopy(b:Site,f:Frame,x0:number,x1:number,t:number,width:number,h:number){
@@ -292,16 +238,16 @@ export function naBrasa(b:Site){
   // Open-sided dining. A continuous aisle at s=0 connects all levels.
   for(const [i,x] of [-16.153,-12.463,-8.886,-5.212,-2.157,2.288,5.493,8.697,11.64].entries()){
     const g=relative(f,x,0,-1.967,.032*Math.cos(i))
-    grillTable(b,g,i<5?1:0,i)
+    patioTable(b,g,i<5?1:0,i)
     if(i===5||i===6||i===7)parasol(g,i===6?ivory:green)
   }
   canopy(b,f,-18.114,-.866,-2.035,3.576,2.535)
   canopy(b,f,-10.286,10.118,-6.37,3.034,3.043)
   for(const [i,x] of [-16.247,-13.12,-8.131,-5.034,-2.188,2.158,5.266,8.277].entries()){
-    grillTable(b,relative(f,x,gallery,-6.317),i<2?1:3,i)
+    patioTable(b,relative(f,x,gallery,-6.317),i<2?1:3,i)
   }
   for(const [i,x] of [-8.314,-6.326,-3.63,-1.721,1.741,3.66,6.489,8.39].entries()){
-    for(const [j,t] of [-10.933,-13.746].entries())grillTable(b,relative(f,x,room,t),2,i+j)
+    for(const [j,t] of [-10.933,-13.746].entries())patioTable(b,relative(f,x,room,t),2,i+j)
   }
   timberRoof(b,f)
   wings(b,f)

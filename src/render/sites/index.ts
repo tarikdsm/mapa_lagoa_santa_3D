@@ -34,6 +34,8 @@ import { biblia } from './biblia.ts'
 import { aviaozinho } from './aviaozinho.ts'
 import { biondini } from './don-biondini.ts'
 import { naBrasa } from './na-brasa.ts'
+import { cabana } from './cabana.ts'
+import { meuBhar } from './bhar.ts'
 
 export class Landmark extends Packed {
   readonly spots:Site['spots']
@@ -99,6 +101,8 @@ export function sites(w:World){
   make('aviaozinho','Aviãozinho · T-6 1378',-2065.23,1898.93,aviaozinho)
   make('donbiondini','Don Biondini · Cantina Italiana',-77.666,-1486.806,biondini)
   make('nabrasa','Na Brasa Grill',-70.688,-1461.051,naBrasa)
+  make('cabana','Cabana da Praia',-36.47,-1503.768,cabana)
+  make('meubhar','Meu Bhar Orla',-16.236,-1518.311,meuBhar)
   const collection={models,access,fairAccess}
   cache.set(w,collection)
   return collection

@@ -124,6 +124,22 @@ export const guide:Record<string,Chapter>={
     access:'Gramado, arquibancada, society e areia',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
   },
+  meubhar:{
+    name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
+    stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],
+    summary:'Passe pelo letreiro azul e suba ao deque ao lado dos carros brancos. Siga os fios de luz até o balcão de tijolos e olhe para a lagoa entre os ombrelones.',
+    description:'A referência noturna do guia municipal mostra a caneca do letreiro, os guarda-corpos e os pontos de luz abaixo do deque. As imagens da galeria mostram o balcão e as mesas. A data das fotos, a posição da escada e as dimensões internas são incertas.',
+    access:'Escada, deque e salão do bar',
+    source:'https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/bhar-orla.jpg'
+  },
+  cabana:{
+    name:'Cabana da Praia',area:'Av. Getúlio Vargas, 68',
+    stops:['cabana','portalcabana','bufecabana','salaocabana','varandacabana'],
+    summary:'Passe entre as palmeiras e procure as travessas sob os vidros. Depois, volte até os degraus e siga por baixo da cobertura branca da varanda.',
+    description:'A fachada de madeira, as mesas externas e o bufê se baseiam no guia da Prefeitura e na galeria do restaurante. A ortofoto orienta a cobertura lateral e a área de brinquedos. O tamanho do portal, o uso da varanda, as cores e a disposição do mobiliário são aproximações.',
+    access:'Portal, bufê, mesas e pátio lateral',
+    source:'https://restaurantguru.com.br/Cabana-da-Praia-Lagoa-Santa'
+  },
   nabrasa:{
     name:'Na Brasa Grill',area:'Av. Getúlio Vargas, 100',
     stops:['nabrasa','portaogrill','toldogrill','balcaogrill','vistagrill'],

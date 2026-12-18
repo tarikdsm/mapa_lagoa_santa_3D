@@ -468,6 +468,26 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(abs(p.x+16.)<14.&&abs(p.y+1518.)<14.){
+    vec2 st=mat2(-.83016198,.55752227,.55752227,.83016198)*(p+vec2(12.601,1512.898));
+    float width=1.-smoothstep(6.91,7.679,abs(st.x-.249));
+    float tent=width*(1.-smoothstep(6.37,7.51,abs(st.y+6.652)));
+    float warm=.434+.091*cos(st.x*2.6395)*cos(st.y*2.359);
+    float lip=width*(1.-smoothstep(.074,1.126,abs(st.y)))*(1.-smoothstep(1.18,1.895,vPos.y));
+    float spot=.14+.86*pow(.5+.5*cos((st.x-.553)*5.388),2.);
+    float blue=max(0.,1.-length(vec3(.532*st.x,st.y,vPos.y-5.147)));
+    outRgb+=c*(tent*warm*(1.-smoothstep(4.867,6.242,vPos.y))+lip*spot*1.99)*mix(vec3(1.199,.895,.619),vec3(.247,.221,.201),uDay);
+    outRgb+=vec3(.054,.261,.572)*blue*mix(1.,.11,uDay);
+  }
+  if(abs(p.x+36.)<26.&&abs(p.y+1504.)<26.){
+    vec2 st=mat2(-.75154313,.65968396,.65968396,.75154313)*(p+vec2(24.323,1502.056));
+    float room=(1.-smoothstep(7.81,8.88,abs(st.x-.41)))*(1.-smoothstep(4.,6.12,abs(st.y+8.4)));
+    float tent=(1.-smoothstep(6.771,8.47,abs(st.x-16.48)))*(1.-smoothstep(4.995,7.,abs(st.y+5.97)));
+    float door=max(0.,1.-.177*distance(st,vec2(.17,-1.87)));
+    float yard=max(0.,1.-.159*distance(st,vec2(13.26,-14.56)));
+    float light=(room*.569+tent*.483+door*.637+yard*.519)*(.856+.152*cos(st.x*1.779)*cos(st.y*1.526));
+    outRgb+=c*light*mix(vec3(1.28,.923,.611),vec3(.271,.231,.186),uDay)*(1.-smoothstep(4.78,7.42,vPos.y));
+  }
   if(abs(p.x+71.)<25.&&abs(p.y+1461.)<26.){
     vec2 st=mat2(-.70710678,.70710678,.70710678,.70710678)*(p+vec2(64.324,1454.687));
     float room=(1.-smoothstep(9.66,10.37,abs(st.x)))*(1.-smoothstep(5.42,7.18,abs(st.y+13.94)));

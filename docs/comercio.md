@@ -13,6 +13,18 @@ As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte
 
 ## Visitas reconstruídas
 
+### Meu Bhar Orla
+
+[Veja o letreiro à noite](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=meubhar&hora=19.51) ou [faça o percurso do deque ao bar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=meubhar&hora=19.51). O [anúncio do evento de 31/12/2026](https://4ticket.app/eventos/reveillon-meubhar-orla-2027/) aponta o nº 58 da Getúlio Vargas. A [imagem no guia municipal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/bhar-orla.jpg) orientou o desenho da caneca, as luzes na base do deque, a posição dos dois carros, os montantes brancos e o guarda-corpo. A [galeria de imagens](https://restaurantguru.com.br/Meu-Bhar-Lagoa-Santa) tem vistas da estrutura de madeira, das mesas com encostos alaranjados, do piso verde e do balcão de tijolos.
+
+A orientação da cobertura branca foi ajustada à ortofoto, junto à curva da avenida. A [geometria](../src/render/sites/bhar.ts) tem um acesso lateral de quatro degraus. A posição da escada e do bar, a altura do deque, o alinhamento das mesas e a tipografia da marca são estimados. A data das fotos permanece incerta.
+
+### Cabana da Praia
+
+[Veja a entrada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=cabana&hora=11.32) ou [caminhe até a varanda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=cabana&hora=11.32). O [cadastro municipal de restaurantes](https://www.lagoasanta.mg.gov.br/turismo-cultura-onde-comer) e o endereço do CNEFE indicam o nº 68 da Getúlio Vargas. A [galeria de fotos](https://restaurantguru.com.br/Cabana-da-Praia-Lagoa-Santa) cita também a Rua Cecília Dolabela, 164. Na ortofoto, o telhado tem uma projeção sobre a entrada entre duas fileiras de ombrelones que correspondem à vista da fachada.
+
+A [foto T021 da Prefeitura](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/cabana-da-praia.jpg) serviu de referência para o bufê com travessas, anteparos e garrafas. O [modelo](../src/render/sites/cabana.ts) acomoda os balcões no salão e representa a cobertura clara e os brinquedos do lado da esquina. A divisão entre as áreas de atendimento, os desníveis, as dimensões, as mesas e o tipo de brinquedo são interpretações. As fotos não têm data de captura confirmada.
+
 ### Na Brasa Grill
 
 [Visite o nº 100 da Av. Getúlio Vargas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=nabrasa&hora=10.62) ou [caminhe até o balcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=nabrasa&hora=18.91). A [reportagem de 29 de abril de 2025](https://portalimpactto.com.br/noticia/7803/praticidade-e-sabor-a-beira-da-lagoa-na-brasa-grill-apresenta-linha-de-pratos-executivos-em-lagoa-santa) confirma o endereço. O [guia municipal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/na-brasa-grill.jpg) mostra o totem e os ombrelones. A [galeria do restaurante](https://restaurantguru.com.br/Na-Brasa-Grill-Lagoa-Santa) mostra em outras vistas a jardineira, a faixa vermelha nos vidros, as duas cores das cadeiras, os arcos verdes e a estrutura de madeira. Faltam datas de captura para confirmar a configuração mais recente.

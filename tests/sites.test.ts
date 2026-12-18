@@ -22,6 +22,8 @@ import { stadiumPoint } from '../src/render/sites/estadio.ts'
 import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
 import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { grillPoint } from '../src/render/sites/na-brasa.ts'
+import { cabanaPoint } from '../src/render/sites/cabana.ts'
+import { bharPoint } from '../src/render/sites/bhar.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
 import { courts } from '../src/render/sites/areiao-courts.ts'
 import { plazaHeight, skatePoint } from '../src/render/sites/ninho.ts'
@@ -66,6 +68,41 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('o Meu Bhar mantém a escada livre e respeita o salão vizinho',()=>{
+  const p=bharPoint
+  const axis=[[5.659,4.844],[5.659,-3.658],[1.842,-3.658],[1.842,-8.51],[-4.459,-8.51]]
+    .map(([u,v])=>p(u,v))
+  route(axis,.176)
+  route(axis.reverse(),.176)
+  for(const [u,v] of [[.02,2.261],[-3.561,1.98],[-1.79,-10.662],[.04,0],[2.57,-1.742],[-6.86,-8.916]]){
+    const [x,,z]=p(u,v)
+    assert.ok(!s.canStand(x,z,.285))
+  }
+  for(const [u,v] of [[-6.071,-5.624],[-6.613,-9.124],[-7.319,-7.651]]){
+    const [x,,z]=cabanaPoint(u,v)
+    assert.ok(Math.abs(s.floor(x,z)-1.717)<.002)
+    const wall=w.building(x,z)
+    if(wall)assert.ok(replaced.has(wall.uid))
+  }
+})
+
+test('o portal da Cabana deixa livre a ligação entre a rua, o bufê e a cobertura lateral',()=>{
+  const p=cabanaPoint
+  const axis=[[0,5.2],[0,-9.443],[0,-3.73],[15.122,-3.73],[15.122,-13.261]]
+    .map(([s,t])=>p(s,t))
+  route(axis,.16)
+  route(axis.reverse(),.16)
+  for(const [u,v] of [[-3.23,-8.061],[2.853,-8.145],[4.46,1.32],[18.92,3.103],[0,-11.01],
+                     [7.122,2.68],[2.39,-.81],[13.881,-14.43],[17.441,-15.464]]){
+    const [x,,z]=p(u,v)
+    assert.ok(!s.canStand(x,z,.285),`Obstáculo ignorado em ${u}, ${v}`)
+  }
+  for(const [u,v,h] of [[.041,-2.142,1.256],[0,-7.52,1.717],[12.197,-6.73,1.717],[15.13,-12.919,2.147]]){
+    const [x,,z]=p(u,v)
+    assert.ok(Math.abs(s.floor(x,z)-h)<.001)
+  }
+})
 
 test('o Na Brasa liga as mesas de fora ao balcão e mantém a escada de entrada livre',()=>{
   const path=[[0,3.2],[0,-15.76],[4.77,-15.76]].map(([u,v])=>grillPoint(u,v))

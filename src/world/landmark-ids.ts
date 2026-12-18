@@ -44,7 +44,9 @@ const ninho=['639bb202-dc70-4c51-b313-4c4c065b2bd1','88d78189-85f4-40bc-94c4-d47
   'f89d221f-35c3-4fbd-a8aa-72cd0427b03f']
 const cantina='a8d01a16-d0d5-4468-bf39-406146dc597a'
 const grill=['9c268be6-bbf3-4170-b38e-1bc959117bc3','a77aacd6-8302-40ac-b0ec-8149df2f8214','b4ace7fa-1539-4427-9702-4404782356e8']
-export const accessible=new Set([cantina,...grill,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+const cabana=['7a496018-994b-4569-9d9a-344f23c9c369','d4c460b5-dc75-4bdf-93d1-d7ed6db21400','dbb7b47f-471c-4b2c-b8d7-0d74005ac888']
+const bhar='1e14d851-d350-445e-aa33-aa995b434085'
+export const accessible=new Set([cantina,...grill,...cabana,bhar,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while
@@ -109,6 +111,7 @@ export const planted=[
 export function plannedGarden(x:number,z:number) {
   // A canopy detection inside the arched awning on the lakeside terrace.
   if((x+55.535)**2+(z+1468.525)**2<2.1**2)return true
+  if((x+21.475)**2+(z+1520.551)**2<1.3**2||(x+12.453)**2+(z+1526.489)**2<1.3**2)return true
   if(x>670&&x<820&&z> -250&&z< -122){
     const s=(x-740.146)*.934406-(z+186.495)*.35621,t=-(x-740.146)*.35621-(z+186.495)*.934406
     if(s>=-51&&s<=Math.min(76,65-.38*t)&&t>=-40&&t<=46.9)return true
