@@ -41,6 +41,9 @@ import { atual } from './atual.ts'
 import { lavo } from './lavo.ts'
 import { entrefarma } from './entrefarma.ts'
 import { renata } from './renata.ts'
+import { rancho } from './rancho.ts'
+import { hotelLund } from './hotel-lund.ts'
+import { farmelhor } from './farmelhor.ts'
 import { martMinas } from './mart.ts'
 import { preferido } from './preferido.ts'
 
@@ -115,6 +118,9 @@ export function sites(w:World){
   make('lavo','Lavô · Lagoa Santa Centro',-1142.447,-1484.201,lavo)
   make('entrefarma','Entrefarma · Lundcéia',-1144.222,-1493.628,entrefarma)
   make('renata','Renata Móveis',-1095.439,-1469.93,renata)
+  make('rancho','Posto Shell · Boca do Rancho',-1631.33,460.53,rancho)
+  make('hotellund','Hotel Lund',-1616.168,437.974,hotelLund)
+  make('farmelhor','Drogaria FarMelhor',-1612.171,443.511,farmelhor)
   make('martminas','Mart Minas · João Daher',-1126.45,-1447.16,martMinas)
   make('preferido','Posto Preferido',-1623.6,-482.17,preferido)
   const collection={models,access,fairAccess}

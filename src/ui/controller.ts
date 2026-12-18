@@ -235,10 +235,11 @@ export class Explorer {
     if(action){e.preventDefault();this.act(action)}
   }
 
-  private placeName(p:XZ) {
+  private placeName(p:XZ,level?:string) {
     const {world:w}=this
     // Large grounds extend well beyond the radius around a featured camera.
-    const hit=this.nav.survey.landmark(p.x,p.z)
+    const {survey}=this.nav
+    const hit=level===undefined?survey.landmark(p.x,p.z):survey.walkLandmark(p.x,p.z,level)
     if(hit)return hit.name
     const stop=nearestStop(p)
     if(stop&&(stop.key!=='feira'||this.nav.survey.fair))return stop.chapter.name
@@ -745,7 +746,8 @@ export class Explorer {
     const lift=this.panel?undefined:nav.lift
     el('lift').hidden=!lift
     if(lift)el('lift').textContent='Elevador  ·  '+lift.name+(document.body.classList.contains('touch')?'':'   (X)')
-    el('where').textContent=this.placeName(nav.looking)
+    const walking=nav.mode==='walk'||nav.mode==='tour'&&nav.ride.onFoot
+    el('where').textContent=this.placeName(nav.looking,walking?nav.level:undefined)
     el('gps').textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · '+num(nav.altitude,0)+' m'
     el('gps').title='Latitude e longitude do ponto central · altura da câmera sobre o solo'
     if(nav.mode==='tour'){

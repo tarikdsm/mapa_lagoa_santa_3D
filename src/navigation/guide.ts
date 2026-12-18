@@ -180,6 +180,30 @@ export const guide:Record<string,Chapter>={
     access:'Calçada e salão térreo',
     source:'https://www.instagram.com/renatamoveislagoasanta/reel/DduYABrMp8l/'
   },
+  rancho:{
+    name:'Shell · Boca do Rancho',area:'Av. Acadêmico Nilo Figueiredo, 2563',
+    stops:['rancho','pistashell','bombashell','saidashell'],
+    summary:'Entre pelo lado da avenida e passe entre as duas ilhas, sob as placas vermelhas. Contorne a fileira de trás e olhe de volta da saída da Comandante Victor.',
+    description:'A Shell e a ANP identificam o Auto Posto LS Santos Dumont. A foto de agosto de 2024 orienta a testeira, os painéis V-Power e as ilhas. Alturas, acabamentos, número de bombas e posição dos abastecedores são estimativas.',
+    access:'Pista, ilhas e saídas',
+    source:'https://find.shell.com/br/fuel/10113705-auto-posto-ls-santos-dumont-ltda/pt_BR'
+  },
+  hotellund:{
+    name:'Hotel Lund',area:'Av. Acadêmico Nilo Figueiredo, 2563',
+    stops:['hotellund','portalhotel','escadalund','salalund','recepcaolund','quartolund'],
+    summary:'Entre sob a placa amarela e suba pelo corrimão verde. No patamar, siga para a sala de TV ou passe pela recepção até o quarto com três camas.',
+    description:'As fotos do hotel orientam a entrada, as janelas, a sala, o balcão e as camas. A vista externa de outubro de 2022 ajuda a situar a escada. A planta, o número de degraus e a ligação entre os ambientes são aproximações.',
+    access:'Escada, sala de TV, recepção e quarto',
+    source:'https://www.hotellund.com.br/servicos'
+  },
+  farmelhor:{
+    name:'Drogaria FarMelhor',area:'Av. Acadêmico Nilo Figueiredo, 2563',
+    stops:['farmelhor','portafarmelhor','balcaofarmelhor','gondolasfar'],
+    summary:'Passe sob a marquise vermelha do prédio do Hotel Lund. Entre pelo vão da esquerda, contorne as gôndolas junto ao balcão e olhe para as bombas do posto.',
+    description:'A rede confirma a unidade de Vila Joana Darc. Uma foto de maio de 2023 mostra a placa, a cerâmica, o vão com guarda-corpo e a frente das estantes. A fachada pode ter mudado. Planta, caixas e estoque são aproximados.',
+    access:'Calçada, loja, estantes e balcão',
+    source:'https://unidades.franquiafarmelhor.com.br/farmelhor-vila-joana-darc-lagoa-santa-mg-73448'
+  },
   meubhar:{
     name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
     stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],

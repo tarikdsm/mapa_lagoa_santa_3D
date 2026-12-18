@@ -23,11 +23,11 @@ export function walkTracks(w:World){
       eyes.push(x,y,z)
       rotations.push(...q)
       metres.push(nav.tourPosition)
-      floors.push(nav.survey.floor(x,z,level))
+      floors.push(nav.survey.floor(x,z,nav.level))
       if(nav.finished)break
     }
     const frames=metres.length
-    const info={id,name,key,level,camera:walkCamera,clip:'LS_'+id,fps,frames,
+    const info={id,name,key,level,storeys:walk!.floors,camera:walkCamera,clip:'LS_'+id,fps,frames,
       seconds:(frames-1)/fps,length,fov:nav.camera.fov,link:site+'?trilha='+id,
       start:eyes.slice(0,3),end:eyes.slice(-3),stages:ride.stages}
     return {info,path,eyes,rotations,metres,floors}

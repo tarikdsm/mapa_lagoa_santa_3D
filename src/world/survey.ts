@@ -91,6 +91,13 @@ export class Survey {
   landmark(x:number,z:number,ceiling=Infinity){
     return below(this.overhead,x,z,ceiling,this.fair)
   }
+  /** Identify the room being walked through even when another business
+   * occupies the upper floor. An overhang still labels uncovered terrain. */
+  walkLandmark(x:number,z:number,level=''){
+    const floor=this.floor(x,z,level)
+    const hit=this.landmark(x,z,floor+.18)
+    return hit&&hit.elevation>=floor-.19?hit:this.landmark(x,z)
+  }
   /** Highest modeled surface, in local metres. Flight and orbit queries use the
    * real roof over the pedestrian, even at a portico with no base footprint. */
   surface(x:number,z:number){

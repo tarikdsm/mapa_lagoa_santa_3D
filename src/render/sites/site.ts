@@ -16,6 +16,28 @@ export type Landing={level:string;name:string;at:V;yaw:number;radius?:number}
 export class Access {
   readonly levels=new Map<string,Access>()
   readonly lifts:{from:Landing;to:Landing}[]=[]
+  /** Stair thresholds run along the landing. The positive side in local
+   * depth is the approach, the negative side belongs to the next storey. */
+  private readonly stairs:{a:V;dx:number;dz:number;l2:number;from:string;to:string}[]=[]
+  stair(a:V,b:V,from:string,to:string){
+    const dx=b[0]-a[0],dz=b[2]-a[2],l2=dx*dx+dz*dz
+    if(l2<.01||from===to)throw Error('Passagem entre pavimentos inválida')
+    this.stairs.push({a,dx,dz,l2,from,to})
+  }
+  /** Only an actual crossing changes storey. A balcony or a room over the
+   * same XZ stays independent. The caller also checks height and obstacles. */
+  cross(x:number,z:number,u:number,v:number,level:string){
+    for(const {a,dx,dz,l2,from,to} of this.stairs){
+      if(level!==from&&level!==to)continue
+      const p=(x-a[0])*dz-(z-a[2])*dx,q=(u-a[0])*dz-(v-a[2])*dx
+      if(level===from?p< -1e-8||q>=0:p>1e-8||q<0)continue
+      if(Math.abs(q-p)<1e-10)continue
+      const k=p/(p-q)
+      const s=(x-a[0]+(u-x)*k)*dx+(z-a[2]+(v-z)*k)*dz
+      if(s>=0&&s<=l2)return level===from?to:from
+    }
+    return level
+  }
   connect(a:Landing,b:Landing){
     this.lifts.push({from:a,to:b},{from:b,to:a})
   }

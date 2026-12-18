@@ -8,11 +8,11 @@ O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
-| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 16 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 19 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
 | No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
-| Endereço de referência | 11 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
+| Endereço de referência | 10 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
 | Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
-| Área aproximada | 506 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
+| Área aproximada | 504 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
 
 As [55 fichas com foto do guia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) estão distribuídas entre os grupos acima. **Foto do guia** abre o arquivo no servidor da Prefeitura. Uma foto de um prato, por exemplo, ajuda a identificar o negócio e deixa em aberto o desenho da entrada.
 
@@ -28,6 +28,16 @@ As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
 ## Visitas reconstruídas
+
+### Hotel Lund, FarMelhor e Boca do Rancho
+
+O número **2563 da Avenida Acadêmico Nilo Figueiredo** tem três destinos. A cobertura das bombas acompanha o traçado oblíquo da pista. A marquise vermelha liga os dois acessos do prédio de trás.
+
+- [Posto Boca do Rancho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rancho&hora=11.63) · a [Shell](https://find.shell.com/br/fuel/10113705-auto-posto-ls-santos-dumont-ltda/pt_BR) e o registro 1260806 da [ANP](../dados/comercio/postos.csv) identificam o Auto Posto LS Santos Dumont. Na [vista de agosto de 2024](https://www.google.com/maps/search/?api=1&query=Posto%20Shell%20Nilo%20Figueiredo%202563%20Lagoa%20Santa%20MG), aparecem a concha, os painéis V-Power e as ilhas retangulares. O [modelo](../src/render/sites/rancho.ts) inclui os abastecedores, mangueiras, tampas no chão, canaletas e saída pela Comandante Victor. A disposição precisa e a quantidade de bombas são estimativas.
+- [Hotel Lund](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=hotellund&hora=11.7) · a [galeria do hotel](https://www.hotellund.com.br/servicos) mostra a placa amarela, a cerâmica ao redor da porta, os corrimãos verdes, a sala de TV, a recepção e o quarto triplo. A [foto externa de outubro de 2022](https://www.google.com/maps/search/?api=1&query=Hotel%20Lund%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202563%20Lagoa%20Santa%20MG) ajuda a localizar a entrada. No [prédio](../src/render/sites/hotel-lund.ts), a escada contínua liga o passeio ao [interior](../src/render/sites/lund-interior.ts). O vão da loja à esquerda fica sem marca até nova confirmação. A planta do pavimento, o número de degraus e a distribuição dos móveis são estimativas. Os andares mais altos aparecem por fora.
+- [Drogaria FarMelhor](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=farmelhor&hora=18.92) · a [rede](https://unidades.franquiafarmelhor.com.br/farmelhor-vila-joana-darc-lagoa-santa-mg-73448) confirma a loja de Vila Joana Darc. A [foto de maio de 2023](https://www.google.com/maps/search/?api=1&query=Drogaria%20FarMelhor%20Vila%20Joana%20Darc%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202563%20Lagoa%20Santa%20MG) mostra os letreiros, os dois vãos, o gradil vermelho, a soleira e a frente das estantes. No [salão](../src/render/sites/farmelhor.ts), a profundidade, os corredores, o estoque e o balcão são interpretações.
+
+As datas acima correspondem às imagens consultadas nas galerias. Os links abrem os locais nos mapas e a ordem das fotos pode mudar. As três fachadas ainda precisam de conferência com fotos mais novas.
 
 ### Renata Móveis
 

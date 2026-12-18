@@ -5,8 +5,9 @@ import type { Ride } from './rides.ts'
 export type Locator=(s:number,t:number)=>[number,number,number]
 // Local s,t in metres. Heading zero looks along +t, 90 along +s.
 // Subsequent angles are unwrapped so a view can turn across true north.
-export type Station=[number,number,number?,number?]
-export type Walk={site:string;level:string;pace:number;gaze:Gaze[]}
+// Set the optional fifth value at the threshold of a new storey.
+export type Station=[number,number,number?,number?,string?]
+export type Walk={site:string;level:string;pace:number;gaze:Gaze[];floors?:{at:number;level:string}[]}
 type Gaze={at:number;yaw:number;pitch:number;dy:number;dp:number}
 type Aim={at:number;heading:number;tilt:number}
 
@@ -61,7 +62,20 @@ export function trail(id:string,name:string,locate:Locator,stops:Station[],
     angles.push({at:distance[anchors[i]],heading:bearing+angle*rad,tilt:(pitch??-4)*rad})
   }
   if(angles[0]?.at!==0||angles.at(-1)?.at!==length)throw Error('Falta a vista inicial ou final em '+id)
-  return {id,name,path,distance,length,onFoot:true,start:0,side:0,walk:{site,level,pace,gaze:gaze(angles)}}
+  const floors=stops.flatMap((p,i)=>p[4]===undefined?[]:[{at:distance[anchors[i]],level:p[4]}])
+  return {id,name,path,distance,length,onFoot:true,start:0,side:0,
+    walk:{site,level,pace,gaze:gaze(angles),floors:floors.length?floors:undefined}}
+}
+
+/** Distances, rather than the previous frame, determine the current storey.
+ * This works when resuming a shared link and when scrubbing in reverse. */
+export function walkLevel(walk:Walk,s:number){
+  let result=walk.level
+  if(walk.floors)for(const step of walk.floors){
+    if(step.at>s)break
+    result=step.level
+  }
+  return result
 }
 
 function viewAt({gaze}:Walk,s:number){
@@ -101,12 +115,12 @@ export function walkPose(ride:Ride,survey:Survey,s:number){
   const point=(v:number)=>along(ride.path,ride.distance,clamp(v,0,ride.length))
   const {x,z}=point(s)
   const {yaw,pitch}=viewAt(walk,s)
-  const floor=survey.floor(x,z,walk.level)
+  const level=walkLevel(walk,s),floor=survey.floor(x,z,level)
   let h=0
   for(let i=-8;i<=8;i++)if(i){
     const p=point(s+i*.031)
-    h+=(survey.floor(p.x,p.z,walk.level)-floor)*(9-Math.abs(i))/81
+    h+=(survey.floor(p.x,p.z,walkLevel(walk,s+i*.031))-floor)*(9-Math.abs(i))/81
   }
   const y=floor+1.72+clamp(h,-.119,.119)
-  return {x,y,z,yaw,pitch}
+  return {x,y,z,yaw,pitch,level}
 }

@@ -243,6 +243,7 @@ export class Observer {
       if(!this.paused)this.tourPosition=advance(walk,this.tourPosition,dt*this.speed,this.length)
       if(this.finished)this.paused=true
       const p=walkPose(this.ride,this.survey,this.tourPosition)
+      this.level=p.level
       this.eye.set(p.x,p.y,p.z)
       this.yaw=p.yaw+this.rideYaw
       this.pitch=p.pitch+this.ridePitch
@@ -353,10 +354,13 @@ export class Observer {
     const a=dx/steps,b=dz/steps
     for(let i=0;i<steps;i++){
       const y=s.floor(p.x,p.z,this.level)
-      const fits=(x:number,z:number)=>s.canStand(x,z,.285,this.level)&&Math.abs(s.floor(x,z,this.level)-y)<.46
-      if(fits(p.x+a,p.z+b)){p.x+=a;p.z+=b}
-      else if(fits(p.x+a,p.z))p.x+=a
-      else if(fits(p.x,p.z+b))p.z+=b
+      const move=(x:number,z:number)=>{
+        const level=s.access.cross(p.x,p.z,x,z,this.level)
+        if(!s.canStand(x,z,.285,level)||Math.abs(s.floor(x,z,level)-y)>=.46)return false
+        p.x=x;p.z=z;this.level=level
+        return true
+      }
+      if(!move(p.x+a,p.z+b)&&!move(p.x+a,p.z))move(p.x,p.z+b)
     }
     const floor=s.floor(p.x,p.z,this.level)+this.eyeLevel
     const before=p.y-this.jumpHeight

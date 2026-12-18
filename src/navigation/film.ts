@@ -26,9 +26,9 @@ function pan(id:string,title:string,area:string,hour:number,from:Pan,to:Pan):Sce
 function stroll(id:string,title:string,area:string,hour:number,a:number,b:number,from:Pan,to:Pan):Scene{
   return {id,title,area,hour,pose(nav,u){
     const track=nav.rides.find(r=>r.id===id)!
-    const {x,z}=walkPose(track,nav.survey,mix(a,b,u))
+    const {x,z,level}=walkPose(track,nav.survey,mix(a,b,u))
     const [yaw,pitch,fov]=from.map((q,i)=>mix(q,to[i],u))
-    return {mode:'walk',x,z,yaw,pitch,fov,distance:1.72,level:track.walk!.level}
+    return {mode:'walk',x,z,yaw,pitch,fov,distance:1.72,level}
   }}
 }
 

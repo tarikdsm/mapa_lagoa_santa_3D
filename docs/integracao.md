@@ -181,6 +181,8 @@ O parâmetro opcional `minHFov` de `View` define uma largura angular mínima em 
 
 `circuits(world)` retorna os circuitos das orlas e os trajetos guiados. Em cada `Ride`, `path` e `distance` descrevem a linha horizontal no sistema local e a sua distância acumulada em metros. Nos trajetos com `walk`, use `walkPose(ride, survey, metros)` para obter a posição dos olhos e a orientação `yaw, pitch` em radianos. O piso, as curvas e as rotações do olhar podem ser examinados sem WebGL.
 
+A caminhada `hotellund` cruza uma escada. `walkPose` devolve o nível corrente em `level`. Para consultar apenas o piso, use `walkLevel(ride.walk, metros)` e passe o resultado a `survey.floor` e `survey.canStand`. No Hotel Lund, `''` identifica o térreo e os degraus e `piso-lund` identifica o patamar e os três ambientes superiores. O `Observer` faz a troca ao subir ou descer. Para um controle próprio, consulte `survey.access.cross(x,z,novoX,novoZ,level)` a cada pequeno deslocamento e valide o piso de destino antes de aceitar a nova posição.
+
 Para reproduzir uma caminhada, use `nav.startRide('matriz')`, atualize com `nav.update(dt, neutral)` e controle com `nav.seek(metros)` ou `nav.togglePause()`. `nav.finished` sinaliza o fim de um trajeto aberto. Os circuitos das lagoas se repetem. A troca `nav.setMode('walk')` conserva o piso elevado. Os parâmetros `trilha`, `trecho` e `pausa` permitem abrir uma etapa pelo link público.
 
 Na Praça da Bíblia, use `nav.startRide('biblia')` e `nav.seek(113.06)` para olhar para a bandeira a partir da diagonal sudeste. O tecido e a vegetação seguem o tempo em segundos fornecido a `city.update`. Mantenha esse relógio em andamento mesmo com a caminhada pausada para que o vento continue. A animação da bandeira ocorre a até 850 m do mastro. Ela atualiza apenas a região dos atributos de posição e normal correspondente ao tecido. A malha para colisão exclui o tecido e as folhas, mas mantém a base, o mastro e os troncos.
@@ -207,7 +209,7 @@ mixer.update(delta)
 renderer.render(scene, walker) // A cena deve conter gltf.scene e as luzes.
 ```
 
-O catálogo `walks` de `GLB/cena.json` relaciona cada `clip` ao identificador de percurso `id`, ao marco `key`, ao nível `level` e ao link público. A lista `cameras` mantém as vistas fixas. A câmera móvel aparece em separado nos clipes.
+O catálogo `walks` de `GLB/cena.json` relaciona cada `clip` ao identificador de percurso `id`, ao marco `key`, ao nível inicial `level` e ao link público. Se houver trocas de piso, o campo `storeys` contém pares `{at,level}`, válidos a partir da distância horizontal `at`, em metros. Ao retornar a um trecho anterior, considere a última entrada cuja distância não exceda a posição atual. A lista `cameras` mantém as vistas fixas. A câmera móvel aparece em separado nos clipes.
 
 Os dois percursos da encosta leste, `topo` e `crista`, incluem `stages` em `circuits(world)` e no catálogo dos clipes. Cada etapa fornece o nome em `label` e a distância em planta desde o início em `at`, em metros. Para retomar uma etapa no jogo, use `observer.startRide('topo')` e `observer.seekStage(4)`. Para reproduzir a mesma tomada em GLB, localize a posição em `metres` e divida o índice por `fps`. A câmera reduz a velocidade em curvas. A distância percorrida em metros não varia de forma linear com o tempo.
 

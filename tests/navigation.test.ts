@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { localWorld } from '../tools/local.ts'
 import { Survey, grade, circuitProfile, section, streetGrade } from '../src/world/survey.ts'
 import { along, lengths, rad } from '../src/world/geo.ts'
+import { walkLevel } from '../src/navigation/walk.ts'
 import { duration, film, shotTime, take } from '../src/navigation/film.ts'
 import { fairPlan } from '../src/world/fair.ts'
 import { collisionTile } from '../src/world/collision.ts'
@@ -217,13 +218,13 @@ test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto perm
     assert.equal(nav.tourPosition,0)
     assert.ok(itinerary.some(p=>p.key===ride.walk!.site))
     assert.ok(ride.length>=10&&(ride.id==='topo'?ride.length<3700:ride.length<500))
-    const {level}=ride.walk!
     // 5 mm spacing catches seams at portals and between curved treads that a
     // character advancing in 10 cm increments can skip altogether.
     let prev=nav.eye.y-1.72
     for(let i=0;i<=Math.ceil(ride.length/.005);i++){
       const d=Math.min(ride.length,i*.005)
       const {x,z}=along(ride.path,ride.distance,d)
+      const level=walkLevel(ride.walk!,d)
       const floor=nav.survey.floor(x,z,level)
       if(!nav.survey.canStand(x,z,.285,level)||Math.abs(prev-floor)>.251)
         assert.fail(ride.id+' a '+d.toFixed(3)+' m, salto de '+(floor-prev).toFixed(3))
@@ -258,6 +259,7 @@ test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto perm
     nav.jump()
     assert.ok(nav.tourPosition===0&&!nav.paused)
     nav.seek(ride.length*.621)
+    const level=walkLevel(ride.walk!,nav.tourPosition)
     nav.spin(.17,.64)
     const eye=nav.eye.clone()
     const orientation=nav.camera.quaternion.clone(),fov=nav.camera.fov

@@ -78,6 +78,9 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Cabana da Praia · salão e varanda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=cabana&hora=11.32) | 51 m | 40 s |
 | [Na Brasa Grill · da orla ao salão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=nabrasa&hora=10.62) | 32 m | 28 s |
 | [Don Biondini · da rua ao mural](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=donbiondini&hora=18.6) | 31 m | 26 s |
+| [Hotel Lund · da calçada ao quarto triplo](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=hotellund&hora=11.7) | 59 m | 61 s |
+| [FarMelhor · da marquise ao balcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=farmelhor&hora=18.92) | 32 m | 37 s |
+| [Boca do Rancho · a pista do Shell](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rancho&hora=11.63) | 53 m | 39 s |
 | [Renata Móveis · da calçada à cristaleira](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=renata&hora=10.78) | 30 m | 25 s |
 | [Posto Rubão · entre as duas ilhas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rubao&hora=17.71) | 71 m | 48 s |
 | [Atual Auto Peças · do pátio ao balcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=atual&hora=10.61) | 65 m | 47 s |
@@ -176,6 +179,9 @@ As posições aproximadas servem para orientar a pesquisa. As fichas indicam o q
 
 ### Avenida Acadêmico Nilo Figueiredo
 
+- [Hotel Lund](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=hotellund&hora=11.7) · entre pelo [número 2563](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=portalhotel&hora=11.7) e suba a escada até a [sala de TV](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=salalund&hora=16.47), a [recepção](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=recepcaolund&hora=11.3) e o [quarto triplo](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=quartolund&hora=11.56). O piso muda automaticamente ao cruzar o patamar.
+- [FarMelhor](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=farmelhor&hora=18.92) · siga sob a [marquise vermelha](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=portafarmelhor&hora=11.23), contorne as estantes ao lado do [balcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=balcaofarmelhor&hora=11.28) e olhe para o [posto](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=gondolasfar&hora=12.44).
+- [Shell Boca do Rancho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=rancho&hora=11.63) · entre pela [avenida](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=pistashell&hora=12.3), passe entre as [ilhas de abastecimento](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bombashell&hora=11.08) e saia pela [Comandante Victor](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=saidashell&hora=17.31).
 - [Posto Preferido](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=preferido&hora=17.83) · passe pela [primeira ilha](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bombas&hora=10.55), veja a [faixa iluminada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=pistapref&hora=19.25) e entre na [conveniência](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=lojapref&hora=18.74).
 
 ### Comércio na orla
@@ -195,7 +201,7 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 - [Avenida Álvaro José dos Santos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0b86749f-73d2-4ba6-b69b-3996543ea7fb&hora=19.6) · restaurante ilustrativo em uma ladeira, com toldo e iluminação noturna.
 - [Rua Conde Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0cf26ef3-39d2-4a64-a14d-253b10db8be8&hora=10.3) · fachada comercial sob as janelas do segundo piso.
 
-Há 22.708 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
+Há 22.706 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
 ## Carros nas ruas
 

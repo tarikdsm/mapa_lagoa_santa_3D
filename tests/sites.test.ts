@@ -24,6 +24,8 @@ import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { grillPoint } from '../src/render/sites/na-brasa.ts'
 import { preferidoPoint } from '../src/render/sites/preferido.ts'
 import { daherPoint } from '../src/render/sites/daher.ts'
+import { hotelPoint } from '../src/render/sites/hotel-lund.ts'
+import { ranchoPoint } from '../src/render/sites/rancho.ts'
 import { renataPoint } from '../src/render/sites/renata.ts'
 import { martPoint } from '../src/render/sites/mart.ts'
 import { cabanaPoint } from '../src/render/sites/cabana.ts'
@@ -55,6 +57,7 @@ import { primePoint } from '../src/render/sites/lagoon.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
 import { featured } from '../src/navigation/places.ts'
 import { guide } from '../src/navigation/guide.ts'
+import { walkLevel } from '../src/navigation/walk.ts'
 import { replaced } from '../src/world/landmark-ids.ts'
 import type { V } from '../src/render/batch.ts'
 
@@ -72,6 +75,64 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('a escada do Hotel Lund muda de piso nos dois sentidos durante a caminhada e a corrida',()=>{
+  const nav=new Observer(w)
+  const [x,,z]=hotelPoint(2.497,3.431)
+  const [a,,b]=hotelPoint(2.497,2.431)
+  const yaw=Math.atan2(a-x,z-b)*180/Math.PI
+  for(const dt of [.01,1/60,.035,.048,.07])for(const boost of [false,true]){
+    nav.go({mode:'walk',x,z,yaw,pitch:0,distance:1.72},false)
+    const count=Math.ceil(11.33/(dt*(boost?6.83:2.92)))
+    for(const forward of [1,-1]){
+      let changes=0
+      for(let j=0;j<count;j++){
+        const prev=nav.level,height=nav.eye.y
+        nav.update(dt,{...neutral,forward,boost})
+        if(prev!==nav.level)changes++
+        assert.ok(Math.abs(nav.eye.y-height)<.46)
+      }
+      assert.equal(changes,1)
+      assert.equal(nav.level,forward>0?'piso-lund':'')
+    }
+    assert.ok(Math.hypot(nav.eye.x-x,nav.eye.z-z)<.01)
+  }
+  const [sx,,sz]=hotelPoint(-1.758,-4.396)
+  for(const level of ['','piso-lund'])assert.ok(s.canStand(sx,sz,.285,level))
+  assert.equal(s.walkLandmark(sx,sz,'')?.key,'farmelhor')
+  assert.equal(s.walkLandmark(sx,sz,'piso-lund')?.key,'hotellund')
+  assert.equal(s.landmark(sx,sz)?.key,'hotellund')
+  const [u,,v]=hotelPoint(-1.693,-7.22),[i,,j]=hotelPoint(-1.692,-7.46)
+  assert.equal(s.access.cross(u,v,i,j,''),'')
+  assert.equal(s.access.cross(i,j,u,v,'piso-lund'),'piso-lund')
+  assert.ok(s.floor(u,v,'piso-lund')-s.floor(u,v)>3.9)
+  nav.startRide('hotellund')
+  const at=nav.ride.walk!.floors![0].at
+  for(const d of [at+.01,at-.01,nav.length,0,at]){
+    nav.seek(d)
+    assert.equal(nav.level,d<at?'':'piso-lund')
+  }
+  nav.setMode('walk')
+  assert.equal(nav.level,'piso-lund')
+})
+
+test('o acesso da farmácia tem passagem pelas duas pontas das estantes e as ilhas de bombas são sólidas',()=>{
+  const line=[[-1.811,3.287],[-1.811,-5.736],[-4.417,-5.736],[-4.417,-3.676],
+    [-4.036,-1.788],[-4.036,-.862],[-1.816,-.811],[-1.816,1.017]].map(([x,z])=>hotelPoint(x,z))
+  route(line,.17)
+  route(line.reverse(),.17)
+  for(const [a,b] of [[-3.175,-3.296],[-5.754,-3.296],[-3.489,-6.774],[-5.391,-.713],[1.695,-4.417],[3.29,-2.13]]){
+    const [x,,z]=hotelPoint(a,b)
+    assert.equal(s.canStand(x,z,.285),false)
+  }
+  for(const t of [-3.591,2.787])for(const u of [-3,0,3]){
+    const [x,,z]=ranchoPoint(u,t)
+    assert.equal(s.canStand(x,z,.285),false)
+  }
+  const lane=[ranchoPoint(6.731,-.646),ranchoPoint(-7.131,-.646)]
+  route(lane,.075)
+  route(lane.reverse(),.075)
+})
 
 test('a Renata Móveis liga a calçada à sala de jantar e à cristaleira',()=>{
   const path=[[-7.75,4.83],[-1.19,4.331],[-1.08,-.721],[-1.08,-4.384],[2.417,-4.573],
@@ -956,7 +1017,7 @@ for(const relative of [false,true])test('colisores de uma face sustentam os piso
     const steps=Math.ceil(r.length*10)
     for(let i=0;i<=steps;i++){
       const d=r.length*i/steps,{x,z}=along(r.path,r.distance,d)
-      probes.push({x,z,y:s.floor(x,z,r.walk.level),name:r.id+' '+d.toFixed(2)})
+      probes.push({x,z,y:s.floor(x,z,walkLevel(r.walk,d)),name:r.id+' '+d.toFixed(2)})
     }
   }
   for(const [start,end,t] of [[-32.94,-30.92,11.34],[27.43,28.9,6.82],[26.74,28.95,10.38],[26.44,28.95,15.76]]){

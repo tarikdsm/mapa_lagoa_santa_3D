@@ -15,7 +15,7 @@ export { mountCar, carPoint, carClearance, vehicleTypes, type CarMount, type Veh
 export { profile, roofAt, type Face, type Profile } from './world/roofs.ts'
 export { triangles, roofMesh } from './world/shell.ts'
 export { circuits, type Ride } from './navigation/rides.ts'
-export { walkPose, type Walk } from './navigation/walk.ts'
+export { walkPose, walkLevel, type Walk } from './navigation/walk.ts'
 export { Observer, neutral } from './navigation/observer.ts'
 export { featured, home, Index, type View, type Place, type Mode } from './navigation/places.ts'
 export { Directory, loadDirectory, sectors as businessSectors, type Business, type Shop, type Catalogue } from './navigation/commerce.ts'

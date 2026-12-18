@@ -430,6 +430,12 @@ void main(){
     c*=.974+.06*noise(floor(q)*2.141)-.138*max(lines(q.x,.006),lines(q.y,.006));
     gloss=.21;
   }
+  if(m==69.){
+    float stripe=67.*(vUv.x+.0026*sin(47.*vUv.y));
+    float fine=1.-smoothstep(.21,.63,fwidth(stripe));
+    c*=1.+.186*cos(6.283185*stripe)*fine+.022*noise(vUv*132.);
+    gloss=.069;
+  }
   if(m==68.){
     float band=vUv.y+.017*noise(vUv*vec2(2.,5.))+.003*sin(6.6*vUv.x);
     float cut=noise(vec2(vUv.x*1.93,band*132.));
@@ -616,6 +622,50 @@ void main(){
     float face=st.x< -25.?2.24:-.33;
     float wash=exp(-.22*abs(57.-vPos.y)-1.56*abs(st.y-face))*smoothstep(51.91,53.,vPos.y);
     outRgb+=c*wash*(1.-uDay)*(.262+.095*cos(st.x*1.54));
+  }
+  if(abs(p.x+1616.95)<16.&&abs(p.y-440.75)<18.){
+    vec2 st=mat2(-.2465813611,-.969122094,-.969122094,.2465813611)*(p+vec2(1616.95,-440.75));
+    float inside=smoothstep(-9.347,-9.101,st.y)*(1.-smoothstep(-.134,.116,st.y));
+    float flight=(1.-smoothstep(.782,.858,abs(st.x-2.497)))*smoothstep(-7.475,-7.246,st.y);
+    float floor2=smoothstep(21.749,21.929,vPos.y);
+    float room=(1.-smoothstep(8.473,8.653,abs(st.x)))*(1.-smoothstep(24.819,24.954,vPos.y));
+    room*=inside*max(flight,floor2);
+    vec2 lamp=mod(st+vec2(.26,3.512),vec2(3.94,3.196))-vec2(1.97,1.598);
+    float sunlit=exp(-.59*abs(st.y))*(1.-flight)*uDay;
+    float light=room*(.69+.191*exp(-.568*dot(lamp,lamp))+.497*sunlit);
+    outRgb+=c*light*mix(vec3(.944,.866,.77),vec3(.436,.421,.409),uDay);
+    if(m==67.&&room>.4&&vPos.y<22.022){
+      vec2 offset=abs(st-vec2(-4.626,-1.115-1.878*clamp(floor((-st.y-.18)/1.878),0.,2.)));
+      float gap=length(max(offset-vec2(.939,.426),vec2(0.)));
+      gap=min(gap,length(max(abs(st-vec2(-.56,-2.998))-vec2(1.567,.269),vec2(0.))));
+      gap=min(gap,length(max(abs(st-vec2(-1.842,-1.995))-vec2(.288,.751),vec2(0.))));
+      gap=min(gap,length(max(abs(st-vec2(4.016,-3.663))-vec2(.461,.931),vec2(0.))));
+      gap=min(gap,length(max(abs(st-vec2(7.873,-3.422))-vec2(.461,.931),vec2(0.))));
+      gap=min(gap,min(8.359-abs(st.x),9.001+st.y));
+      outRgb*=1.-.527*exp(-3.3*max(gap,0.));
+    }
+    float aisle=inside*(1.-smoothstep(5.201,5.441,abs(st.x+3.796)))*(1.-smoothstep(21.035,21.24,vPos.y));
+    vec2 bulb=mod(st+vec2(.632,1.815),vec2(2.589,2.861))-vec2(1.2945,1.4305);
+    float wash=(1.-smoothstep(12.28,13.003,abs(st.x+3.468)))*exp(-.756*abs(st.y-1.21))*(1.-smoothstep(22.749,23.12,vPos.y));
+    outRgb+=c*(aisle*(.647+.186*exp(-.591*dot(bulb,bulb)))+wash*(.36+.171*cos(st.x*2.448-.692)))*mix(vec3(.883,.863,.831),vec3(.301,.301,.318),uDay);
+    if(m==67.&&aisle>.47&&vPos.y<18.071){
+      vec2 row=vec2(abs(abs(st.x+4.4645)-1.2895),abs(st.y+3.296));
+      float gap=length(max(row-vec2(.354,1.714),vec2(0.)));
+      gap=min(gap,length(max(abs(st-vec2(-3.489,-6.774))-vec2(3.177,.335),vec2(0.))));
+      outRgb*=1.-.47*exp(-3.968*gap);
+    }
+  }
+  if(abs(p.x+1631.33)<15.&&abs(p.y-460.53)<15.){
+    vec2 st=mat2(.425653682,-.904886149,-.904886149,-.425653682)*(p+vec2(1631.33,-460.53));
+    float cap=(1.-smoothstep(5.79,9.81,abs(st.x)))*(1.-smoothstep(6.88,10.27,abs(st.y)));
+    vec2 bulb=vec2(mod(st.x,3.459)-1.7295,mod(st.y+2.649,5.02)-2.51);
+    float aura=(.446+.293*exp(-.634*dot(bulb,bulb)))*cap*(1.-smoothstep(22.49,22.957,vPos.y));
+    outRgb+=c*aura*mix(vec3(.956,.939,.862),vec3(.231,.232,.239),uDay);
+    if(m==7.){
+      float row=abs(abs(st.y+.402)-3.189);
+      float ledge=length(max(vec2(abs(st.x)-5.202,row),vec2(0.)));
+      outRgb*=1.-.496*exp(-3.*max(ledge-.625,0.));
+    }
   }
   if(abs(p.x+1623.6)<24.&&abs(p.y+482.17)<48.){
     vec2 st=mat2(.98891243,-.14849984,-.14849984,-.98891243)*(p+vec2(1623.6,482.17));

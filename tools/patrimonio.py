@@ -8,6 +8,25 @@ from scipy.interpolate import RBFInterpolator
 from geo import ZERO
 
 
+def boca_do_rancho(y, x, z):
+    # A level change between the avenue and Comandante Victor is distributed
+    # over the exits rather than running straight through the display windows.
+    def apron(e, n, dx, dz, s0, s1, t0, t1, feather, level, along, out):
+        s = (x-e)*dx+(z-n)*dz
+        t = (x-e)*dz-(z-n)*dx
+        mask = (s>s0)&(s<s1)&(t>t0)&(t<t1)
+        s, t = s[mask], t[mask]
+        h = np.rint(100*y[mask])*.01
+        blend = np.clip(np.minimum.reduce([s-s0,s1-s,t-t0,t1-t])/feather,0,1)
+        target = level+along*s+out*t
+        y[mask] = h+blend*blend*(3-2*blend)*(target-h)
+
+    apron(-1631.33,460.53,.425653682017,-.904886149184,
+          -16,17,-16,14,10,17.431,.011,.021)
+    apron(-1616.95,440.75,-.2465813611,-.96912209363,
+          -23,17,-13,13,8.5,17.648,.024,.018)
+
+
 def posto_rubao(y, x, z):
     # The regional grid carries the crossfall between the service road and
     # Aquiles de Lisboa through the pump lanes. A short flatter pad keeps both
