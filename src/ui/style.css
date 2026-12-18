@@ -187,7 +187,20 @@ kbd:first-child{margin-left:0}
  .transport .row:first-child>button{width:25px}
  .bottom>.transport{padding-inline:10px;width:min(94vw,393px)}
 }
-.transport input{min-width:0;margin:12px 3px}
+#ride-progress{position:relative;flex:1;min-width:0;margin-inline:3px}
+#ride-progress input{display:block;margin:12px 0}
+#trail-stats{font-size:12px;color:var(--pale);font-variant-numeric:tabular-nums;margin:6px 0 1px}
+#trail-stats select{color:white;font-weight:600;font-size:11.5px;padding-block:6px}
+#trail-stats span{white-space:nowrap}
+#rise{color:var(--mint)}
+#trail-chart{display:none;pointer-events:none;height:47px}
+#trail-chart svg{height:100%;width:100%}
+#trail-chart .needle{position:absolute;bottom:0;width:1.5px;height:100%;background:#ffce79;box-shadow:0 0 3px #142a31}
+#trail-chart .needle::after{content:"";position:absolute;left:50%;top:var(--level);transform:translate(-50%,-50%);border-radius:50%;background:#ffce79;border:2px solid #173437;width:8px;height:8px}
+#ride-progress.terrain #trail-chart{display:block}
+#ride-progress.terrain input{position:absolute;inset:0;opacity:0;height:100%;margin:0;cursor:ew-resize;touch-action:none}
+#ride-progress.terrain:focus-within{outline:2px solid var(--mint);outline-offset:2px}
+@media(max-height:490px){#trail-chart{height:32px}#trail-stats{margin:2px 0}}
 .photos{flex-direction:column;gap:9px}
 .photos small{font-size:10.8px;color:var(--muted)}
 .photos .chip{margin-left:auto;padding:9px 12px}

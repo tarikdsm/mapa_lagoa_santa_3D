@@ -41,7 +41,13 @@ Em **Roteiro**, escolha **Filme de 90 s**. O botão **Explorar aqui** deixa voc�
 | Lagoa Central | [Calçadão · 6,48 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=calcada&hora=13.6) | [Volta · 6,50 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=passeio&hora=10) |
 | Lagoa Olhos d’Água | [Pista · 1,92 km](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=olhos&hora=14.5) | [Recanto do Poeta](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=recanto&hora=15.2) |
 
-Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a velocidade de 0,5× a 4×. Ao apertar W ou sair da caminhada automática, você continua a pé no mesmo lugar. A tecla C copia um link que preserva a posição, os ângulos, o circuito, a velocidade e a pausa.
+Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a velocidade de 0,5× a 4×. Nos percursos a pé de mais de 1 km há também 8× e 16×. Ao apertar W ou sair da caminhada automática, você continua a pé no mesmo lugar. A tecla C copia um link que preserva a posição, os ângulos, o circuito, a velocidade e a pausa.
+
+### Topo do Mundo
+
+[Chegar à vista da lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&trecho=2390.57&pausa=1&hora=16.22&campo=31) · [Pedalada na crista](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bicicleta&hora=14.4) · [Percurso a 16×](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&velocidade=16&hora=15.5)
+
+Na trilha, arraste o marcador amarelo sobre o perfil de altitude ou escolha uma etapa pelo nome. O número com a seta indica a subida acumulada de todo o percurso. A versão longa começa na Rua Carlos Dias Ribeiro, passa pela crista e termina de volta à bifurcação da LGT-025. O caminho estreito na encosta tem traçado estimado. A visita é virtual e o acesso em campo não foi verificado.
 
 ### Caminhadas guiadas
 
@@ -61,6 +67,8 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Areião · da peteca ao vôlei pelo parcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=peteca&hora=9.6) | 136 m | 98 s |
 | [Ninho Skate Park · da entrada ao fundo do bowl](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ninho&hora=10.43) | 195 m | 125 s |
 | [Rodoviária · embarque na linha 6002 Lapinha](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rodoviaria&hora=10.35) | 131 m | 105 s |
+| [Topo do Mundo · da LGT-305 à vista da lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=crista&hora=16.45) | 179 m | 2 min 04 s |
+| [Topo do Mundo · subida e volta pela crista](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&hora=15.5) | 3.671 m | 37 min 08 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
 | [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |

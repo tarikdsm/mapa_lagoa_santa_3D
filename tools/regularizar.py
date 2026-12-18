@@ -5,7 +5,7 @@ from scipy import ndimage as ndi
 from scipy.sparse import coo_array
 from scipy.spatial import cKDTree
 from geo import HW, HD, STEP, W, D, terrain_y
-from vias import LOCAL
+from vias import DIRT
 
 COLS = W//STEP + 1
 ROWS = D//STEP + 1
@@ -38,50 +38,87 @@ def barycentric(x, z):
                      shape=(k.size, ROWS*COLS)).tocsr()
 
 
-def carriageways(y, roads):
-    """Fit the transverse fall of paved streets while retaining the original long profile.
+def road_sections(roads, hike=None):
+    axes, normals, limits, starts = [], [], [], []
+    for _, kind, width, _, _, _, xy in roads:
+        if kind > DIRT:
+            continue
+        p = stations(xy)
+        starts.append(len(p))
+        v = np.gradient(p, axis=0)
+        # Column 2 is width in metres. Column 3 counts lanes. Only xy is in dm.
+        half_width = np.clip(width*.5, 1.65, 6.5)
+        t = half_width/np.maximum(np.hypot(*v.T), 1.e-6)
+        axes.append(p)
+        normals.append(np.column_stack([v[:,1]*t,-v[:,0]*t]))
+        limits.append(np.full(len(p), .035 if kind == DIRT else .02))
+    if hike is not None:
+        # Protect the footpath from a steep embankment at either end.
+        # Match the pre-earthwork longitudinal slope over the whole path.
+        p = stations(sh.get_coordinates(hike)*10, 1.7)
+        v = np.gradient(p, axis=0)
+        t = .91/np.maximum(np.hypot(*v.T), 1.e-6)
+        axes.append(p)
+        normals.append(np.column_stack([v[:,1]*t,-v[:,0]*t]))
+        limits.append(np.full(len(p), .065))
+        starts.append(len(p))
+    return np.vstack(axes), np.vstack(normals), np.concatenate(limits), np.cumsum(starts)[:-1]
+
+
+def carriageways(y, roads, hike=None):
+    """Fit the transverse fall of streets and tracks, retaining the original long profile.
 
     Each observed section contributes the two half widths and an axis anchor. At an
     intersection the same terrain vertices receive observations from all directions.
     This provides a single continuous surface for the viewer, roads, and exports.
     """
-    axes, normals = [], []
-    for _, kind, _, width, _, _, xy in roads:
-        if kind > LOCAL:
-            continue
-        p = stations(xy)
-        v = np.gradient(p, axis=0)
-        # Width is in metres. Only the horizontal vertex arrays use decimetres.
-        width = np.clip(width*.5, 1.65, 6.5)
-        t = width/np.maximum(np.hypot(*v.T), 1.e-6)
-        axes.append(p)
-        normals.append(np.column_stack([v[:,1]*t,-v[:,0]*t]))
-    p, u = np.vstack(axes), np.vstack(normals)
+    p, u, limit, starts = road_sections(roads, hike)
     a, c, b = (barycentric(*(p+k*u).T) for k in (-1.,0.,1.))
-    g = y.astype(float).ravel()
+    ids = np.unique(np.concatenate([m.indices for m in (a,c,b)]))
+    a, c, b = (m[:,ids] for m in (a,c,b))
+    g = y.flat[ids].astype(float)
     width = np.hypot(*u.T)
     old = (b-a)@g/(2*width)
-    # A 2% transverse fall in either direction is a prior, not a field observation.
-    preferred = np.clip(old, -.02, .02)*width
+    # Soft modelling targets in either direction, never field observations.
+    preferred = np.clip(old, -limit, limit)*width
     left, right = c-a, b-c
     # Quadratic objective in height *differences*. L2 position prior bounds cut and
     # fill. Diagonally preconditioned Richardson steps solve the sparse local system.
-    normal = (left.T@left + right.T@right + .34*(c.T@c)).tocsr()
+    # Retain the longitudinal slope between successive stations on each road.
+    # No derivative is allowed to join unrelated ends of different roads.
+    earth = limit > .02
+    pairs = np.ones(len(p)-1, dtype=bool)
+    pairs[starts-1] = False
+    along = (c[1:]-c[:-1])[pairs]
+    strength = np.where(limit[:-1][pairs]>.04, 8., np.where(earth[:-1][pairs], 2.7, .86))
+    normal = (left.T@left + right.T@right +
+              c.T@c.multiply(np.where(earth,.20,.34)[:,None]) +
+              along.T@along.multiply(strength[:,None])).tocsr()
     rhs = left.T@(preferred-left@g) + right.T@(preferred-right@g)
-    anchor = .087
+    # Unpaved hillside tracks have no kerb. Allow a wider cut and fill
+    # envelope only where it cannot move a paved road or driveway.
+    rural = np.ones_like(g,dtype=bool)
+    for m in (a,c,b):
+        rural[m[~earth].indices] = False
+    anchor = np.where(rural,.019,.087)
+    cap = np.where(rural,3.85,2.2)
     inv = 1/(anchor + np.asarray(abs(normal).sum(axis=1)).ravel())
     delta = np.zeros_like(g)
-    for _ in range(52):
+    for _ in range(225):
         delta += inv*(rhs-normal@delta-anchor*delta)
+        np.clip(delta,-cap,cap,out=delta)
     # Avoid extreme notches on very steep banks. Fade small residual steps into yards.
-    d = np.clip(delta, -2.2, 2.2).reshape(y.shape)
-    d += .26*ndi.gaussian_filter(d, .76)*(1-smoothstep(0, .20, abs(d)))
+    d = np.zeros_like(y,dtype=float)
+    d.flat[ids] = delta
+    fade = .26*ndi.gaussian_filter(d, .76)
+    fade.flat[ids] = 0
+    d += fade
     y += d
-    after = (b-a)@y.ravel()/(2*width)
+    after = (b-a)@y.flat[ids]/(2*width)
     p = [50,90,99]
     print('Queda transversal das vias, p50/90/99 (%)',
           np.percentile(abs(old)*100,p).round(2), '→', np.percentile(abs(after)*100,p).round(2),
-          'desvio absoluto do eixo, p95 (m)', round(np.percentile(abs(c@d.ravel()),95),3))
+          'desvio absoluto do eixo, p95 (m)', round(np.percentile(abs(c@delta),95),3))
 
 
 def corridor(y, x, z, xy, inner, outer, sigma, closed, level=None, shore=None, source=None):

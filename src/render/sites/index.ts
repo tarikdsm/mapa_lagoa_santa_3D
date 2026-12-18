@@ -28,6 +28,7 @@ import { estadio } from './estadio.ts'
 import { areiao } from './areiao.ts'
 import { ninho } from './ninho.ts'
 import { terminal } from './terminal.ts'
+import { topo } from './topo.ts'
 
 export class Landmark extends Packed {
   readonly key:string
@@ -85,6 +86,7 @@ export function sites(w:World){
   make('areiao','Areião · Complexo Esportivo Chafir Alcici',122.06,-591.2,areiao)
   make('ninho','Ninho Skate Park',534.065,-2097.006,ninho)
   make('rodoviaria','Terminal Rodoviário João Cândido Dias de Avelar',-1047.43,-1480.57,terminal)
+  make('topo','Topo do Mundo',4275.626,-171.938,topo)
   const collection={models,access,fairAccess}
   cache.set(w,collection)
   return collection

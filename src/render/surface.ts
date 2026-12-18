@@ -1,7 +1,8 @@
 import { triangles } from '../world/shell.ts'
 import { Batch, Mat } from './batch.ts'
 import { type Paving, type World, type Lake, type Zone, pavingLifts } from '../world/data.ts'
-import { clamp, contains } from '../world/geo.ts'
+import { clamp, closest, contains, type Ring } from '../world/geo.ts'
+import uphill from '../world/topo-plan.json' with {type:'json'}
 
 export { triangles }
 
@@ -84,14 +85,32 @@ export function mountains(b:Batch,w:World) {
 
 const materials = [Mat.Asphalt,Mat.Paver,Mat.Earth,Mat.Paver,Mat.Cycle,Mat.Runway,Mat.Plaster]
 const pigments = [0x585758,0xb7afa3,0xa77150,0xb9ae98,0xa94b39,0x53545a,0xbcbab0]
-export function pavement(b:Batch,w:World,chunk:Paving) {
+const singleTrack=uphill.flat()
+// Signed cross-track distance and half-width, interpolated over the very
+// same cut triangles. GLB exports keep ordinary planar UVs for baked clay.
+function crossTrack(w:World,x:number,z:number){
+  let lateral=0,radius=0,best=Infinity
+  const consider=(p:Ring,r:number)=>{
+    const k=closest(x,z,p)
+    if(k.distance>=best||k.distance>r+1)return
+    lateral=k.dx*(z-k.z)-k.dz*(x-k.x)
+    radius=r;best=k.distance
+  }
+  for(const r of w.streets.near(x,z))if(r.kind===4)consider(r.xy,r.width/2)
+  if(x>4016&&x<4227&&z>-676&&z< -196)consider(singleTrack,.91)
+  return {lateral,radius}
+}
+export function pavement(b:Batch,w:World,chunk:Paving,tracks=false) {
   const {x,z,coords,indices,kind}=chunk
   const track=kind===3&&x+256>=-2450&&x<=-2019&&z+256>=320&&z<=950
   const color=track?0xd0b396:pigments[kind],mat=track?Mat.Slab:materials[kind]
   const base=b.count,wall=kind===6
   for(let i=0;i<coords.length;i+=2){
     const px=x+coords[i]/100,pz=z+coords[i+1]/100,y=w.terrain.y(px,pz)
-    b.point(px,y+pavingLifts[kind],pz,color,mat,px,pz)
+    if(tracks&&kind===2){
+      const {lateral,radius}=crossTrack(w,px,pz)
+      b.point(px,y+pavingLifts[kind],pz,color,Mat.Track,lateral,radius)
+    }else b.point(px,y+pavingLifts[kind],pz,color,mat,px,pz)
     if(wall)b.point(px,y+.001,pz,0x898577,mat,px,pz)
   }
   if(wall) {

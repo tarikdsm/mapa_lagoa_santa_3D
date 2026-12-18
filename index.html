@@ -93,8 +93,17 @@
             <label class="ride-pick"><select id="ride" aria-label="Escolha um passeio"></select><i data-icon="down" data-size="16"></i></label>
             <span id="road-distance"></span><button data-act="stop" aria-label="Encerrar passeio" title="Sair do passeio (Esc)"><i data-icon="cross" data-size="17"></i></button>
           </div>
+          <div id="trail-stats" class="row" hidden>
+            <label class="ride-pick"><select id="trail-stage" aria-label="Ir para uma etapa da trilha"></select><i data-icon="down" data-size="15"></i></label>
+            <span id="height-now" title="Altitude estimada do terreno"></span>
+            <span id="rise" title="Subida acumulada no percurso inteiro"></span>
+          </div>
           <div class="row"><button data-act="pause" id="pause" aria-label="Pausar ou continuar"><i data-icon="pause"></i></button>
-            <input type="range" id="seek" aria-label="Posição no passeio" min="0" max="1000" step="1"><button data-act="speed" id="speed">1×</button>
+            <div id="ride-progress">
+              <div id="trail-chart" aria-hidden="true"></div>
+              <input type="range" id="seek" aria-label="Posição no passeio" min="0" max="1000" step="1">
+            </div>
+            <button data-act="speed" id="speed" title="Alterar velocidade">1×</button>
           </div>
         </div>
       </div>

@@ -216,7 +216,7 @@ test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto perm
     nav.startRide(ride.id)
     assert.equal(nav.tourPosition,0)
     assert.ok(itinerary.some(p=>p.key===ride.walk!.site))
-    assert.ok(ride.length>=10&&ride.length<500)
+    assert.ok(ride.length>=10&&(ride.id==='topo'?ride.length<3700:ride.length<500))
     const {level}=ride.walk!
     // 5 mm spacing catches seams at portals and between curved treads that a
     // character advancing in 10 cm increments can skip altogether.
@@ -243,7 +243,8 @@ test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto perm
     assert.ok(Math.abs(nav.yaw-angle)<.015)
     nav.seek(0)
     let t=0
-    while(t++<4800&&!nav.finished){
+    const maxTime=240+ride.length/ride.walk!.pace
+    while(t++<maxTime/.05&&!nav.finished){
       const prev=nav.eye.clone(),a=nav.yaw,p=nav.pitch
       nav.tour(.05)
       assert.ok(nav.eye.distanceTo(prev)<.219,ride.id)
@@ -267,6 +268,62 @@ test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto perm
     assert.ok(nav.camera.quaternion.angleTo(orientation)<1e-6,ride.id)
     assert.equal(nav.camera.fov,fov)
   }
+})
+
+test('Topo do Mundo liga as duas estradas pela encosta e permite retomar cada etapa no perfil',()=>{
+  const nav=new Observer(w)
+  nav.startRide('topo')
+  const {path,distance,length,stages}=nav.ride
+  assert.equal(stages?.length,8)
+  assert.ok(Math.abs(length-3681.038)<12)
+  const profile=section(w,distance.map((_,i)=>({x:path[2*i],z:path[2*i+1]})))
+  assert.ok(profile.total>3685&&profile.total<3695)
+  assert.ok(profile.ascent>160&&profile.ascent<174)
+  assert.ok(profile.descent>118&&profile.descent<131)
+  assert.ok(profile.peak<32)
+  assert.ok(Math.abs(Math.max(...profile.samples.map(p=>p.h))-954)<1)
+  for(let d=0;d<=length;d+=.18){
+    const {x,z}=along(path,distance,d)
+    const kind=survey.pavingAt(x,z)
+    assert.ok(kind===0||kind===2,'Piso da trilha a '+d.toFixed(2)+' m')
+  }
+  const fork=along(path,distance,stages![3].at)
+  assert.ok(Math.hypot(path.at(-2)!-fork.x,path.at(-1)!-fork.z)<12)
+  nav.paused=true
+  for(const [i,mark] of stages!.entries()){
+    nav.spin(1.23,.54)
+    nav.seekStage(i)
+    assert.equal(nav.tourPosition,mark.at)
+    assert.ok(nav.paused&&survey.canStand(nav.eye.x,nav.eye.z))
+    if(i===4)assert.ok(Math.abs(nav.bearing-269)<2.1)
+  }
+  nav.speed=nav.maxSpeed
+  assert.equal(nav.speed,16)
+  const link=loadLocation(new URL(shareLocation(nav,14.91)).searchParams,w)
+  assert.ok(link.ride==='topo'&&link.paused&&link.speed===16)
+  nav.seek(0);nav.togglePause()
+  for(let i=0;i<144*20&&!nav.finished;i++)nav.tour(.05)
+  assert.ok(nav.finished&&nav.paused)
+  nav.startRide('crista')
+  assert.equal(nav.speed,4)
+  assert.equal(nav.ride.stages?.length,4)
+  assert.equal(survey.landmark(4275.626,-171.938)?.key,'topo')
+  assert.equal(survey.canStand(4275.626,-171.938),false)
+})
+
+test('o corte da estrada LGT-305 reduz a queda lateral e mantém a descida da serra',()=>{
+  const east=w.roads.find(p=>p.id===182612611)!
+  assert.equal(east.width,7.8)
+  const cross:number[]=[]
+  for(let d=0;d<east.length;d+=2.4){
+    cross.push(Math.abs(streetGrade(w,east,d).crossfall))
+  }
+  cross.sort((a,b)=>a-b)
+  assert.ok(cross[Math.floor(cross.length*.5)]<5)
+  assert.ok(cross[Math.floor(cross.length*.95)]<9)
+  assert.ok(cross.at(-1)!<18)
+  const start=along(east.xy,east.distance,0),ridge=along(east.xy,east.distance,554)
+  assert.ok(w.floor(ridge.x,ridge.z)-w.floor(start.x,start.z)>14)
 })
 
 test('orla completa sem trechos submersos, circuito fechado e passeio contínuo',()=>{

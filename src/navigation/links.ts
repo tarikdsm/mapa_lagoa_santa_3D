@@ -33,7 +33,7 @@ export function loadLocation(p:URLSearchParams,w:World){
   const photo=decimal(p,'foto',1,w.panoramas.length)
   return {view,fair:p.get('feira')!=='0',photo:photo===undefined?undefined:Math.round(photo)-1,
     compare:p.get('comparar')==='1',tour:mode==='passeio'||p.has('trilha'),ride:p.get('trilha')??'central',paused:p.get('pausa')==='1',
-    along:decimal(p,'trecho',0,100000),speed:decimal(p,'velocidade',.5,4),
+    along:decimal(p,'trecho',0,100000),speed:decimal(p,'velocidade',.5,16),
     hour:decimal(p,'hora',5,21),satellite:p.get('satelite')==='1',contours:p.get('curvas')==='1',yaw,pitch,fov}
 }
 

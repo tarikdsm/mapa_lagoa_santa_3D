@@ -14,7 +14,7 @@ export function walkTracks(w:World){
     const eyes:number[]=[],rotations:number[]=[],metres:number[]=[],floors:number[]=[]
     nav.startRide(id)
     for(let i=0;;i++){
-      if(i>fps*600)throw Error('Caminhada não terminou em '+id)
+      if(i>fps*(600+length/walk!.pace))throw Error('Caminhada não terminou em '+id)
       if(i)nav.tour(1/fps)
       if(nav.finished)nav.seek(length)
       const {x,y,z}=nav.eye,q=nav.camera.quaternion.toArray(),j=rotations.length
@@ -29,7 +29,7 @@ export function walkTracks(w:World){
     const frames=metres.length
     const info={id,name,key,level,camera:walkCamera,clip:'LS_'+id,fps,frames,
       seconds:(frames-1)/fps,length,fov:nav.camera.fov,link:site+'?trilha='+id,
-      start:eyes.slice(0,3),end:eyes.slice(-3)}
+      start:eyes.slice(0,3),end:eyes.slice(-3),stages:ride.stages}
     return {info,path,eyes,rotations,metres,floors}
   })
 }

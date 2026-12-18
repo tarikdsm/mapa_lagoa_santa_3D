@@ -444,6 +444,11 @@ test('Perpétuo Socorro liga a rua, as três entradas da torre e os dois braços
   route(path,.21)
   route([...path].reverse(),.21)
   assert.ok(s.floor(path[4][0],path[4][2])-s.floor(street[0],street[2])>1.95)
+  for(const u of [-1.17,0,1.17]){
+    const strip=[5,-3.32].map(t=>socorroPoint(...gatePoint(u,t)))
+    route(strip,.206)
+    route(strip.reverse(),.206)
+  }
   for(const k of [-1,1]){
     const side=[[k*3.72,-1.78],[0,-1.78],[0,-10.416],[k*6.441,-10.416]]
       .map(([u,t])=>socorroPoint(u,t))

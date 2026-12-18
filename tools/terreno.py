@@ -9,6 +9,7 @@ from PIL import Image
 from geo import CACHE, OUT, W, D, E, N, HW, HD, ZERO, STEP, TO_GPS, binary
 from regularizar import carriageways, corridor, banks, seal_water
 from vias import RUNWAY
+from pavimento import topo_axis
 from patrimonio import praca_lund, praca_felipe, mercadao, estadio, ninho, rodoviaria
 
 # The outer hills only provide a horizon. The playable cutout has its own eight-metre grid.
@@ -45,7 +46,7 @@ def relief(lakes, features):
     y = ndi.gaussian_filter(y, sigma=1.15, mode='nearest')
     natural = y.copy()
     bank_distance = np.full(y.shape,np.inf)
-    carriageways(y, features['roads'])
+    carriageways(y, features['roads'], topo_axis())
     for r in features['roads']:
         if r[1] == RUNWAY:
             corridor(y,x,z,r[6],18,43,57,False)
@@ -104,8 +105,11 @@ def orbital_rgb(samples):
 def textures(samples):
     rgb = orbital_rgb(samples)
     Image.fromarray(rgb.astype('uint8')).save(OUT/'cbers.webp', quality=83, method=4)
-    with rio.open(CACHE/'inpe-far.tif') as src:
-        outside = stretch(src.read())
+    with rio.open(CACHE/'inpe-regional.tif') as src:
+        # Register to the same +3.00 E, +6.35 N sampling offset as orbital_rgb.
+        # Pixel rows increase southwards. The origin of the map stays fixed.
+        assert src.crs.to_epsg()==32723 and src.shape==(2800,2800)
+        outside = stretch(ndi.shift(src.read(),(0,6.35/8,-3/8),order=1,mode='nearest'))
         outside = np.moveaxis(outside*207,0,2)+np.array([14,25,8],dtype='f4')
         Image.fromarray(outside.astype('uint8')).save(OUT/'horizonte.webp',quality=87,method=4)
     return rgb

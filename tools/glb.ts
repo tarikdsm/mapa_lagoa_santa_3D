@@ -24,6 +24,7 @@ const specs:Record<number,Spec>={
   [Mat.Asphalt]:{name:'Asfalto',image:'asphalt_02',repeat:[5.4,5.4],gain:1.09},
   [Mat.Paver]:{name:'Calçada',image:'concrete_pavers',repeat:[2.95,2.95],gain:1.09},
   [Mat.Earth]:{name:'Terra batida',image:'cracked_red_ground',repeat:[5.22,5.22],gain:1.13},
+  [Mat.Gravel]:{name:'Cascalho',rough:.94},
   [Mat.Cycle]:{name:'Ciclovia',image:'asphalt_02',repeat:[3,3],gain:1.12},
   [Mat.Stripe]:{name:'Sinalização horizontal'},
   [Mat.MirrorGlass]:{name:'Pele de vidro',rough:.128,metal:.46,gain:1.168},

@@ -188,7 +188,7 @@ export class LagoaSanta {
       for(const b of buildings)house(a,b)
       const houses=this.compile(a,'Edificações'+id)
       const p=new Batch()
-      for(const chunk of paving)if(chunk.kind!==6)pavement(p,w,chunk)
+      for(const chunk of paving)if(chunk.kind!==6)pavement(p,w,chunk,true)
       for(const zone of zones)leisure(p,w,zone)
       const roads=this.compile(p,'Vias'+id)
       const forest=canopy.length?this.append(grove(w,canopy),this.foliage,'Vegetação'+id):null

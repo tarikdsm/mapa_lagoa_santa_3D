@@ -259,7 +259,8 @@ try{
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
       ['floriano',360,800],['estadio',393,852],['areiao',375,812],['peteca',390,800],
-      ['ninho',390,868],['rodoviaria',360,800],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['ninho',390,868],['rodoviaria',360,800],['topo',320,668],['crista',1186,725],
+      ['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -273,6 +274,16 @@ try{
       assert.equal(b.gl,0)
       assert.equal(b.paused,true)
       if(b.onFoot)assert.ok(Math.abs(b.altitude-1.72)<.13)
+      const stage=page.locator('#trail-stage')
+      if(id==='topo'||id==='crista'){
+        await stage.selectOption({label:id==='topo'?'Vista da lagoa':'Bicicleta na crista'})
+        await page.waitForFunction(()=>window.lsTest.nav.tourPosition>120)
+        const step=await status()
+        assert.ok(Math.abs(step.progress-(id==='topo'?2390.57:157.63))<.1&&step.paused)
+        assert.ok(await stage.evaluate(s=>s.getBoundingClientRect().width<300))
+        assert.ok(await page.locator('#trail-chart').isVisible())
+        assert.equal(await page.locator('#rise').textContent(),id==='topo'?'↑ 168 m':'↑ 14 m')
+      }else assert.ok(!await stage.isVisible())
       if(id==='estadio'){
         await page.locator('#seek').evaluate(r=>{r.value='1000';r.dispatchEvent(new Event('input'))})
         await page.waitForFunction(()=>document.querySelector('#where')?.textContent==='Estádio Dr. Lindouro Avelar')

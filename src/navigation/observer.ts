@@ -20,6 +20,7 @@ export class Observer {
   ride:Ride
   get track(){return this.ride.distance}
   get length(){return this.ride.length}
+  get maxSpeed(){return this.ride.onFoot&&this.length>=1000?16:4}
   private rideYaw=0
   private ridePitch=0
   private jumpSpeed=0
@@ -190,6 +191,7 @@ export class Observer {
     this.complete()
     const {x,z}=at??this.looking
     this.ride=this.rides.find(q=>q.id===id)??this.rides[0]
+    this.speed=Math.min(this.speed,this.maxSpeed)
     const k=closest(x,z,this.ride.path)
     this.tourPosition=this.ride.walk?0:k.distance<(this.ride.onFoot?48:265)?k.at:this.ride.start
     this.rideYaw=0;this.ridePitch=0
@@ -212,6 +214,12 @@ export class Observer {
     this.tourPosition=this.ride.walk?clamp(metres,0,this.length):wrap(metres,this.length)
     if(this.finished){this.tourPosition=this.length;this.paused=true}
     this.tour(0,true)
+  }
+  seekStage(i:number){
+    const mark=this.ride.stages?.[i]
+    if(!mark)return
+    this.rideYaw=this.ridePitch=0
+    this.seek(mark.at)
   }
   tour(dt:number,snap=false){
     const {walk,onFoot:foot}=this.ride

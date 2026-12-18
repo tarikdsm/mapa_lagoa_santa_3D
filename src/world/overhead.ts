@@ -39,7 +39,7 @@ function bins({positions:p,indices:t,surface:m}:Packed){
   const out=new Spatial<number>(2)
   for(let i=0;i<t.length;i+=3){
     const mat=m[t[i]*4+3]
-    if(mat===Mat.Shoot||mat===Mat.Leaves||mat===Mat.Palm||mat===Mat.Fountain||mat===Mat.Net)continue
+    if(mat===Mat.Shoot||mat===Mat.Leaves||mat===Mat.Palm||mat===Mat.Fountain||mat===Mat.Net||mat===Mat.Gravel)continue
     const a=t[i]*3,b=t[i+1]*3,c=t[i+2]*3
     const det=(p[b]-p[a])*(p[c+2]-p[a+2])-(p[c]-p[a])*(p[b+2]-p[a+2])
     if(Math.abs(det)<1e-10)continue

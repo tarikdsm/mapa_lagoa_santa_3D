@@ -126,6 +126,8 @@ renderer.render(scene, walker) // A cena deve conter gltf.scene e as luzes.
 
 O catálogo `walks` de `GLB/cena.json` relaciona cada `clip` ao identificador de percurso `id`, ao marco `key`, ao nível `level` e ao link público. A lista `cameras` mantém as vistas fixas. A câmera móvel aparece em separado nos clipes.
 
+Os dois percursos da encosta leste, `topo` e `crista`, incluem `stages` em `circuits(world)` e no catálogo dos clipes. Cada etapa fornece o nome em `label` e a distância em planta desde o início em `at`, em metros. Para retomar uma etapa no jogo, use `observer.startRide('topo')` e `observer.seekStage(4)`. Para reproduzir a mesma tomada em GLB, localize a posição em `metres` e divida o índice por `fps`. A câmera reduz a velocidade em curvas. A distância percorrida em metros não varia de forma linear com o tempo.
+
 ### Reaproveitar os trajetos e as cotas
 
 A camada `caminhadas` do GeoPackage e `caminhadas.geojson` guardam as linhas horizontais e as cotas mínima e máxima do piso. Incluem interiores e propriedades privadas reconstruídos para a cena. São trajetos virtuais.

@@ -124,8 +124,8 @@ def osm():
 if __name__ == "__main__":
     steps = {'heights': heights, 'trees': trees, 'buildings': buildings,
              'sat': lambda: crop_cog(INPE, 'inpe.tif', [1, 2, 3]), 'nir': multispectral,
-             'sat-far': lambda: crop_cog(INPE, 'inpe-far.tif', [1, 2, 3],
-                                          (605248,7816512,627648,7838912), factor=8),
+             'sat-far': lambda: crop_cog(INPE, 'inpe-regional.tif', [1, 2, 3],
+                                          (605248,7816512,627648,7838912), factor=4),
              'dem': lambda: fetch(DEM, 'dem.tif'), 'osm': osm,
              'dtm': lambda: crop_cog(GEDTM, 'gedtm.tif', [1], (604900,7816000,628000,7839400))}
     for key in sys.argv[1:] or steps:

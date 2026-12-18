@@ -119,17 +119,23 @@ export class Grass {
     for(let k=0;k<256;k++){
       const x=i*8+((k%16)+rng())*.5,z=j*8+((k>>4)+rng())*.5
       const type=w.cover!.at(x,z)
-      if(!type||type.vegetation<.31||type.paving>.4||plannedGarden(x,z))continue
+      if(!type||type.paving>.4||plannedGarden(x,z))continue
+      // Unmown, pale grass along the high ridge east of the urban area.
+      // Fade with elevation and ground cover so the transition is gradual.
+      const ridge=x>2350?clamp((w.terrain.y(x,z)-99)/48,0,1)*clamp((x-2350)/451,0,1):0
+      const pasture=ridge*clamp((type.vegetation-.115)*4.6,0,1)
+      if(type.vegetation+.28*pasture<.31)continue
       const patch=.5+.26*Math.sin(x*1.37+z*.72)+.24*Math.cos(z*2.31-x*.91)
-      if(rng()>(type.vegetation-.28)*(.6+patch*1.24))continue
+      if(rng()>(type.vegetation-.28+.64*pasture)*(.6+patch*1.24))continue
       // Clear the span of the clump as well as its centre at kerbs and paths.
       if(blocked(x,z)||blocked(x-.34,z-.34)||blocked(x+.34,z-.34)||
          blocked(x-.34,z+.34)||blocked(x+.34,z+.34))continue
       const y=w.terrain.y(x,z)
       const dx=(w.terrain.y(x+.15,z)-w.terrain.y(x-.15,z))/.3
       const dz=(w.terrain.y(x,z+.15)-w.terrain.y(x,z-.15))/.3
-      const dry=clamp(.072+1.12*type.earth+.36*rng()-.27*patch,0,1)
-      stems.push(x,y,z,.39+.57*rng()+.47*patch,rng()*6.283,dry,dx,dz)
+      const dry=clamp(.072+1.12*type.earth+.36*rng()-.27*patch+.46*pasture,0,1)
+      const height=(.39+.57*rng()+.47*patch)*(1.+1.18*pasture)
+      stems.push(x,y,z,height,rng()*6.283,dry,dx,dz)
     }
     const result=Float32Array.from(stems)
     this.patches.set(key,result)

@@ -48,8 +48,17 @@ export function forecourt(b:Site,f:Frame){
     wall(b,f,perimeter[j],perimeter[(j+1)%perimeter.length],j>=3&&j<perimeter.length-1)
   }
   const g=relative(f,gateS,0,gateT,.5)
-  // The sidewalk slopes across the threshold. The ten treads are level.
-  b.paving(g,0,1.376,3.628,2.803,.156,stone,Mat.Paver,.362)
+  // Fan the crossfall of the sidewalk into a level start to the ten treads.
+  // Every strip meets the same landing, including the low end near the post.
+  const edge=(s:number,street:boolean)=>{
+    const p=g.at(s,-2.207,street?2.777:-.025)
+    if(street)p[1]=b.w.terrain.y(p[0],p[2])+.163
+    return p
+  }
+  for(let i=0;i<12;i++){
+    const s=(i-6)*3.628/12,r=(i-5)*3.628/12
+    b.deck(edge(s,false),edge(r,false),edge(r,true),edge(s,true),stone,Mat.Paver,3.628/12,2.802,s,0)
+  }
   for(let j=0;j<10;j++){
     const top=lawn+.045-.175*j
     g.box(0,top-.127,-inner+(.5+j)*.295,3.47,.253,.301,stone,Mat.Stone)

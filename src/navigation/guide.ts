@@ -204,6 +204,13 @@ export const guide:Record<string,Chapter>={
     access:'Pátio, escada e cabine no mapa',
     source:'https://mapacultural.lagoasanta.mg.gov.br/espaco/38/'
   },
+  topo:{
+    name:'Topo do Mundo',area:'Encosta leste · LGT-025',stops:['topo','carlosdias','lgt025','bifurcacao','encosta','crista','bicicleta','lgt305'],
+    summary:'Da Rua Carlos Dias Ribeiro, siga pela LGT-025 e vire à direita na trilha estreita. Olhe para oeste na subida. A Lagoa Central aparece por trás do morro. A volta pela LGT-305 termina na bifurcação.',
+    description:'A trilha municipal tem 3,681 km. No modelo são 3,67 km em planta e 168 m de subida acumulada. O caminho estreito na encosta é aproximado. A bicicleta é um detalhe de cena. Escolha uma etapa no perfil para ir direto à vista da lagoa.',
+    access:'Percurso virtual · acesso real não verificado',
+    source:'https://geo.lagoasanta.mg.gov.br/server/rest/services/Hosted/Trajetos_Turismo/FeatureServer/0'
+  },
   iate:{
     name:'Iate Clube e píer do Joá',area:'Orla leste',stops:['iate','pier'],
     summary:'Atravesse o pórtico azul e siga a alameda de palmeiras até a ponta do píer.',

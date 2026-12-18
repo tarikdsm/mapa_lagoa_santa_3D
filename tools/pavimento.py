@@ -151,9 +151,37 @@ def rodoviaria():
             deck.buffer(.016, join_style='mitre'))
 
 
+def topo_axis():
+    """Estimated single track between LGT-025 and the ridge. Match the
+    camera's quadratic bends. Keep it separate from the OSM street network."""
+    source=Path(__file__).resolve().parents[1]/'src/world/topo-plan.json'
+    coords=np.array(json.loads(source.read_text(encoding='utf-8')))
+    centres=[coords[0]]
+    for a,b,c in zip(coords,coords[1:],coords[2:]):
+        u,v=np.linalg.norm(a-b),np.linalg.norm(c-b)
+        r=min(5.5,.364*min(u,v))
+        for t in np.linspace(0,1,9):
+            centres.append(b+(a-b)*(1-t)**2*r/u+(c-b)*t*t*r/v)
+    centres.append(coords[-1])
+    return sh.LineString(centres)
+
+
+def topo_do_mundo():
+    line=topo_axis()
+    q=np.arange(0,line.length,1.55)
+    q=np.append(q,line.length)
+    p=sh.get_coordinates(sh.line_interpolate_point(line,q))
+    d=np.gradient(p,axis=0)
+    n=d[:,::-1]*[-1,1]/np.linalg.norm(d,axis=1)[:,None]
+    def edge(phase):
+        w=.895+.102*np.cos(.097*q)+.069*np.sin(q*.41+phase)+.049*np.cos(q*1.3+phase)
+        return n*w[:,None]
+    return sh.Polygon(np.vstack([p+edge(.6),(p-edge(2.1))[::-1]]))
+
+
 def build(roads, masks, lakes, olhos):
     path=sh.LineString(np.asarray(olhos).reshape(-1,2)/10).buffer(1.173,quad_segs=5)
-    material, shapes = [3], [path]
+    material, shapes = [3,2], [path,topo_do_mundo()]
     for r, outline in zip(roads,masks):
         _,kind,width,_,flags,_,_=r
         if kind<=ACCESS:

@@ -11,6 +11,7 @@ import { itinerary, nearestStop, stopIndex } from '../navigation/itinerary.ts'
 import { Screening } from './screening.ts'
 import { Visits } from './visits.ts'
 import { Atlas } from './atlas.ts'
+import { Elevation } from './elevation.ts'
 import { icon } from './icons.ts'
 import { Inspector, esc, heading, num, button } from './inspect.ts'
 import { controls, credits, photoLink } from './help.ts'
@@ -43,6 +44,7 @@ export class Explorer {
   readonly index:Index
   readonly atlas:Atlas
   readonly inspector:Inspector
+  readonly elevation:Elevation
   readonly visits:Visits
   readonly movie:Screening
   readonly input:Input
@@ -64,6 +66,7 @@ export class Explorer {
     this.quality=initial
     this.world=city.world
     const w=this.world,nav=this.nav=new Observer(w)
+    this.elevation=new Elevation(nav,el('tour'))
     this.index=new Index(w)
     this.visits=new Visits(el('visit'),nav,this.reduced,key=>this.prepareVisit(key))
     this.movie=new Screening(el('cinema'),nav,t=>this.setHour(t))
@@ -127,7 +130,7 @@ export class Explorer {
         this.ride(state.ride)
         nav.paused=state.paused
         nav.seek(state.along??nav.tourPosition)
-        if(state.speed!==undefined&&[.5,1,2,4].includes(state.speed))nav.speed=state.speed
+        if(state.speed!==undefined&&[.5,1,2,4,8,16].includes(state.speed))nav.speed=Math.min(state.speed,nav.maxSpeed)
         nav.tour(0,true)
       }
       const yaw=((state.yaw??nav.bearing)-nav.bearing+540)%360-180
@@ -524,7 +527,7 @@ export class Explorer {
         break
       case 'pause':nav.togglePause();break
       case 'stop':nav.leaveRide();break
-      case 'speed':nav.speed=nav.speed>=4?.5:nav.speed*2;break
+      case 'speed':nav.speed=nav.speed>=nav.maxSpeed?.5:nav.speed*2;break
       case 'photo':void this.photo(0);break
       case 'next-photo':void this.photo(nav.photoIndex+1);break
       case 'prev-photo':void this.photo(nav.photoIndex-1);break
@@ -573,6 +576,7 @@ export class Explorer {
     el('gps').textContent=lat.toFixed(5)+', '+lon.toFixed(5)+' · '+num(nav.altitude,0)+' m'
     el('gps').title='Latitude e longitude do ponto central · altura da câmera sobre o solo'
     if(nav.mode==='tour'){
+      this.elevation.update()
       el('pause').innerHTML=icon(nav.paused?'tour':'pause',19)
       el('speed').textContent=String(nav.speed).replace('.',',')+'×'
       const select=el<HTMLSelectElement>('ride')
@@ -580,7 +584,7 @@ export class Explorer {
       const label=nav.finished?'Recomeçar a caminhada':nav.paused?'Continuar o passeio':'Pausar o passeio'
       el('pause').title=label
       el('pause').setAttribute('aria-label',label)
-      el('road-distance').textContent=nav.ride.walk?num(nav.tourPosition,1)+' / '+num(nav.length,1)+' m':
+      el('road-distance').textContent=nav.ride.walk&&nav.length<1000?num(nav.tourPosition,1)+' / '+num(nav.length,1)+' m':
         num(nav.tourPosition/1000,2)+' / '+num(nav.length/1000,2)+' km'
       el<HTMLInputElement>('seek').value=String(Math.round(1000*nav.tourPosition/nav.length))
     }

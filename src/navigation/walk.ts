@@ -66,7 +66,11 @@ export function trail(id:string,name:string,locate:Locator,stops:Station[],
 
 function viewAt({gaze}:Walk,s:number){
   let i=1
-  while(i<gaze.length-1&&gaze[i].at<s)i++
+  for(let hi=gaze.length-1;i<hi;){
+    const m=(i+hi)>>1
+    if(gaze[m].at<s)i=m+1
+    else hi=m
+  }
   const a=gaze[i-1],b=gaze[i],d=b.at-a.at,t=clamp((s-a.at)/d,0,1)
   const h=t*t*(3-2*t),u=t*(t-1)*(t-1)*d,v=t*t*(t-1)*d
   const yaw=a.yaw+(b.yaw-a.yaw)*h+u*a.dy+v*b.dy

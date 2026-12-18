@@ -150,6 +150,17 @@ void main(){
     }
   }else if(m==2.){
     c=texture2D(uOuter,vUv).rgb;
+    // Reintroduce small-scale variation on the hills outside the playable
+    // cut. At the seam, sample the last strip of the city soil texture.
+    vec2 outer=max(abs(p)-uSize*.5,vec2(0.));
+    float blend=smoothstep(.0,48.,length(outer));
+    vec2 landUv=clamp(vec2(p.x,-p.y)/uSize+.5,vec2(0.),vec2(1.));
+    c=mix(texture2D(uSoil,landUv).rgb*1.04,c,blend);
+    if(dist<3200.){
+      float mottled=.33*noise(p*.82)+.44*noise(p*.25)+.23*noise(p*.042)-.5;
+      float green=smoothstep(-.045,.073,c.g-c.r);
+      c*=1.+(.25+.27*green)*mottled*(1.-smoothstep(860.,3200.,dist));
+    }
     n.y=abs(n.y);
   }else if(m>=3.&&m<=5.){
     c=windows(c,m,eye,n,glow);
@@ -189,6 +200,26 @@ void main(){
     c*=.966+.081*noise(p*.295);
   }else if(m==11.){
     c*=.28+2.47*lum(tile(p/5.22,10.));
+  }else if(m==54.){
+    // A narrow single track is worn down the middle. The wider country
+    // roads have paired wheel paths, coarse shoulders and exposed gravel.
+    vec2 q=mat2(.912,.410,-.410,.912)*p;
+    float grit=lum(tile(q*1.78,10.))-.307;
+    float clay=lum(tile(p*.231,10.))-.306;
+    float stone=lum(tile(p.yx*1.655,1.));
+    float fleck=noise(p*.329)*.43+noise(q*.08)*.57-.5;
+    float d=abs(vUv.x+.42*fleck+.36*clay);
+    float paired=smoothstep(1.15,1.61,vUv.y);
+    float lane=mix(.0,.79+.18*fleck,paired);
+    float verge=smoothstep(.58,1.03,d/max(.78,vUv.y)-.19*fleck-1.1*grit);
+    float wear=1.-smoothstep(.09,.56+abs(fleck)*.52,abs(d-lane)-.46*grit);
+    vec3 sand=mix(vec3(.565,.354,.203),vec3(.778,.57,.382),sat(.41+fleck*1.27+wear*.44));
+    vec3 weed=mix(vec3(.472,.411,.195),vec3(.38,.42,.172),noise(q*.62));
+    c=mix(sand,weed,verge*.68);
+    float speck=(stone-.34)*(1.-.71*wear);
+    c*=clamp(.952+3.46*clay+4.3*grit+1.47*speck+.157*fleck,.49,1.55);
+    c*=1.-.158*uStorm;
+    gloss=.017+.18*wear*uStorm;
   }else if(m==12.||m==13.){
     c*=.608+1.08*lum(tile(p/2.59,0.));
   }else if(m==14.||m==30.){

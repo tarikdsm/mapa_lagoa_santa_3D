@@ -139,6 +139,14 @@ export const featured:Place[]=[
   {id:'onibus',name:'Dentro do ônibus',topic:'Rodoviária · Corredor entre as poltronas',aliases:['ônibus 6002','linha 6002 lapinha','ônibus lagoa viva'],view:{mode:'walk',x:-1033.801,z:-1468.177,yaw:-8.395,pitch:-9,distance:1.72,fov:69}},
   {id:'motorista',name:'Posto do motorista',topic:'Rodoviária · Volante e para-brisa',view:{mode:'walk',x:-1033.888,z:-1468.558,yaw:138.605,pitch:-31,distance:1.72,fov:70}},
   {id:'terminalalto',name:'Pátio da rodoviária',topic:'Rua Aquiles de Lisboa · Vista aérea',view:{mode:'fly',x:-1027.415,z:-1433.993,yaw:-14.395,pitch:-47,distance:63,fov:50}},
+  {id:'topo',name:'Topo do Mundo',topic:'Vista da Lagoa Central · Encosta leste',aliases:['trilha topo do mundo','mirante','lagoinha de fora'],view:{mode:'walk',x:4180.8,z:-388.2,yaw:-91,pitch:-4.5,distance:1.72,fov:25}},
+  {id:'carlosdias',name:'Rua Carlos Dias Ribeiro',topic:'Início da trilha do Topo do Mundo',view:{mode:'walk',x:2130.4,z:-402.59,yaw:110,pitch:-2,distance:1.72,fov:59}},
+  {id:'lgt025',name:'LGT-025',topic:'Estrada de terra · Topo do Mundo',view:{mode:'walk',x:3127.6,z:-352.5,yaw:69,pitch:-1,distance:1.72,fov:53}},
+  {id:'bifurcacao',name:'Bifurcação da trilha',topic:'Entrada na encosta · Traçado estimado',view:{mode:'walk',x:4024,z:-663.6,yaw:84,pitch:-3,distance:1.72,fov:60}},
+  {id:'encosta',name:'Subida pela encosta',topic:'Trilha estreita · Traçado estimado',view:{mode:'walk',x:4109.3,z:-495.6,yaw:146,pitch:7.2,distance:1.72,fov:63}},
+  {id:'crista',name:'Crista do Topo do Mundo',topic:'Curva do caminho · Cerca de 954 m',view:{mode:'walk',x:4259.7,z:-180.6,yaw:-91,pitch:-4,distance:1.72,fov:38}},
+  {id:'bicicleta',name:'Bicicleta na crista',topic:'Topo do Mundo · Cena de cicloturismo',aliases:['bike','mtb','mountain bike'],view:{mode:'walk',x:4279.3,z:-174.5,yaw:-129,pitch:-12,distance:1.72,fov:36}},
+  {id:'lgt305',name:'LGT-305',topic:'Volta para a bifurcação',view:{mode:'walk',x:4372.9,z:-522.1,yaw:-98,pitch:-4,distance:1.72,fov:52}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){
