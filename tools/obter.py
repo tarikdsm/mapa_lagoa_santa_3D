@@ -26,6 +26,10 @@ WPM = ('https://data.inpe.br/bdc/data/CB4A-WPM-L4-DN/2026_07/CBERS_4A_WPM_RAW_20
 CHM = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/'
 OB = 'https://storage.googleapis.com/open-buildings-temporal-data/v1/'
 STAC = 'https://stac.overturemaps.org/2026-12-16.0/buildings/building/'
+STAC_PLACES = 'https://stac.overturemaps.org/2026-12-16.0/places/place/'
+ANP = ('https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/'
+       'arquivos-dados-cadastrais-dos-revendedores-varejistas-de-combustiveis-automotivos/'
+       'dados-cadastrais-revendedores-varejistas-combustiveis-automoveis.csv')
 # Margin for reprojection, matching and lighting. All corners are in WGS 84 / UTM 23S.
 ENVELOPE = (611600, 7824600, 621300, 7830800)
 
@@ -96,20 +100,32 @@ def trees():
                  (-43.945, -19.671, -43.835, -19.600), "EPSG:4326")
 
 
-def buildings():
-    path = CACHE / 'buildings-raw.parquet'
+def overture(item_url, metadata, output):
+    path = CACHE / output
     if path.exists():
         return
-    item = json.loads(fetch(STAC + '00088/00088.json', 'ov88.json').read_bytes())
+    item = json.loads(fetch(item_url, metadata).read_bytes())
+    west, south, east, north = item['bbox']
+    if not (west < -43.96 and east > -43.84 and south < -19.70 and north > -19.59):
+        raise ValueError('Confira o recorte da partição da Overture.')
     db = duckdb.connect()
     db.execute("INSTALL httpfs; LOAD httpfs; INSTALL spatial; LOAD spatial;")
     url = item['assets']['aws']['href']
     assert url.startswith("https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/") and "'" not in url
     db.execute(f"""COPY (SELECT * FROM read_parquet('{url}')
                      WHERE bbox.xmin<-43.84 AND bbox.xmax>-43.96 AND bbox.ymin<-19.59 AND bbox.ymax>-19.70)
-                     TO '.cache/buildings-raw.tmp' (FORMAT PARQUET,COMPRESSION ZSTD)""")
+                     TO '{path.with_suffix(".tmp").as_posix()}' (FORMAT PARQUET,COMPRESSION ZSTD)""")
     db.close()
     path.with_suffix('.tmp').replace(path)
+
+
+def buildings():
+    overture(STAC + '00088/00088.json', 'ov88.json', 'buildings-raw.parquet')
+
+
+def places():
+    # Only tile 00004 in this release intersects the entire study area.
+    overture(STAC_PLACES + '00004/00004.json', 'place-00004.json', 'places.parquet')
 
 
 def osm():
@@ -122,7 +138,7 @@ def osm():
 
 
 if __name__ == "__main__":
-    steps = {'heights': heights, 'trees': trees, 'buildings': buildings,
+    steps = {'heights': heights, 'trees': trees, 'buildings': buildings, 'places': places,
              'sat': lambda: crop_cog(INPE, 'inpe.tif', [1, 2, 3]), 'nir': multispectral,
              'sat-far': lambda: crop_cog(INPE, 'inpe-regional.tif', [1, 2, 3],
                                           (605248,7816512,627648,7838912), factor=4),

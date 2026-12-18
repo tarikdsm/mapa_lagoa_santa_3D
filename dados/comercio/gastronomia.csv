@@ -1,0 +1,105 @@
+codigo;nome;zona;imagem;alerta_guia;referencia
+T001;Restaurante Gruta da Lapinha;Lapinha;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/gruta-da-lapinha.png
+T002;Lanchonete Gruta da Lapinha;Lapinha (PESU);entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/floresta-lanches.jpg
+T003;Quintal Da Lapinha;Lapinha;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/quintal-da-lapinha.jpg
+T004;Cantinho da Luci;Lapinha;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/WhatsApp-Image-2025-06-03-at-15.02.11.jpeg
+T005;Arroba da carne - experience;Jardim Ipê (Mercadão);área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/arroba-da-carne.jpg
+T006;Bar Tô d Boa;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/bar-to-de-boa.jpg
+T007;Delicateria Emporium Gourmet;Jardim Ipê (Mercadão);entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/1669928654J9Clr1hpu2.jpg
+T008;CONFRARIA 263;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/confraria-263.jpg
+T009;Das Gerais Empório Restaurante & Conveniências;Jardim Ipê (Mercadão);interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/emporio-das-gerais.jpg
+T010;Growleria - Chopp no Litro;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/growleria.jpg
+T011;Ô Café Experiências;Jardim Ipê (Mercadão);detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/o-cafe-experiencias.jpg
+T012;Trem Bar;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/trem-bar.jpg
+T013;Rei do pastel gourmet;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/rei-do-pastel.jpg
+T014;Sabores de Portugal;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sabores-de-portugal.jpg
+T015;Super Mercadão Atacarejo;Jardim Ipê (Mercadão);interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/super-mercadao-atacarejo.jpg
+T016;Toca do Surubim;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/toca-do-surubim.jpg
+T017;Colder Pub Lagoa Santa;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/colder-pub-lagoa-santa.jpg
+T018;Conceito Steak Bar e A Drinkeria Conceito Bar;Jardim Ipê (Mercadão);balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/conceito-steak-bar-e1752092246667.jpg
+T019;Parada Obrigatória;Jardim Ipê (Mercadão);entrada;fechado temporariamente;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/parada-obrigatoria-e1748982090458.jpg
+T020;Restaurante das Pretas;Jardim Ipê (Mercadão);detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-das-pretas-e1752092264413.jpg
+T021;Cabana da Praia;Centro;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/cabana-da-praia.jpg
+T022;Boi Lourdes;Centro;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/boi-lurdes.jpg
+T023;Circuito do Açaí;Centro;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/circuito-do-acai.jpg
+T024;Cantina e Ristorante Don Biondini;Centro;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/dom-biondini.jpg
+T025;O Magarefe Parrilla & Bar;Centro;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/magarefe.jpg
+T026;Meu Bhar Orla;Centro;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/bhar-orla.jpg
+T027;Na Brasa Grill;Centro;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/na-brasa-grill.jpg
+T028;Restaurante e Forneria Maracujá;Centro;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-maracuka.jpg
+T029;Restaurante Flamboyant;Centro;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-flamboyant.jpg
+T030;Barra Burguer;Centro;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/barra-burguer.jpg
+T031;Sorveteria Lambe Lambe;Centro;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sorveteria-lambe-lambe.jpg
+T032;Basho Sushi;Várzea;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/basho-sushi.jpg
+T033;Camarote do Espeto;Várzea;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/camarote-do-espeto.jpg
+T034;Império Doceria Artesanal;Várzea;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/imperio-doceria.jpg
+T035;Jah Açaí Sorvetes e Picolés;Várzea;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/jah-acai.jpg
+T036;Jardim Gastrô;Várzea;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/jardim-gastro.jpg
+T037;Mr Fritz;Várzea;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/mr-fritz.jpg
+T038;Pastelaria Tacos;Várzea;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/pastelaria-tacos.jpg
+T039;Restaurante e Pizzaria do Clóvis;Várzea;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/pizzaria-do-clovis.jpg
+T040;Sabor Capixaba petiscaria;Várzea;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sabor-capixaba.jpg
+T041;Abib Beer, Bar e Espeteria;Várzea;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/abib-beer.jpg
+T042;Rede Fit;Várzea;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/rede-fit.jpg
+T043;Ray Confeitaria;Várzea;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/ray-confeitaria.jpg
+T044;Easyice;Várzea;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/easyice.jpg
+T045;Bar do Capivara;São Geraldo;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2025/01/1669736408py4Pzda7g9.jpg
+T046;Empório Salomão;Centro;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/emporio-salomao-scaled.jpg
+T047;Restaurante Baroni;Centro;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/pracai.jpg
+T048;Restaurante Central;Centro;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-central.jpg
+T049;Restaurante Velho Chico;Centro;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-velho-chico.jpg
+T050;Sorveteria Lagoinha;Centro;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sorveteria-lagoinha.jpg
+T051;Bar do Léo;Centro;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/bar-do-leo.jpg
+T052;Restaurante Beer;Centro;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-beer.jpg
+T053;Tropeiro e Cia;Centro;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/tropeiro-cia.jpg
+T054;Picanha.com;Bela Vista;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/picanhacom.jpg
+T055;Bar e Restaurante Sertão;Bela Vista;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sertao.jpg
+T056;Bar do Canarinho;Brant;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/bar-do-canarinho.jpg
+T057;Cia da Pizza;Brant;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/cia-da-pizza.jpg
+T058;Delicias da Vó Mena;Brant;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/vovo-mena.jpg
+T059;Esquipeto;Brant;entrada;fechado temporariamente;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/esquipeto.jpg
+T060;Bar e Restaurante Zé Da Chácara;Campinho;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/ze-da-chacara.jpg
+T061;Divino Sabor;Campinho;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/divino-sabor.jpg
+T062;Lanchonete e Pamonharia Sabores da Roça;Campinho;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sabores-da-roca.jpg
+T063;Bar do Nem;Jardim Ipê;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/bar-do-nem.png
+T064;Ao Forno;Jardim Ipê;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/ao-forno.png
+T065;Kiboo Sushi;Jardim Ipê;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/kiboo-sushi.jpg
+T066;Casa Dumont - Açai e Burguer;Jardim Ipê;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/casa-dumont.jpg
+T067;Restaurante Joá Vila Real;Joá;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/joa-vila-real.jpg
+T068;Karambas Pub e Grill;Jardim Ipê;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/karambas.jpg
+T069;Mad's Burguer;Joana Darc;placa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/mad-sanduiches.jpg
+T070;Central Restaurante;Joana Darc;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/central-restaurante.jpg
+T071;Divina Pizza;Joana Darc;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/divina-pizza.jpg
+T072;Restaurante Surubim;Joana Darc;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-surubim.jpg
+T073;Frutos de Goiás;Joana Darc;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/frutos-de-goias.jpg
+T074;Ibiza;Joana Darc;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/1669728599x0kXVCda8j.jpg
+T075;Mr. Açaí;Joana Darc;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/mr-acai.jpg
+T076;Sushi Japa Chan;Joana Darc;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/sushi-bar.jpg
+T077;Aeroburguer, Aeropizza e Aeroaçaí;Joana Darc;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/aeroburguer.jpg
+T078;Nutritiva Fit Gourmet;Joana Darc;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/nutritiva-fit.jpg
+T079;Boutique In;Lundcéia;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/boutique-em-scaled.jpg
+T080;D´Guste;Lundcéia;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/dguste-scaled.jpg
+T081;Na Garagem Spaghetto;Lundcéia;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/espaguete-na-garagem.jpg
+T082;Espeteria Rota 17;Lundcéia;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/espeteria-rota-17.jpg
+T083;Made in delivery;Lundcéia;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/made-in-delivery.jpg
+T084;Point do Sabor;Lundcéia;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/point-do-sabor.jpg
+T085;Scooby Doo;Lundcéia;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/scooby-doo.jpg
+T086;Tico Hamburgueria;Lundcéia;placa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/tico-premium.jpg
+T087;Aurelio's Espetos Burguer;Lundcéia;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/aurelio-espetos-burguer.jpg
+T088;Gui's Burguer;Lundcéia;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/elementor/thumbs/guis-burguer-r1vfp54drzuefn1f0j0rkg1o85j59g4z51lwf5lzoc.jpg
+T089;Capricciosa Pizza;Lundcéia;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/pizza-capricciosa.jpg
+T090;Helios Bar e Restaurante;Moradas da Lapinha;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/helios-bar-restaurante.jpg
+T091;Mirante da Aurora;Morro do Cruzeiro;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/mirante-da-aurora.jpg
+T092;Petisqueira do Poeta;Recanto do Poeta;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/petisqueira-do-poeta.jpg
+T093;Hot Dogs da Nay;Residencial Visão;detalhe;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/cachorro-quente-da-nay.jpg
+T094;Restaurante Lagoa Bar;Santos Dumont;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/restaurante-lagoa-bar.jpg
+T095;Parada Espetinho;Santos Dumont;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/Screenshot_20250108_122630_Instagram-1.jpg
+T096;Guila's Pizza;Vila Maria;balcão;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/guilas-pizza.jpg
+T097;Guila's Lanches;Vila Maria;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/guilas-lanches.jpg
+T098;Restaurante comida ao alho;Vila Maria;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/comida-ao-alho.jpg
+T099;Vick´s Burger;Várzea;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/vicks-burguer.jpg
+T100;The Burguers;Várzea;interior;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/the-burguers.jpg
+T101;Acarajé da Flor;Várzea;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/acaraje-da-flor.jpg
+T102;Ponto de Encontro;Várzea;área externa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/ponto-de-encontro.jpg
+T103;Pizzaria e Esfilharia São Paulo;Vila Pinto Coelho;entrada;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/pizzaria-esfirraria-sao-paulo.jpg
+T104;Restaurante Baroni;Vila Pinto Coelho;placa;;https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/baroni.jpg

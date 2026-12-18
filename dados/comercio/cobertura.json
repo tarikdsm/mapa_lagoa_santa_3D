@@ -1,0 +1,65 @@
+{
+  "overture": {
+    "edicao": "2026-12-16.0",
+    "registros": 2059,
+    "fontes": {
+      "AllThePlaces": 7,
+      "Foursquare": 146,
+      "Microsoft": 36,
+      "Uberall": 2,
+      "meta": 1868
+    },
+    "grupos": {
+      "arts_and_entertainment": 28,
+      "community_and_government": 44,
+      "cultural_and_historic": 108,
+      "education": 84,
+      "food_and_drink": 290,
+      "geographic_entities": 6,
+      "health_care": 161,
+      "lifestyle_services": 177,
+      "lodging": 40,
+      "sem informação": 98,
+      "services_and_business": 475,
+      "shopping": 398,
+      "sports_and_recreation": 81,
+      "travel_and_transportation": 69
+    }
+  },
+  "osm": 38,
+  "referencias_cnefe": 2118,
+  "cruzamento": {
+    "a verificar": 944,
+    "classificar": 345,
+    "endereço divergente": 102,
+    "nome e número": 149,
+    "nome próximo": 141,
+    "outra cidade": 17,
+    "só número": 399
+  },
+  "rever_repeticoes": 106,
+  "guia": {
+    "registros": 104,
+    "imagens": {
+      "balcão": 23,
+      "detalhe": 14,
+      "entrada": 24,
+      "interior": 25,
+      "placa": 3,
+      "área externa": 15
+    },
+    "ressalvas": 2
+  },
+  "anp": {
+    "edicao": "2026-12-18",
+    "municipio": 17,
+    "bandeiras": {
+      "ALE": 3,
+      "BANDEIRA BRANCA": 6,
+      "IPIRANGA": 1,
+      "NEXTA": 2,
+      "RAIZEN": 4,
+      "VIBRA": 1
+    }
+  }
+}

@@ -150,6 +150,8 @@ Clique em qualquer parte de um marco para consultar a cota, a altura sobre o sol
 
 ## Fachadas e ruas
 
+Veja o [levantamento de comércios](docs/comercio.md), com as fichas fotográficas de alimentação, a relação de postos e a conferência de nomes e endereços.
+
 Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A câmera vai para a rua à altura dos olhos. Caminhe com **WASD** ou use os controles de toque. Em **Comparar no Street View**, o visualizador abre o Google Maps com posição e direção sugeridas. A cobertura de panoramas varia conforme a rua.
 
 - [Rua Acadêmico Nilo Figueiredo](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=00e03df9-09a8-41de-a005-dccf89c8b20e&hora=11) · vitrine, prateleiras, portas e pavimento superior.

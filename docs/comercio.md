@@ -1,0 +1,45 @@
+# Comércios de Lagoa Santa
+
+O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é reconhecer, na altura de uma pessoa, a sequência das fachadas, a esquina certa e a relação entre rua, entrada, salão e área externa.
+
+## Lista de trabalho
+
+- [104 fichas de alimentação](../dados/comercio/gastronomia.csv) do [guia municipal](https://turismo.lagoasanta.mg.gov.br/index.php/turismo/onde-comer/). Consulte o bairro e a coluna de referência para abrir a foto no site da Prefeitura. As fichas T047 e T104 citam o Baroni. T019 e T059 trazem aviso de fechamento temporário no guia.
+- [17 revendedores](../dados/comercio/postos.csv) sob Lagoa Santa, MG no [cadastro da ANP](https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/dados-cadastrais-dos-revendedores-varejistas-de-combustiveis-automotivos) de 18 de dezembro de 2026. A coluna de vínculo indica a data cadastrada para a bandeira. A razão social pode ser diferente do nome na pista.
+- [Contagens e cruzamentos](../dados/comercio/cobertura.json) de estabelecimentos de alimentação, mercados, bares, lojas, serviços, hospedagem, postos e outras atividades. A base espacial inclui 2.059 referências da Overture e 38 do OpenStreetMap. Há filiais, registros repetidos, atividades sem loja física e outros pontos de interesse.
+- [Marcos já visitáveis](../README.md#lugares-para-conhecer), incluindo Mercadão, hotéis e espaços de lazer. A presença do edifício no mapa não confirma as lojas que funcionam nele hoje.
+
+As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
+
+## Conferência visual
+
+Cada ficha do guia recebeu uma classificação da imagem. Em 24 aparece uma entrada ou fachada, em 23 um balcão e em 15 uma área externa. Outras 25 mostram interiores, 14 mostram detalhes, produtos ou pessoas e 3 destacam uma placa ou marca. A classificação descreve a parte mais útil para reconstruir a cena. As fotos continuam com os respectivos autores nos sites de origem.
+
+A pesquisa dá prioridade a imagens com publicação datada de 2025 e 2026. Fotos anteriores ajudam a identificar o imóvel. A data do cadastro, da atualização de uma página ou da pasta de um arquivo não comprova quando a cena foi fotografada. A posição do imóvel, a marca e o aspecto da fachada são conferidos separadamente. As dimensões sem levantamento direto são estimadas.
+
+| Trecho em conferência | Referências e decisão |
+| --- | --- |
+| Av. Getúlio Vargas, 58 | [Meu Bhar Orla](https://restaurantguru.com.br/Meu-Bhar-Lagoa-Santa) e foto T026. Conferir acesso e estacionamento na frente. |
+| Rua Cecília Dolabela Portela, 175 | [Don Biondini](https://portalimpactto.com.br/noticia/7784/don-biondini-um-pedaco-da-italia-em-lagoa-santa) em 28/04/2025 e foto T024. A varanda tem cobertura de telha, mesas com toalhas e iluminação quente. |
+| Av. Getúlio Vargas, 100 | [Na Brasa Grill](https://portalimpactto.com.br/noticia/7803/praticidade-e-sabor-a-beira-da-lagoa-na-brasa-grill-apresenta-linha-de-pratos-executivos-em-lagoa-santa) em 29/04/2025 e foto T027. A notícia confirma o endereço. A foto no guia mostra a área de mesas junto à água. |
+| Av. Getúlio Vargas, 230 | Restaurante Flamboyant, T029. Há registros conflitantes da mesma marca. Conferir o imóvel junto à orla. |
+| Av. Prefeito João Daher, 787 | [Mart Minas](https://www.martminas.com.br/loja/lagoa-santa/) desde a [troca de bandeira de 25/11/2025](https://pordentrodetudo.com.br/mart-minas-inaugura-unidade-em-lagoa-santa-e-abre-nova-loja-em-pedro-leopoldo-nesta-quinta-feira/). O nome Apoio Mineiro permaneceu em bases anteriores. |
+| Rua das Árvores, 290 | T005 a T020. Conferir posição de cada operação no Mercadão, inclusive [Confraria 263](https://minasgerais.com.br/pt/apoio/confraria-263) e Trem Bar. |
+| Rua Pinto Alves, 4650 | [BH Atacado e Varejo](https://www.supervarejo.com.br/varejo/supermercados-bh-inaugura-primeira-unidade-no-formato-atacado-e-varejo-em-lagoa-santa-mg) fica além do recorte. As fotos de inauguração dessa unidade não identificam a loja da Várzea. |
+
+## Como conferir os dados
+
+Na raiz do projeto, use o ambiente Python descrito em [Pesquisa](pesquisa.md#como-refazer-o-processamento). A rotina usa o extrato OSM local, gerado com `python tools/extrair_osm.py`, e baixa os demais insumos que faltarem.
+
+```sh
+python tools/comercio.py
+python tools/test_comercio.py
+python tools/comercio.py --anp
+```
+
+A primeira execução reproduz as contagens e a fila local em `.cache/comercio.json`. A última salva a consulta atual da ANP em outro arquivo para comparação. Os dados publicados se mantêm na data indicada mesmo quando a fonte muda.
+
+1. O [Overture Places](https://docs.overturemaps.org/guides/places/) da [edição 2026-12-16.0](https://docs.overturemaps.org/blog/2026/12/16/release-notes/) é recortado em coordenadas métricas. A fila local identifica a origem de cada candidato. [Créditos dos fornecedores](https://docs.overturemaps.org/attribution/) incluem Meta, Microsoft e Uberall sob CDLA-Permissive-2.0, AllThePlaces sob CC0 e Foursquare sob Apache 2.0, com [aviso do fornecedor](https://opensource.foursquare.com/places-notice-txt/). Os resultados publicados desse levantamento automático são agregados.
+2. O extrato © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright) fornece uma segunda lista. Os pontos são confrontados com 2.118 registros de estabelecimentos no [CNEFE 2022 do IBGE](https://www.ibge.gov.br/estatisticas/sociais/populacao/38734-cadastro-nacional-de-enderecos-para-fins-estatisticos.html), após filtrar tipo, precisão e descrição. Endereços residenciais, telefones e e-mails não são necessários para esse cruzamento.
+3. O algoritmo compara nomes sem acentos e endereços sem títulos. Uma distância acima de 80 m para o mesmo endereço gera alerta. Um nome parecido até 55 m sugere uma associação. Repetições do nome no mesmo endereço ou até 70 m entram em revisão. Nenhuma delas é fundida automaticamente.
+4. A revisão visual compara fotos do estabelecimento e da vizinhança, a [ortofoto da Prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/) e as frentes dos imóveis. Só a revisão individual altera letreiros ou geometria. A fila de pesquisa permanece separada do mapa de visitação.
