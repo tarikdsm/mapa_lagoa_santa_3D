@@ -4,7 +4,7 @@ O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é r
 
 ## Explorar no mapa
 
-O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 746 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
+O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 746 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e tipo de referência visual ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
@@ -17,6 +17,17 @@ O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio
 As [55 fichas com foto do guia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) estão distribuídas entre os grupos acima. **Foto do guia** abre o arquivo no servidor da Prefeitura. Uma foto de um prato, por exemplo, ajuda a identificar o negócio e deixa em aberto o desenho da entrada.
 
 As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de [Mart Minas](https://www.martminas.com.br/loja/lagoa-santa/) e [Supernosso na Nilo](https://www.waze.com/live-map/directions/supernosso-r.-academico-nilo-figueiredo-2400-lagoa-santa?to=place.w.207160900.2071543460.1146123). As duas filiais dos [Supermercados BH](https://www.supermercadosbh.com.br/wp-content/uploads/2023/04/21-04-Tiradentes-.pdf#page=5) têm fichas separadas. Na Nilo, 2057, a [aquisição anunciada](https://diariodocomercio.com.br/economia/confira-onde-114-lojas-do-epa-e-do-mineirao-adquiridas-pelo-supermercados-bh/) e o [processo de conversão das lojas](https://www.supervarejo.com.br/varejo/supermercados-bh-anuncia-conversao-de-mais-cinco-lojas-do-epa-em-minas-gerais) deixam em aberto qual letreiro está hoje na fachada. O endereço continua acessível por “Epa Plus”.
+
+## Referências visuais
+
+Abra **Referência visual** na ficha para consultar o que aparece no registro, o mês disponível e a página de origem. Os links externos precisam de conexão. A descrição funciona também no mapa offline. Os mesmos locais podem aparecer em vários filtros.
+
+- [Com imagem](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=visual) reúne fotos individuais, material do guia municipal, vídeos, ortofotos e galerias. A lista de [referências por estabelecimento](../dados/comercio/imagens.csv) identifica a contribuição de cada fonte.
+- [Foto em 24 meses](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=recente) exige mês de foto do local. A janela inclui o mês da edição e os 23 anteriores, de janeiro de 2025 a dezembro de 2026 nesta edição.
+- [Fachada em 24 meses](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=fachada) aplica a mesma janela e exige que uma foto mostre a fachada, sozinha ou junto ao interior. O enquadramento pode ser parcial. A data de um anúncio, de um artigo, de um vídeo de produto ou de atualização de cadastro não vale como data de foto.
+- [Foto municipal](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) abre as fichas com vínculo no guia turístico. A data de captura dessas imagens não foi confirmada.
+
+Os meses de foto seguem o que a fonte exibe, sem perícia de metadados. Uma publicação datada pode conter imagem mais antiga. O mapa guarda o endereço da página, a descrição e os dados de conferência. As fotos externas ficam com as fontes. A imagem destacada nas galerias pode mudar. Por exemplo, a foto de fevereiro de 2026 do [Supernosso da Várzea](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=supernossovarzea) mostra os toldos da unidade do nº 1711 da Conde Dolabela. Ela não foi atribuída à loja da Nilo.
 
 ## Lista de trabalho
 

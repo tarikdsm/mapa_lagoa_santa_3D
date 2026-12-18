@@ -121,6 +121,39 @@ def reviewed(source,anp):
     assert in_city(p['x'],p['z'])
     return p
 
+def add_pictures(shops):
+    """One record per image source. A business listing date is never an
+    image date. Keep a dated publication distinct from a photo timestamp."""
+    items={p['id']:p for p in shops}
+    seen=set()
+    for r in table('imagens.csv'):
+        code=r['codigo']
+        assert code in items, f'Imagem sem loja: {code}'
+        when,kind,url,scope=r['data'],r['tipo'],r['fonte'],r['assunto']
+        assert url.startswith('https://') and ' ' not in url, url
+        assert scope in ('conjunto','exterior','interior','produto','aerea'), r
+        assert kind in ('foto','publicacao','video','galeria','passeio','aerea'), r
+        if when:
+            assert re.fullmatch(r'20[0-9]{2}-(0[1-9]|1[0-2])',when) and when<=DATE[:7],r
+        else:
+            assert kind in ('galeria','passeio','aerea'),r
+        key=(code,scope,when,kind,url)
+        assert key not in seen, key
+        seen.add(key)
+        assert r['detalhe'] and len(r['detalhe'])<=155,r
+        item=dict(assunto=scope,tipo=kind,fonte=url,detalhe=r['detalhe'])
+        if when:
+            item['data']=when
+        items[code].setdefault('imagens',[]).append(item)
+    for shop in shops:
+        if 'roteiro' in shop:
+            assert shop.get('imagens') or shop.get('guia'),shop['id']
+        if 'imagens' in shop:
+            shop['imagens'].sort(key=lambda p:p.get('data',''),reverse=True)
+    print(len(seen),'referências visuais em',sum('imagens' in p for p in shops),'fichas')
+
+
+
 def build(points):
     selected=table('selecionados.csv')
     photos={r['codigo']:r for r in table('gastronomia.csv')}
@@ -162,6 +195,10 @@ def build(points):
     assert len(rows)==len({p['id'] for p in rows})
     assert all(not CONTACT.search(p['nome']) and in_city(p['x'],p['z']) for p in rows)
     assert all(not photos[p['guia']]['alerta_guia'] for p in rows if 'guia' in p)
+    add_pictures(rows)
+    for p in rows:
+        if 'guia' in p:
+            p['assunto_guia']=photos[p['guia']]['imagem']
     used={code:photos[code]['referencia'] for code in sorted({p['guia'] for p in rows if 'guia' in p})}
     rows.sort(key=lambda x:(plain(x['nome']),x['id']))
     file=OUT/'comercio.json'

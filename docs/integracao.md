@@ -123,14 +123,19 @@ const lojas = await loadDirectory(async path => {
 const origem = lojas.byCode.get('mercadao')!.view
 const proximos = lojas.nearby(origem, 80)
 const mercados = lojas.browse('BH', 'mercados', 'tudo', origem)
+const fachadas = lojas.browse('', 'todos', 'fachada', origem)
 for (const { shop, meters } of proximos) {
   console.log(shop.name, meters, shop.business.nivel)
 }
 ```
 
-`businessSectors` contém os códigos e títulos dos ramos. `browse` combina texto, ramo e filtro de origem (`tudo`, `foto` ou `3d`). Em `nearby`, a distância horizontal é até a referência. Há pontos aproximados e locais com várias fichas na mesma coordenada. Use `shop.business.roteiro` para vincular uma visita modelada. Evite atribuir uma marca à construção mais próxima automaticamente.
+`businessSectors` contém os códigos e títulos dos ramos. `browse` combina texto, ramo e filtro de origem (`tudo`, `foto`, `visual`, `recente`, `fachada` ou `3d`). Em `nearby`, a distância horizontal é até a referência. Há pontos aproximados e locais com várias fichas na mesma coordenada. Use `shop.business.roteiro` para vincular uma visita modelada. Evite atribuir uma marca à construção mais próxima automaticamente.
+
+Para consultar o guia municipal use `business.guia` e `business.assunto_guia`. O campo opcional `business.imagens` reúne referências adicionais do tipo `Picture`. `recentPhoto(imagem, lojas.data.edicao)` considera fotos do local nos 24 meses até a edição. O filtro `fachada` ainda exige assunto `exterior` ou `conjunto`.
 
 O ZIP GIS inclui a camada `comercio` no GeoPackage, em EPSG:32723, e o arquivo `comercio.geojson`, em longitude e latitude. O campo `nivel` informa a origem da posição. O campo `mapa` abre a ficha no visualizador. Consulte os [critérios e créditos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/blob/main/docs/comercio.md) e `public/LICENCAS.txt` antes de distribuir os dados.
+
+A camada `imagens_comercio` e o arquivo `imagens_comercio.geojson` trazem um ponto por referência visual e repetem a coordenada da ficha. Relacione `codigo_loja` com `comercio.id`. O campo `mes` em AAAA-MM segue o `tipo` (foto, publicação ou vídeo) e fica vazio quando o mês é desconhecido. `assunto`, `detalhe` e `fonte` permitem conferir o que foi visto. A posição representa o comércio, sem indicar onde estava a câmera. As imagens externas permanecem nos sites de origem.
 
 ## Postes
 

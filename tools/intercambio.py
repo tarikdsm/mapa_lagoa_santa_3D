@@ -106,7 +106,7 @@ def commerce():
             'AllThePlaces · © OpenStreetMap contributors · IBGE · ANP · Prefeitura de Lagoa Santa · '
             'seleção local estimada. Consulte public/LICENCAS.txt e docs/comercio.md.')
     fields={key:[s.get(key,'') for s in shops] for key in
-            ('id','nome','ramo','endereco','origem','nivel','roteiro','guia','link','bandeira','vinculo')}
+            ('id','nome','ramo','endereco','origem','nivel','roteiro','guia','assunto_guia','link','bandeira','vinculo')}
     fields['foto_guia']=[guide['fotos'].get(s.get('guia'),'') for s in shops]
     fields['mapa']=[f"https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio={s['id']}" for s in shops]
     # A point represents the listing. It must not acquire the nearest building's
@@ -120,6 +120,32 @@ def commerce():
     assert [f['properties']['id'] for f in rows]==fields['id']
     assert np.allclose([f['geometry']['coordinates'] for f in rows],
                        [TO_GPS.transform(*xy) for xy in projected],rtol=0,atol=1e-7)
+    # Municipal pictures have no verified capture date. A separate feature
+    # preserves each attribution even when several shops share one position.
+    photos=[]
+    for shop in shops:
+        images=list(shop.get('imagens',[]))
+        if 'guia' in shop:
+            images.append(dict(assunto=shop['assunto_guia'],tipo='guia',
+                               fonte=guide['fotos'][shop['guia']],detalhe='Guia municipal '+shop['guia']))
+        for i,pic in enumerate(images):
+            photos.append((shop,dict(id=f"{shop['id']}-{i+1}",codigo_loja=shop['id'],nome=shop['nome'],
+                                     tipo=pic['tipo'],assunto=pic['assunto'],mes=pic.get('data',''),
+                                     detalhe=pic['detalhe'],fonte=pic['fonte'])))
+    attrs={k:[row[k] for _,row in photos] for k in photos[0][1]}
+    coords=[sh.Point(shop['x'],shop['z']) for shop,_ in photos]
+    layer('imagens_comercio','Point',coords,attrs,credit,geojson=True)
+    _,_,geom,vals=pyogrio.raw.read(FILE,layer='imagens_comercio')
+    assert np.allclose(sh.get_coordinates(sh.from_wkb(geom)),
+                       [utm(s['x'],s['z']) for s,_ in photos],rtol=0,atol=.001)
+    for col,expected in zip(vals,attrs.values(),strict=True):
+        assert list(col)==expected
+    copies=load(DEST/'imagens_comercio.geojson')['features']
+    assert len(copies)==len(set(attrs['id']))==len(photos)
+    for feature,(shop,row) in zip(copies,photos,strict=True):
+        assert feature['properties']==row
+        assert np.allclose(feature['geometry']['coordinates'],
+                           TO_GPS.transform(*utm(shop['x'],shop['z'])),rtol=0,atol=1e-7)
 
 
 def vectors():

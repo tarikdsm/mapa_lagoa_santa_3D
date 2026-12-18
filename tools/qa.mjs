@@ -161,6 +161,26 @@ try{
     await click('shop-list')
     await page.fill('#query','')
     await page.selectOption('#shop-group','todos')
+    const date=new Date(data.edicao.slice(0,7)+'-01T00:00:00Z')
+    date.setUTCMonth(date.getUTCMonth()-23)
+    const first=date.toISOString().slice(0,7)
+    for(const filter of ['visual','recente','fachada']){
+      await page.selectOption('#shop-kind',filter)
+      const expected=data.locais.filter(b=>filter==='visual'?b.guia||b.imagens?.length:
+        b.imagens?.some(p=>p.tipo==='foto'&&p.data>=first&&p.data<=data.edicao.slice(0,7)&&
+          (filter==='recente'?['exterior','interior','conjunto']:['exterior','conjunto']).includes(p.assunto)))
+      assert.equal(await page.evaluate(()=>window.lsTest.results.length),expected.length)
+    }
+    await page.fill('#query','Conde Dolabela 1711')
+    await click('hit:0')
+    await ready()
+    await page.click('.shop-refs summary')
+    assert.match(await page.locator('.shop-refs').innerText(),/fev 2026/)
+    const href=await page.locator('.shop-refs a').first().getAttribute('href')
+    assert.ok(data.locais.find(b=>b.id==='supernossovarzea').imagens.some(p=>p.fonte===href))
+    await snap('fachada-com-data')
+    await click('shop-list')
+    await page.fill('#query','')
     await page.selectOption('#shop-kind','foto')
     assert.equal(await page.evaluate(()=>window.lsTest.results.length),data.locais.filter(b=>b.guia).length)
     await page.fill('#query','Meu Bhar')

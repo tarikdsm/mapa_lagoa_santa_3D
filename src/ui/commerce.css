@@ -20,6 +20,12 @@
 .shop-info .action>*{padding:9px 5px}
 #shop-pins{position:absolute;top:12px;left:12px;padding:10px 13px;font-size:12px;max-width:calc(100% - 94px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #shop-pins.active{background:var(--mint);color:var(--ink)}
+.shop-refs{padding:0 10px;margin:0 0 10px;background:#09252d85;border:1px solid #cbe4e12b;border-radius:10px}
+.shop-refs summary{cursor:pointer;padding:10px 0;font-size:12px;color:var(--pale);font-weight:720}
+.shop-refs ul{list-style:none;margin:0;padding:0}
+.shop-refs .secondary{justify-content:flex-start;padding:8px 10px;width:100%;font-size:12px}
+.shop-info .shop-refs p{font-size:12px;line-height:1.45;margin:6px 0 12px;overflow-wrap:anywhere}
+.shop-refs small{display:block;font-size:11px;line-height:1.45;margin-bottom:11px;color:var(--muted)}
 .shop-filter+.list-title{margin-top:13px}
 .shop-more{width:100%;margin-top:6px}
 .panel .hit>div{min-width:0;overflow-wrap:anywhere}

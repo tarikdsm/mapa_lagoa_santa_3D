@@ -474,6 +474,11 @@ export class Explorer {
       el('list-title').textContent=shops?
         n===0?'Nenhuma ficha encontrada':n===1?'1 referência':n+' referências':
         empty?'Lugares em destaque':n?'Resultados':'Fora do recorte ou sem resultado'
+      if(shops&&this.directory&&['recente','fachada'].includes(this.kind)){
+        const edition=this.directory.data.edicao
+        const start=new Date(Date.UTC(Number(edition.slice(0,4)),Number(edition.slice(5,7))-24,1))
+        el('list-title').textContent+=' · '+start.toISOString().slice(0,7)+' a '+edition.slice(0,7)
+      }
       if(shops)el('panel').querySelector<HTMLButtonElement>('[data-act="shop-map"]')!.disabled=!n
       this.fillResults(shops?'<p>Experimente outro ramo ou escolha “Todas as fichas”.</p>':
         '<p>Experimente “Getúlio Vargas” ou -19.651771, -43.907768.</p>',!empty)

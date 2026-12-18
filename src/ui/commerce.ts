@@ -1,5 +1,5 @@
 import './commerce.css'
-import { sectors, sources, type Directory, type Business } from '../navigation/commerce.ts'
+import { sectors, sources, type Directory, type Business, type Picture } from '../navigation/commerce.ts'
 import { guide } from '../navigation/guide.ts'
 import { button, esc, heading } from './inspect.ts'
 import { icon } from './icons.ts'
@@ -31,8 +31,32 @@ export function filters(group:string,kind:string){
     <select id="shop-kind" aria-label="Tipo de referência">${option(sources,kind)}</select></div>`
 }
 
+const months='jan fev mar abr mai jun jul ago set out nov dez'.split(' ')
+const subjects={exterior:'Fachada',interior:'Interior',conjunto:'Fachada e interior',aerea:'Vista aérea',produto:'Produto'}
+const media={foto:'Foto',publicacao:'Publicação',galeria:'Galeria',video:'Vídeo',passeio:'Tour virtual',aerea:'Ortofoto'}
+const dateLabel=(s?:string)=>s?months[Number(s.slice(5,7))-1]+' '+s.slice(0,4):'sem data'
+const caption=(p:Picture)=>media[p.tipo]+' · '+dateLabel(p.data)
+
 export function shopBadge(b:Business){
-  return `<span class="shop-level ${b.nivel==='modelo'?'custom':''}">${status[b.nivel]}${b.guia?' · Foto':''}</span>`
+  const image=b.imagens?.[0]
+  const note=image?caption(image):b.guia?'Foto · sem data':''
+  return `<span class="shop-level ${b.nivel==='modelo'?'custom':''}">${status[b.nivel]}${note?' · '+esc(note):''}</span>`
+}
+
+function visualSources(b:Business,guidePhoto:string|undefined){
+  const items=(b.imagens??[]).map(p=>`<li>
+      ${link(p.fonte,esc(caption(p)),p.tipo==='foto'?'camera':'external')}
+      <p><strong>${subjects[p.assunto]}</strong> · ${esc(p.detalhe)}</p>
+    </li>`)
+  if(guidePhoto)items.push(`<li>
+      ${link(guidePhoto,'Foto do guia · sem data','camera')}
+      <p>Guia municipal ${esc(b.guia!)} · ${esc(b.assunto_guia??'imagem')}</p>
+    </li>`)
+  if(!items.length)return ''
+  const photo=b.imagens?.some(p=>p.tipo==='foto')
+  const help=photo?'O mês é o da foto indicado pela fonte. Em galerias, a imagem de capa pode mudar.':'A data de captura das fotos não foi confirmada.'
+  return `<details class="shop-refs"><summary>${items.length>1?items.length+' referências visuais':'Referência visual'}</summary>
+    <ul>${items.join('')}</ul><small>${help}</small></details>`
 }
 
 export function shopDetails(b:Business,dir:Directory){
@@ -50,14 +74,14 @@ export function shopDetails(b:Business,dir:Directory){
     ${b.bandeira?`<p>Bandeira na ANP · ${esc(b.bandeira)}<br>Vínculo de ${esc(b.vinculo??'')}</p>`:''}
     <p>${hint[b.nivel]}</p>
     ${stop?`<button class="shop-visit" data-act="stop-at:${esc(stop)}">${icon('walk',18)}${chapter?'Abrir roteiro 3D':'Conhecer o Mercadão'}</button>`:''}
+    ${visualSources(b,photo)}
     <div class="shop-links">
-      ${photo?link(photo,'Foto do guia','camera'):''}
-      ${url?link(url,'Referência'):''}
+      ${url&&!b.imagens?.some(p=>p.fonte===url)?link(url,'Referência'):''}
       ${b.origem==='ANP'?link(anp,'Cadastro ANP'):''}
       ${link('https://www.google.com/maps/search/?api=1&query='+query,'Google Maps','pin')}
       ${button('shop-copy:'+b.id,'share','Copiar link')}
     </div>
-    <small>${esc(meta)}${photo?' · '+esc(b.guia!)+' · Foto sem data de captura confirmada':''}</small>
+    <small>${esc(meta)}</small>
     <div class="row action">${button('shop-list','back','Comércios')}${button('shop-locate:'+b.id,'map','Localizar')}</div>
   </section>`
 }

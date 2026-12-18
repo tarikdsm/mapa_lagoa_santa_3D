@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { localWorld } from '../tools/local.ts'
-import { categories, Directory, loadDirectory, sectors, shopPins, type Catalogue } from '../src/navigation/commerce.ts'
+import { categories, Directory, loadDirectory, recentPhoto, sectors, shopPins, type Catalogue, type Picture } from '../src/navigation/commerce.ts'
 import { featured, Index } from '../src/navigation/places.ts'
 import { guide } from '../src/navigation/guide.ts'
 
@@ -107,4 +107,48 @@ test('a API local conserva as distâncias e todas as fichas na mesma posição',
   assert.equal(hits[0].meters,0)
   assert.ok(hits.every((h,i)=>h.meters<=20&&(!i||h.meters>=hits[i-1].meters)))
   assert.deepEqual(local.nearby(origin,-1),[])
+})
+
+test('mês de captura, publicação e vídeo têm significados distintos',()=>{
+  const photo:Picture={assunto:'exterior',tipo:'foto',data:'2025-01',fonte:'https://example.org/',detalhe:'teste'}
+  const ref='2026-12-16.0'
+  assert.ok(recentPhoto(photo,ref))
+  for(const data of ['2024-12','2027-01','',undefined])assert.equal(recentPhoto({...photo,data},ref),false)
+  assert.ok(recentPhoto({...photo,data:'2026-12'},ref))
+  assert.ok(recentPhoto({...photo,data:'2024-05'},'2026-04-30'))
+  assert.equal(recentPhoto({...photo,data:'2024-04'},'2026-04-30'),false)
+  for(const tipo of ['publicacao','video','galeria','passeio','aerea'] as const){
+    assert.equal(recentPhoto({...photo,tipo},ref),false)
+  }
+  assert.equal(recentPhoto({...photo,assunto:'produto'},ref),false)
+  const local=new Directory({...data,locais:[{...data.locais[0],imagens:[{...photo,assunto:'interior'}]}]})
+  assert.equal(local.browse('','todos','recente',origin).length,1)
+  assert.equal(local.browse('','todos','fachada',origin).length,0)
+})
+
+test('referências visuais têm assunto, fonte e filtros sem duplicar a ficha',()=>{
+  const visual=find('','todos','visual'),recent=find('','todos','recente'),outside=find('','todos','fachada')
+  const ids=new Set<string>()
+  for(const {business:b} of dir.entries){
+    if(b.guia)assert.ok(b.assunto_guia,b.id)
+    const pics=b.imagens??[]
+    if(b.roteiro)assert.ok(b.guia||pics.length,b.id)
+    if(b.guia||pics.length)ids.add(b.id)
+    const keys=new Set<string>()
+    for(const p of pics){
+      assert.equal(new URL(p.fonte).protocol,'https:')
+      assert.ok(p.detalhe)
+      if(p.data)assert.match(p.data,/^20\d\d-(0[1-9]|1[0-2])$/)
+      else assert.ok(['galeria','passeio','aerea'].includes(p.tipo))
+      keys.add([p.assunto,p.tipo,p.data,p.fonte].join('|'))
+    }
+    assert.equal(keys.size,pics.length,b.id)
+  }
+  assert.equal(visual.length,ids.size)
+  assert.deepEqual(new Set(visual.map(p=>p.business.id)),ids)
+  assert.ok(recent.length>=11&&recent.every(p=>visual.includes(p)))
+  assert.ok(outside.every(p=>recent.includes(p)))
+  assert.ok(find('Conde Dolabela 1711','mercados','fachada').some(p=>p.business.id==='supernossovarzea'))
+  assert.ok(!find('Renata','todos','recente').some(p=>p.business.id==='renata'))
+  assert.ok(!find('Don Biondini','todos','fachada').some(p=>p.business.id==='donbiondini'))
 })

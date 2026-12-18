@@ -5,9 +5,34 @@ import { normalize, type Place } from './places.ts'
 export type Business = XZ & {
   id:string;nome:string;ramo:string;endereco?:string;origem:string
   nivel:'modelo'|'complexo'|'referência'|'cruzado'|'aproximado'
+  assunto_guia?:string;imagens?:Picture[]
   roteiro?:string;guia?:string;apelidos?:string[];link?:string;bandeira?:string;vinculo?:string
 }
 export type Catalogue={edicao:string;anp:string;fotos:Record<string,string>;locais:Business[]}
+
+export type Picture={
+  assunto:'conjunto'|'exterior'|'interior'|'produto'|'aerea'
+  tipo:'foto'|'publicacao'|'video'|'galeria'|'passeio'|'aerea'
+  data?:string;fonte:string;detalhe:string
+}
+
+const monthIndex=(s:string)=>Number(s.slice(0,4))*12+Number(s.slice(5,7))
+/** Compare the displayed photo month to the catalogue edition. A dated
+ * video, upload folder or article alone cannot make a façade recent. */
+export function recentPhoto(pic:Picture,edition:string){
+  if(!pic.data||pic.tipo!=='foto'||pic.assunto==='produto'||pic.assunto==='aerea')return false
+  const age=monthIndex(edition)-monthIndex(pic.data)
+  return age>=0&&age<24
+}
+
+export function hasPhoto(b:Business,source:string,edition:string){
+  if(source==='foto')return !!b.guia
+  const images=b.imagens??[]
+  if(source==='visual')return !!b.guia||images.length>0
+  if(source==='recente')return images.some(p=>recentPhoto(p,edition))
+  if(source==='fachada')return images.some(p=>(p.assunto==='exterior'||p.assunto==='conjunto')&&recentPhoto(p,edition))
+  return true
+}
 
 export const sectors=[
   ['todos','Todos os ramos',''],
@@ -26,7 +51,8 @@ export const sectors=[
   ['servicos','Pets, bancos e serviços','pet|banco|gráfica|lavanderia']
 ] as const
 export const categories=new Map(sectors.slice(1).flatMap(([id,_,values])=>values.split('|').map(v=>[v,id] as const)))
-export const sources=[['tudo','Todas as fichas'],['3d','Modelo 3D próprio'],['foto','Foto municipal']] as const
+export const sources=[['tudo','Todas as fichas'],['3d','Modelo 3D próprio'],
+  ['visual','Com imagem'],['recente','Foto em 24 meses'],['fachada','Fachada em 24 meses'],['foto','Foto municipal']] as const
 
 function aliases(b:Business){
   const extra:Record<string,string>={
@@ -98,7 +124,7 @@ export class Directory {
     return this.entries.filter(p=>{
       const b=p.business
       return (sector==='todos'||categories.get(b.ramo)===sector)&&
-        (source!=='foto'||b.guia)&&(source!=='3d'||b.nivel==='modelo')&&
+        hasPhoto(b,source,this.data.edicao)&&(source!=='3d'||b.nivel==='modelo')&&
         terms.every(t=>p.key!.includes(t))
     }).map(p=>{
       const title=normalize(p.name)
