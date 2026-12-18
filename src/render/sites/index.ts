@@ -46,6 +46,7 @@ import { hotelLund } from './hotel-lund.ts'
 import { farmelhor } from './farmelhor.ts'
 import { florencaNilo } from './florenca-nilo.ts'
 import { brasilCacau, lagoaColchoes, boticarioNilo, raphas, amigoECia } from './nilo-arcade.ts'
+import { rone } from './rone.ts'
 import { martMinas } from './mart.ts'
 import { preferido } from './preferido.ts'
 
@@ -129,6 +130,7 @@ export function sites(w:World){
   make('boticarionilo','O Boticário · Vila Joana d’Arc',-1589.745,383.305,boticarioNilo)
   make('raphas','Rapha’s Moda',-1587.137,377.474,raphas)
   make('amigoecia','Amigo & Cia · Pet Shop',-1584.345,371.233,amigoECia)
+  make('rone','Grupo Rone · Pinto Alves',-594.875,-2060.685,rone)
   make('martminas','Mart Minas · João Daher',-1126.45,-1447.16,martMinas)
   make('preferido','Posto Preferido',-1623.6,-482.17,preferido)
   const collection={models,access,fairAccess}

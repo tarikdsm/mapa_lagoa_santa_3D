@@ -174,6 +174,20 @@ export const localLights={
     }
   }
 `,
+  rone:`
+  if(abs(p.x+594.923)<22.&&abs(p.y+2060.621)<23.){
+    vec2 st=mat2(.7960427,.6052405,.6052405,-.7960427)*(p+vec2(594.923,2060.621));
+    float cap=(1.-smoothstep(3.38,7.6,abs(st.x)))*(1.-smoothstep(9.55,12.057,abs(st.y)));
+    vec2 bulb=vec2(abs(st.x)-2.41,mod(st.y+2.0864,4.1728)-2.0864);
+    float area=(.41+.247*exp(-.511*dot(bulb,bulb)))*cap*(1.-smoothstep(14.47,14.701,vPos.y));
+    area+=.327*(1.-smoothstep(11.56,13.25,abs(st.x)))*(1.-smoothstep(2.79,4.79,abs(st.y+15.11)))*(1.-smoothstep(13.57,13.93,vPos.y));
+    outRgb+=c*area*mix(vec3(.914,.979,1.),vec3(.242),uDay);
+    if(m==7.){
+      float gap=length(max(vec2(abs(st.x)-.692,min(abs(st.y),abs(abs(st.y)-6.736))-1.903),vec2(0.)));
+      outRgb*=1.-.428*exp(-3.318*gap);
+    }
+  }
+`,
   rancho:`
   if(abs(p.x+1631.33)<15.&&abs(p.y-460.53)<15.){
     vec2 st=mat2(.425653682,-.904886149,-.904886149,-.425653682)*(p+vec2(1631.33,-460.53));

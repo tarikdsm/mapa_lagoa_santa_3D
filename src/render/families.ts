@@ -29,7 +29,7 @@ export function outdoor(x:number,z:number){
 export const families={
   daher:family(['rubao','renata','martminas','rodoviaria'],[],ground),
   nilo:family(['hotellund','rancho','preferido','florenca','niloStores'],[],ground),
-  oldTown:family(['meubhar','cabana','nabrasa','donbiondini','estadio','floriano','matriz','piedade'],[],ground),
+  oldTown:family(['rone','meubhar','cabana','nabrasa','donbiondini','estadio','floriano','matriz','piedade'],[],ground),
   sports:family(['ninho','areiao','fluminense'],[],ground),
   housing:family([],[],[
     M.Plain,M.Wall,M.Tower,M.Shop,M.Ceramic,M.Slab,M.Metal,M.Paver,M.Stripe,M.Glass,M.Lamp,
@@ -78,10 +78,10 @@ export const families={
     M.Wood,M.Bark,M.Palm,M.Grass,M.ShopGlass,M.Stone,M.Marble,M.Enamel,M.Crystal,
     M.Aluminium,M.AutoPaint,M.AutoGlass,M.Tire,M.Neon,M.Linen
   ]),
-  fuel:family(['rubao','hotellund','rancho','preferido'],['rancho','rubao','atual','lavo','entrefarma','preferido'],[
+  fuel:family(['rone','rubao','hotellund','rancho','preferido'],['rone','rancho','rubao','atual','lavo','entrefarma','preferido'],[
     M.Plain,M.Slab,M.Metal,M.Paver,M.Earth,M.Stripe,M.Glass,M.Lamp,M.Plaster,M.Wood,
     M.Garage,M.Solar,M.Stone,M.Marble,M.Enamel,M.MirrorGlass,M.Aluminium,M.Tire,M.Neon,
-    M.Linen,M.Packet,M.Cladding,M.FloorTile
+    M.AutoPaint,M.AutoGlass,M.Linen,M.Packet,M.Cladding,M.FloorTile
   ]),
   niloStores:family(['niloStores'],['brasilcacau','lagoacolchoes','boticarionilo','raphas','amigoecia'],[
     M.Plain,M.Slab,M.Metal,M.Glass,M.Lamp,M.Plaster,M.Grate,M.Solar,M.Mosaic,M.Canvas,M.Marble,

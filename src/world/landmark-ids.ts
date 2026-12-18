@@ -61,9 +61,10 @@ export const screenedFronts=new Set([
 ])
 const florenca=['d5f2f22d-8815-4dc5-948b-0ab44b31090e','e12baff0-8977-41b1-9281-b1c01171e6d1','e9180c14-1d36-486a-aff7-f7bb7de8c971']
 const brasilcacau=['obt2023-3048-2878-9547']
+const rone=['5a04b3a4-6f1a-42ae-a1d7-87b5779febcc','7518b937-64d6-435e-9c0f-365b3d55c85b','45961ba7-9f94-4502-ad6f-4590fc274d58']
 const mart='e4a570c0-82c9-4bd7-9357-63926575b4ee'
 const preferido=['5118d884-597d-4b02-90c6-36b59b8cf14e','f9a0441e-dea5-402d-b7ce-781646179532']
-export const accessible=new Set([cantina,...grill,...cabana,bhar,...rubao,...atual,...lavo,galeria,...renata,...rancho,...hotellund,...florenca,...brasilcacau,mart,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+export const accessible=new Set([cantina,...grill,...cabana,bhar,...rubao,...atual,...lavo,galeria,...renata,...rancho,...hotellund,...florenca,...brasilcacau,...rone,mart,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while
