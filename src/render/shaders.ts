@@ -198,6 +198,10 @@ void main(){
     float t=lum(tile(p/2.95,4.));
     c*=.357+t*1.76;
     c*=.966+.081*noise(p*.295);
+  }else if(m==56.){
+    if(!gl_FrontFacing)discard;
+    c=texture2D(uSign,vUv).rgb;
+    glow=c*(.115+.47*(1.-uDay)+.21*uDay*max(0.,-dot(n,uSun)));
   }else if(m==11.){
     c*=.28+2.47*lum(tile(p/5.22,10.));
   }else if(m==54.){

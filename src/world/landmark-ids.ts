@@ -97,6 +97,7 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if((x+963)**2+(z+1603)**2<29**2)return true
   if(x> -1080&&x< -999&&z> -1525&&z< -1437){
     const s=(x+1047.43)*.98928459-(z+1480.57)*.146,t=-(x+1047.43)*.146-(z+1480.57)*.98928459
     if(s> -20&&s<39&&t> -37&&t<39&&t<39+.57*s&&s> -26-.61*t)return true

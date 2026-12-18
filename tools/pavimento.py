@@ -201,7 +201,18 @@ def build(roads, masks, lakes, olhos):
     shapes,material=np.array(shapes),np.array(material)
     index=sh.STRtree(shapes)
     yard, border, deck=rodoviaria()
-    custom=[floriano(), (yard, border)]
+    # Praça da Bíblia, PRJ-EXE-URB-LGS-PDB, Rev 02. The outer lawn band
+    # and walkway occupy the last 5 m beyond the R23.6533 garden. Extend
+    # the roundabout inwards to the kerb. Keep the OSM approach axes.
+    centre=sh.Point(615485-616448,7827712-7829315)
+    island=centre.buffer(28.6533,quad_segs=48)
+    # Cut only the planted beds. The sloped garden kerb in the landmark
+    # overlaps the concrete by a few cm to cover the 1 cm mesh quantisation.
+    paths=sh.union_all([sh.LineString([(centre.x-23,centre.y-23*d),
+                                      (centre.x+23,centre.y+23*d)]).buffer(.772)
+                        for d in (-1,1)])
+    beds=centre.buffer(27.1,quad_segs=64).difference(centre.buffer(4.96,quad_segs=32)).difference(paths)
+    custom=[floriano(), (yard, border), (centre.buffer(35.25,quad_segs=48),island)]
     def sector(pair):
         ix,iz=pair
         x,z=ix*TILE-HW,iz*TILE-HD
@@ -230,6 +241,8 @@ def build(roads, masks, lakes, olhos):
                     g=sh.union(g,foot,grid_size=.01)
             if k in (0,1) and sh.intersects(box,deck):
                 g=sh.difference(g,deck,grid_size=.01)
+            if k==1 and sh.intersects(box,beds):
+                g=sh.difference(g,beds,grid_size=.01)
             return g
         occupied=patch(7)
         buf=bytearray()

@@ -140,6 +140,14 @@ export const guide:Record<string,Chapter>={
     access:'Pátio, arquibancadas e duas pistas a pé',
     source:'https://www.lagoasanta.mg.gov.br/licitacao/concorrencia/8271-2021-concorrencia-12'
   },
+  biblia:{
+    name:'Praça da Bíblia',area:'Centro · Av. Prefeito João Daher',
+    stops:['biblia','leques','basebandeira','florbiblia','mastrobiblia','bandeira','jardimbiblia'],
+    summary:'Entre pela diagonal entre as palmeiras. Contorne a base do mastro e siga até o passeio circular. Perto da árvore de flores roxas, vire à direita para ver a bandeira acima das copas.',
+    description:'O desenho dos canteiros, as quatro passagens e o mastro de 38 m seguem o projeto municipal de 2020. A bandeira brasileira de 7,70 × 5,40 m é uma das opções previstas pela Prefeitura. A vegetação, a iluminação e o vento são estimativas. A execução atual pode diferir do projeto.',
+    access:'Centro, quatro caminhos e passeio circular a pé',
+    source:'https://www.lagoasanta.mg.gov.br/licitacao/tomada-preco/7236-2020-tomada-de-precos-5'
+  },
   rodoviaria:{
     name:'Rodoviária de Lagoa Santa',area:'Av. Prefeito João Daher · Centro',
     stops:['rodoviaria','plataforma','espera','guiche','cafe02','porta6002','motorista','onibus','terminalalto'],

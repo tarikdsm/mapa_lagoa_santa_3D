@@ -1,4 +1,5 @@
 import type { BufferGeometry, Mesh, PerspectiveCamera, Vector3 } from 'three'
+import { Mat } from './batch.ts'
 
 /** Opaque triangle sets only. Keep long/thin features such as posts and
  * diagonals. Every tier is a prefix of one GPU index buffer. CPU surveying,
@@ -6,7 +7,7 @@ import type { BufferGeometry, Mesh, PerspectiveCamera, Vector3 } from 'three'
 const sizes=[.64,.32,.16,.08,.04]
 export function detailRanges(geometry:BufferGeometry){
   const p=geometry.attributes.position.array,index=geometry.index!
-  const ids=index.array,count=ids.length/3
+  const ids=index.array,count=ids.length/3,surface=geometry.attributes.surface?.array
   const tier=new Uint8Array(count)
   const offsets=new Uint32Array(sizes.length+1)
   const scale=sizes.map(s=>s*s)
@@ -17,7 +18,8 @@ export function detailRanges(geometry:BufferGeometry){
     const max=Math.max(u*u+v*v+w*w,x*x+y*y+z*z,(u-x)**2+(v-y)**2+(w-z)**2)
     const area2=(v*z-w*y)**2+(w*x-u*z)**2+(u*y-v*x)**2
     let k=0
-    while(k<sizes.length&&max<16*scale[k]&&area2<scale[k]*scale[k])k++
+    // The small faces of a continuous sheet have to stay together at distance.
+    if(surface?.[ids[i*3]*4+3]!==Mat.Flag)while(k<sizes.length&&max<16*scale[k]&&area2<scale[k]*scale[k])k++
     tier[i]=k
     offsets[k]+=3
   }

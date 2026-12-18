@@ -45,7 +45,7 @@ Mude de percurso pelo seletor no rodapé. Arraste para olhar ao redor e ajuste a
 
 ### Topo do Mundo
 
-[Chegar à vista da lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&trecho=2390.57&pausa=1&hora=16.22&campo=31) · [Pedalada na crista](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bicicleta&hora=14.4) · [Percurso a 16×](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&velocidade=16&hora=15.5)
+[Chegar à vista da lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&trecho=2390.57&pausa=1&hora=16.22&campo=31) · [Bicicleta na crista](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bicicleta&hora=14.4) · [Percurso a 16×](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&velocidade=16&hora=15.5)
 
 Na trilha, arraste o marcador amarelo sobre o perfil de altitude ou escolha uma etapa pelo nome. O número com a seta indica a subida acumulada de todo o percurso. A versão longa começa na Rua Carlos Dias Ribeiro, passa pela crista e termina de volta à bifurcação da LGT-025. O caminho estreito na encosta tem traçado estimado. A visita é virtual e o acesso em campo não foi verificado.
 
@@ -66,6 +66,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Areião · do pórtico à lagoa ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=areiao&hora=16.8) | 175 m | 122 s |
 | [Areião · da peteca ao vôlei pelo parcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=peteca&hora=9.6) | 136 m | 98 s |
 | [Ninho Skate Park · da entrada ao fundo do bowl](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ninho&hora=10.43) | 195 m | 125 s |
+| [Praça da Bíblia · jardins e bandeira](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=biblia&hora=10.9) | 124 m | 83 s |
 | [Rodoviária · embarque na linha 6002 Lapinha](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rodoviaria&hora=10.35) | 131 m | 105 s |
 | [Topo do Mundo · da LGT-305 à vista da lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=crista&hora=16.45) | 179 m | 2 min 04 s |
 | [Topo do Mundo · subida e volta pela crista](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&hora=15.5) | 3.671 m | 37 min 08 s |
@@ -136,6 +137,8 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [São Sebastião da Várzea](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=sebastiao&hora=15.47) · caminhe sob as duas torres, entre os bancos e até os vitrais da [nave lateral](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=vitrais).
 
 - [Capela Nossa Senhora do Perpétuo Socorro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=socorro&hora=9.4) · veja de cima a [cúpula de vidro verde](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=campanario&hora=10) e entre na [nave à luz dos lustres](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=lustres&hora=19.5).
+
+- [Praça da Bíblia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=biblia&hora=10.9) · veja o [desenho dos canteiros](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=jardimbiblia&hora=11.4), o [mastro de 38 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mastrobiblia&hora=10.4) e a [bandeira com a lagoa ao fundo](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bandeira&hora=9.85). Para olhar de baixo, [pare sob as palmeiras](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=biblia&trecho=113.06&pausa=1&hora=11.44&campo=37).
 
 Clique nas construções especiais para ler a descrição e ver a referência. Consulte as [fontes de cada local](docs/lugares.md).
 

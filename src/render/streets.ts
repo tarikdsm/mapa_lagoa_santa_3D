@@ -2,6 +2,7 @@ import { Batch, Frame, Mat, type V } from './batch.ts'
 import { bench, bin, bus, cables, car, iron, lightPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
 import type { Road,World } from '../world/data.ts'
 import { fairPlan, getulio } from '../world/fair.ts'
+import { gardenLights } from './sites/biblia.ts'
 import { Spatial, along, closest, lengths, random, type XZ } from '../world/geo.ts'
 
 type Anchor = XZ & {dx:number,dz:number}
@@ -35,6 +36,8 @@ function median(w:World,r:Road,s:number){
 function roadway(b:Batch,w:World,r:Road,start:number,end:number){
   const lane=r.width/r.lanes,one=(r.flags&1)!==0,cycle=r.kind===6,run=r.kind===7
   const orla=r.name.includes('Getúlio Vargas')
+  // The circular markings around the mast follow the island's true kerb.
+  if(r.name==='Praça da Bíblia')return
   const dash=(t:number,wid:number,c:number,l:number,gap=0,h=.066,a=0)=>{
     const first=gap?Math.floor(start/(gap+l))*(gap+l):start
     for(let s=first;s<end;s+=gap+l){
@@ -101,6 +104,7 @@ export class StreetKit {
     this.w=w
     const fair=fairPlan(w)
     this.lamps.push({x:110.4,z:-1510.5,r:11},{x:97.5,z:-1511.1,r:14})
+    this.lamps.push(...gardenLights,{x:-963,z:-1603,r:11.3})
     for(const r of w.roads) {
       const orla=r.name.includes('Getúlio Vargas')
       const main=r.kind<=1
@@ -111,7 +115,7 @@ export class StreetKit {
           this.add(p,b=>roadway(b,w,r,s,end))
         }
       }
-      if(r.kind===0&&(r.flags&1)&&r.xy[1]>r.xy[r.xy.length-1])this.avenue(r)
+      if(r.kind===0&&(r.flags&1)&&!(r.flags&2)&&r.xy[1]>r.xy[r.xy.length-1])this.avenue(r)
       if(r.id===30072216){
         // Cars visible between the trees on Av. das Palmeiras. The individual bays are approximate.
         for(const [s,c] of [[94,0xe4ded4],[101,0xbb3329],[116,0xcfd3da],[123,0xd7d4c2],[145,0x506070],[162,0x9eafb1],[183,0x31303a]]){

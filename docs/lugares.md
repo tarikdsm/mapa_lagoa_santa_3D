@@ -216,6 +216,22 @@ A [autorização municipal de 2026](https://www.lagoasanta.mg.gov.br/contratos/t
 
 O painel de orientação diante da porta traseira é uma criação para o jogo. Ele usa a geometria das lagoas e das vias principais da própria cena.
 
+## Praça da Bíblia
+
+[Caminhada entre as palmeiras](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=biblia&hora=10.9) · [Rotatória](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mastrobiblia&hora=10.4) · [Bandeira e lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bandeira&hora=9.85)
+
+As [pranchas municipais da tomada de preços 005/2020](https://www.lagoasanta.mg.gov.br/licitacao/tomada-preco/7236-2020-tomada-de-precos-5) orientam a implantação no encontro das avenidas. O [conjunto de projetos](https://www.lagoasanta.mg.gov.br/attachments/article/7236/Projetos%20PDF.zip) inclui a planta de urbanismo, revisão 02. O centro fica em E 615.485 m, N 7.829.315 m, adotado no mesmo fuso 23 S do modelo. O jardim tem raio externo de 28,65 m. As quatro passagens de 1,60 m partem do círculo central, de 5 m de raio. O recorte da ilha e dos canteiros separa as áreas de asfalto, concreto e plantio. A altura de cada ponto acompanha o terreno estimado.
+
+O projeto estrutural indica mastro de 38 m com cinco diâmetros de tubo entre 273 e 114,3 mm. A base de 1,90 × 1,90 m recebeu uma chapa de 1 m de lado, quatro chumbadores e enrijecedores. Os comprimentos de encaixe dos tubos são aproximados. As posições das palmeiras, dos postes de jardim e dos projetores seguem a distribuição das pranchas. A representação de lambari-roxo, liriope e grama esmeralda usa formas e tons estimados.
+
+O [pregão para compra de bandeiras, página 31](https://www.lagoasanta.mg.gov.br/attachments/article/9385/Edital%20%20PE%20042.pdf#page=31) inclui a dimensão de 7,70 × 5,40 m. O modelo usa a opção da bandeira do Brasil. O desenho segue os módulos do [artigo 5º da Lei 5.700](https://www.planalto.gov.br/ccivil_03/leis/l5700compilado.htm) e as posições das estrelas e letras no [diagrama vetorial de referência](https://commons.wikimedia.org/wiki/File:Flag_of_Brazil.svg). A inscrição tem orientação própria em cada face. O vento é simulado na versão WebGL. O GLB guarda uma posição fixa do tecido. Construção, plantio e bandeira em uso na data da visita real podem diferir.
+
+## Topo do Mundo
+
+[Subida da Rua Carlos Dias Ribeiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&hora=15.5) · [Vista da lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=topo&trecho=2390.57&pausa=1&hora=16.22&campo=31) · [Passeio curto na crista](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=crista&hora=16.4)
+
+O percurso virtual de 3,67 km tem 168 m de subida acumulada. A [nota sobre o traçado e o relevo](pesquisa.md#topo-do-mundo-e-relevo-das-estradas) identifica as fontes e a ligação estimada na encosta. A bicicleta está parada e serve de referência de escala. A visita virtual não confirma o acesso em campo.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

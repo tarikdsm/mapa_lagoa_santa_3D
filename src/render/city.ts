@@ -13,6 +13,7 @@ import { terrain, mountains, water, leisure, pavement } from './surface.ts'
 import { house, dress } from './houses.ts'
 import { grove, foliage } from './forest.ts'
 import { Grass } from './grass.ts'
+import { rigFlag } from './flag.ts'
 import { branches } from './crowns.ts'
 import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
@@ -110,6 +111,7 @@ export class LagoaSanta {
   private currentQuality:Quality='high'
   private pending=true
   private storm=0
+  private flag?:ReturnType<typeof rigFlag>
   private readonly civic:Mesh[]=[]
   private readonly visibility=new SiteVisibility()
   hour=13.8
@@ -206,6 +208,7 @@ export class LagoaSanta {
       const model=this.compile(site,site.label)
       if(model){
         model.userData.site=site.key
+        if(site.key==='biblia')this.flag=rigFlag(model.geometry)
         model.userData.cutoutShadow=site.surface.some((s,j)=>j%4===3&&(s===Mat.Shoot||s===Mat.Net))
         this.visibility.add(model)
         this.civic.push(model)
@@ -336,6 +339,7 @@ export class LagoaSanta {
     const detail=this.u.uPhotoMix.value===0
     const radius=detail&&this.layers.trees&&this.layers.details?[0,29,48,64][q]:0
     this.grass.update(cameraPosition,q,radius>0&&this.layers.terrain)
+    if(detail&&this.layers.buildings&&(x+963)**2+(z+1603)**2+(y-74)**2<850**2)this.flag?.(time,this.storm)
     const alt=Math.max(0,y-this.world.terrain.y(x,z))
     if(!this.pending && cameraPosition.distanceToSquared(this.previous)<(alt>450?40:7)**2)return
     this.previous.copy(cameraPosition)
@@ -373,6 +377,7 @@ export class LagoaSanta {
     this.blocks.length=this.trees.length=this.nearby.length=this.tiles.length=this.civic.length=this.pools.length=0
     this.details.clear()
     this.visibility.clear()
+    this.flag=undefined
     this.passes.dispose()
     this.grass.dispose()
     for(const a of Object.values(this.graphics))a.dispose()

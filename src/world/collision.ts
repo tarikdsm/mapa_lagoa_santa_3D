@@ -58,7 +58,7 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
     const table=new Map<number,number>()
     for(let i=0;i<site.indices.length;i+=3){
       const mat=site.surface[4*site.indices[i]+3]
-      if(mat===Mat.Leaves||mat===Mat.Shoot||mat===Mat.Palm||mat===Mat.Lamp||mat===Mat.Gravel||
+      if(mat===Mat.Leaves||mat===Mat.Shoot||mat===Mat.Palm||mat===Mat.Lamp||mat===Mat.Gravel||mat===Mat.Flag||mat===Mat.Petal||
          mat===Mat.Sign||mat===Mat.LitSign||mat===Mat.Fountain)continue
       for(let j=i;j<i+3;j++){
         const k=site.indices[j]

@@ -110,6 +110,8 @@ export function pavement(b:Batch,w:World,chunk:Paving,tracks=false) {
     if(tracks&&kind===2){
       const {lateral,radius}=crossTrack(w,px,pz)
       b.point(px,y+pavingLifts[kind],pz,color,Mat.Track,lateral,radius)
+    }else if(kind===1&&(px+963)**2+(pz+1603)**2<28.76**2){
+      b.point(px,y+pavingLifts[kind],pz,0xd4c7af,Mat.Slab,px,pz)
     }else b.point(px,y+pavingLifts[kind],pz,color,mat,px,pz)
     if(wall)b.point(px,y+.001,pz,0x898577,mat,px,pz)
   }

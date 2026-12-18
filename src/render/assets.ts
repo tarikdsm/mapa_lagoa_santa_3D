@@ -1,6 +1,7 @@
 import { CanvasTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, Texture } from 'three'
 import type { FileSource } from '../world/data.ts'
 import { exhibits } from './exhibits.ts'
+import { nationalFlag } from './flag-art.ts'
 import { crownParts, Crowns } from './crowns.ts'
 
 declare global {
@@ -86,6 +87,7 @@ export function lettering(limit=Infinity){
       c.fillText(line,x,y+121,444)
     }
   }
+  nationalFlag(c)
   const t=new CanvasTexture(fitRaster(canvas,limit) as HTMLCanvasElement)
   t.anisotropy=8
   return t

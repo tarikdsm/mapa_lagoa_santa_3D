@@ -8,7 +8,8 @@ export const Mat = {
   Grass:25, WallBack:26, WallBase:27, Net:28, Leaves:29, ShopGlass:30, LitSign:31,
   Runway:32, Blacktop:33, Solar:34, Blind:35, Mosaic:36, Fountain:37, Canvas:38, Stone:39, Bronze:40,
   Painting:41, Stained:42, Marble:43, Lining:44, Enamel:45, Airskin:46, Gallery:47,
-  Crystal:48, Exhibit:49, Shoot:50, Pool:51, LagoonTile:52, MirrorGlass:53, Track:54, Gravel:55
+  Crystal:48, Exhibit:49, Shoot:50, Pool:51, LagoonTile:52, MirrorGlass:53, Track:54, Gravel:55,
+  Flag:56, Petal:57
 } as const
 export type V = [number,number,number]
 

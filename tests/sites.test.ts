@@ -31,7 +31,10 @@ import { exercisePoint } from '../src/render/sites/recanto.ts'
 import { spaPoint } from '../src/render/sites/esuites.ts'
 import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
-import { Mat } from '../src/render/batch.ts'
+import { Batch, Mat } from '../src/render/batch.ts'
+import { flag,rigFlag } from '../src/render/flag.ts'
+import { biblePoint } from '../src/render/sites/biblia.ts'
+import { detailRanges } from '../src/render/visibility.ts'
 import { Survey } from '../src/world/survey.ts'
 import { along, Spatial } from '../src/world/geo.ts'
 import { circuits } from '../src/navigation/rides.ts'
@@ -57,6 +60,66 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('Praça da Bíblia mantém a rotatória asfaltada e os quatro passeios acessíveis',()=>{
+  const polar=(r:number,a:number)=>biblePoint(r*Math.sin(a),r*Math.cos(a))
+  const ring=(r:number)=>Array.from({length:361},(_,i)=>polar(r,i*Math.PI/180))
+  for(const r of [28.78,30,32,34.9])for(const [x,,z] of ring(r))assert.equal(s.pavingAt(x,z),0)
+  for(const r of [4.4,27.82]){
+    const path=ring(r)
+    for(const [x,,z] of path)assert.equal(s.pavingAt(x,z),1)
+    route(path,.042)
+  }
+  for(let i=0;i<4;i++){
+    const a=(i+.5)*Math.PI/2
+    route([polar(1.92,a),polar(27.82,a)],.032)
+    for(const [x,,z] of [polar(13,a),polar(22,a)])assert.equal(s.pavingAt(x,z),1)
+    const [x,,z]=polar(16,i*Math.PI/2)
+    assert.equal(s.pavingAt(x,z),-1)
+    assert.ok(Math.abs(s.floor(x,z)-w.terrain.y(x,z)-.219)<.015)
+  }
+  assert.equal(s.canStand(-963,-1603),false)
+  assert.equal(s.landmark(-963,-1603)?.key,'biblia')
+})
+
+test('bandeira preserva a tralha e o comprimento das duas faces durante as rajadas',()=>{
+  const batch=new Batch()
+  batch.box(0,0,0,.18,.18,.18,0xffffff)
+  const first=batch.count
+  flag(batch,[-962.832,77.42,-1603.08])
+  const rows=31,cols=43,size=rows*cols
+  assert.equal(batch.count-first,size*2)
+  const g=batch.finish()!,pose=rigFlag(g),{position:p,normal:n,uv}=g.attributes
+  const ranges=detailRanges(g)
+  assert.ok(ranges[0]>=2*6*(cols-1)*(rows-1))
+  const point=(i:number)=>new Vector3().fromBufferAttribute(p,i)
+  const anchor=point(first),edge=point(first+cols-1)
+  let deflection=0
+  for(const t of [0,1.54,2.17,9.9,346.17]){
+    pose(t,t>2?1:0)
+    assert.equal(point(0).x,Math.fround(batch.positions[0]))
+    deflection=Math.max(deflection,edge.distanceTo(point(first+cols-1)))
+    for(let i=0;i<rows;i++){
+      const row=first+i*cols
+      assert.ok(Math.abs(point(row).distanceTo(anchor)-i*5.4/(rows-1))<.00001)
+      assert.equal(p.getX(row),anchor.x)
+      assert.equal(p.getZ(row),anchor.z)
+      let length=0
+      for(let j=0;j<cols;j++){
+        const k=row+j
+        if(j)length+=point(k).distanceTo(point(k-1))
+        assert.ok(point(k).equals(point(k+size)))
+        assert.equal(uv.getX(k),uv.getX(row+size+cols-1-j))
+        const normal=new Vector3().fromBufferAttribute(n,k)
+        assert.ok(Math.abs(normal.length()-1)<1e-6)
+        assert.ok(normal.negate().equals(new Vector3().fromBufferAttribute(n,k+size)))
+      }
+      assert.ok(Math.abs(length-7.7)<.001)
+    }
+  }
+  assert.ok(deflection>.37)
+  g.dispose()
+})
 
 test('rodoviária preserva o meio-fio e dá acesso ao café e às duas escadas do ônibus',()=>{
   const path=[[8.96,-14.117],[11.676,-14.117],[11.676,-4.869],[8.9,-4.869]]

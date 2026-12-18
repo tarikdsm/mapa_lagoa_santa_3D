@@ -259,7 +259,7 @@ try{
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
       ['floriano',360,800],['estadio',393,852],['areiao',375,812],['peteca',390,800],
-      ['ninho',390,868],['rodoviaria',360,800],['topo',320,668],['crista',1186,725],
+      ['ninho',390,868],['rodoviaria',360,800],['biblia',390,844],['topo',320,668],['crista',1186,725],
       ['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
@@ -288,6 +288,22 @@ try{
         await page.locator('#seek').evaluate(r=>{r.value='1000';r.dispatchEvent(new Event('input'))})
         await page.waitForFunction(()=>document.querySelector('#where')?.textContent==='Estádio Dr. Lindouro Avelar')
         assert.ok(await page.evaluate(()=>window.lsTest.nav.finished))
+      }
+      if(id==='biblia'){
+        // Pausing the walk stops the camera, the flag still catches the wind.
+        const mesh=await page.evaluateHandle(()=>{
+          const {city,nav}=window.lsTest
+          nav.seek(113.06)
+          const {geometry}=city.root.children.find(m=>m.userData.site==='biblia')
+          const p=geometry.getAttribute('position'),face=geometry.getAttribute('surface').array
+          const first=face.findIndex((v,i)=>i%4===3&&v===56)>>2
+          if(first<0)throw Error('Bandeira ausente')
+          const edge=first+42
+          return {p,edge,x:p.getX(edge),z:p.getZ(edge)}
+        })
+        await page.waitForFunction(({p,edge,x,z})=>Math.hypot(p.getX(edge)-x,p.getZ(edge)-z)>.08,mesh,{timeout:8000})
+        await mesh.dispose()
+        assert.ok(Math.abs((await status()).progress-113.06)<.02)
       }
       assert.equal(b.offscreen,false)
       console.log(id,width,'altura',b.altitude.toFixed(2),'trecho',b.progress.toFixed(1))

@@ -29,6 +29,7 @@ import { areiao } from './areiao.ts'
 import { ninho } from './ninho.ts'
 import { terminal } from './terminal.ts'
 import { topo } from './topo.ts'
+import { biblia } from './biblia.ts'
 
 export class Landmark extends Packed {
   readonly key:string
@@ -87,6 +88,7 @@ export function sites(w:World){
   make('ninho','Ninho Skate Park',534.065,-2097.006,ninho)
   make('rodoviaria','Terminal Rodoviário João Cândido Dias de Avelar',-1047.43,-1480.57,terminal)
   make('topo','Topo do Mundo',4275.626,-171.938,topo)
+  make('biblia','Praça da Bíblia',-963,-1603,biblia)
   const collection={models,access,fairAccess}
   cache.set(w,collection)
   return collection

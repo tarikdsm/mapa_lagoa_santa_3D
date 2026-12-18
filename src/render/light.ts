@@ -84,10 +84,13 @@ vec3 sky(vec3 ray){
   float az=(atan(ray.x,-ray.z)-atan(uSun.x,-uSun.z))/(2.*PI);
   float el=asin(clamp(ray.y,-1.,1.))/PI+.5;
   float lift=asin(uSun.y)/PI;
-  vec2 uv=vec2(az+.596,el+(.213-lift)*smoothstep(.48,.64,el));
+  // A direct offset at the zenith would pinch a full ring of clouds into a
+  // single point. Fade the solar correction above the arc of the sun.
+  float offset=1.-smoothstep(.784,1.,el);
+  vec2 uv=vec2(az+.596,el+(.213-lift)*smoothstep(.48,.64,el)*offset);
   // Explicit LOD avoids a dark meridian where atan wraps at 180°.
   vec3 blue=textureLod(uSky,uv,.15).rgb;
-  vec3 peach=textureLod(uDusk,vec2(az+.547,el+(.052-lift)*smoothstep(.5,.60,el)),.15).rgb;
+  vec3 peach=textureLod(uDusk,vec2(az+.547,el+(.052-lift)*smoothstep(.5,.60,el)*offset),.15).rgb;
   peach*=mix(vec3(1.12,.70,.38),vec3(.31,.49,.78),smoothstep(-.015,.38,ray.y));
   float bright=pow(disc,27.);
   peach+=vec3(.32,.14,.065)*bright;
@@ -95,7 +98,7 @@ vec3 sky(vec3 ray){
   day=mix(uHaze,day,smoothstep(-.036,.117,ray.y));
   day+=vec3(.45,.4,.31)*(pow(disc,2600.)+.17*pow(disc,11.));
   vec3 night=mix(vec3(.085,.133,.221),vec3(.012,.025,.074),smoothstep(-.16,.58,ray.y));
-  vec2 star=vec2(az,el)*vec2(2170.,1085.);
+  vec2 star=ray.xz*633./max(1.,1.+ray.y);
   night+=smoothstep(.994,.9997,hash(floor(star)))*smoothstep(.13,.50,ray.y)*.63*
     (1.-smoothstep(.125,.43,length(fract(star)-.5)));
   vec3 c=mix(night,day,uDay);
