@@ -1,3 +1,4 @@
+export { prepareViewer as prepareStandaloneViewer } from './render/warm.ts'
 export { createLagoaSanta, LagoaSanta, sectors, type Sector, type Layer, type SceneOptions } from './render/city.ts'
 export { loadWorld, World, styles, sources, origins, roadTypes, pavingLifts, trunkRadius } from './world/data.ts'
 export type { FileSource, Manifest, Quality, Building, Road, Lake, Panorama, Paving, Feature, Zone, Footprint } from './world/data.ts'

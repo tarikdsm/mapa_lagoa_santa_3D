@@ -53,6 +53,12 @@ O visor prepara em paralelo os programas gráficos das [famílias de materiais](
 
 Ao acrescentar um local em `sites`, inclua sua chave em uma família e associe os materiais opacos usados pelo modelo. O teste dos marcos compara a lista com os dados dos vértices. `npm run thumbs` também confere as malhas de terreno, ruas, vizinhança e objetos próximos que aparecem nas vistas. `city.opaque` reúne os materiais opacos, inclusive os que recebem sombra. O uso de `createLagoaSanta()` com um renderizador próprio continua independente do pré-carregamento do visor.
 
+### Visor independente
+
+A [demonstração](../examples/kit/index.html) usa `prepareStandaloneViewer(renderer)` para compilar os materiais durante a leitura dos dados. O método ajusta `renderer.outputColorSpace` para `THREE.LinearSRGBColorSpace`, pois os shaders da cidade já convertem as cores para a tela. Use essa opção quando a cidade controla o renderizador. Se o seu jogo compartilha o renderizador com outros elementos, use o exemplo acima para preservar as configurações do jogo.
+
+O objeto retornado fornece `materials` para a opção `prepared` de `createLagoaSanta` e uma promessa `ready`. Aguarde a cena e a promessa antes do primeiro quadro. Chame `release()` para liberar a geometria temporária. Os materiais continuam na cena até `city.dispose()`.
+
 ## Sistema de coordenadas e colisão
 
 A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EPSG 32723. A vertical usa uma cota local estimada de 738 m. A origem fica próxima da Lagoa Central. Uma câmera ou cápsula precisa receber sua altura acima do piso.

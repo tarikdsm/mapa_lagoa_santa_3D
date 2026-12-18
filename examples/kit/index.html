@@ -23,12 +23,17 @@
   </section>
   <script type="module">
     import * as THREE from 'three'
-    import { createLagoaSanta, Observer, home, neutral, collisionTile, sectors } from './lagoa-santa.mjs'
+    import { prepareStandaloneViewer, createLagoaSanta, Observer, home, neutral, collisionTile, sectors } from './lagoa-santa.mjs'
     const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true})
     document.body.appendChild(renderer.domElement)
     const scene=new THREE.Scene()
     const info=document.querySelector('#info')
-    const map=await createLagoaSanta({base:'./public/',hour:10.5,progress:(n,label)=>{info.innerText=label}})
+    const warm=prepareStandaloneViewer(renderer)
+    const [map]=await Promise.all([
+      createLagoaSanta({base:'./public/',hour:10.5,prepared:warm.materials,
+        maxTextureSize:renderer.capabilities.maxTextureSize,progress:(n,label)=>{info.textContent=label}}),
+      warm.ready
+    ]).finally(()=>warm.release())
     scene.add(map.root)
     const nav=new Observer(map.world)
     const button=document.querySelector('button')

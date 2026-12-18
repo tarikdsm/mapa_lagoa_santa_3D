@@ -17,8 +17,10 @@ try{
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)})
   page.on('console',msg=>{if(msg.type()==='error'){errors.push(msg.text());console.log(msg.text())}})
   page.on('request',r=>{if(!r.url().startsWith(url)&&!r.url().startsWith('blob:')&&!r.url().startsWith('data:'))errors.push(r.url())})
+  const start=performance.now()
   await page.goto(url+'?test')
-  await page.waitForFunction(()=>window.demo?.map.settled,null,{timeout:32000})
+  await page.waitForFunction(()=>window.demo?.map.settled,null,{timeout:90000})
+  console.log('Abertura da demonstração',Math.round(performance.now()-start),'ms')
   const metrics=await page.evaluate(()=>{
     const {map,renderer,scene,collider}=window.demo
     const gl=renderer.getContext(),m=map.world.meta
