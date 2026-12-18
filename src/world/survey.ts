@@ -196,7 +196,9 @@ export class Survey {
     const structure=reference&&!replaced.has(reference.uid)?reference:undefined
     const street=w.road(x,z,70)
     const floor=(water?water.level:w.terrain.y(x,z))+w.meta.origin[2]
-    return {x,z,gps,structure,reference,landmark:this.landmark(x,z),water,street,floor,ground:grade(w.terrain,x,z),paving:this.pavingAt(x,z),
+    const paving=this.pavingAt(x,z),landmark=this.landmark(x,z)
+    const cover=!structure&&!water&&!landmark&&paving<0?w.cover?.at(x,z):undefined
+    return {x,z,gps,structure,reference,landmark,water,street,floor,ground:grade(w.terrain,x,z),paving,cover,
       shape:structure&&measureBuilding(w.terrain,structure),
       bend:street&&curvature(street.road,street.at.at),
       road:street&&streetGrade(w,street.road,street.at.at),

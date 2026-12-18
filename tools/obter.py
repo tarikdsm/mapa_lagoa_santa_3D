@@ -21,6 +21,8 @@ DEM = 'https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S20_00_
 GEDTM = ('https://opentopography.s3.sdsc.edu/raster/GEDTM30/GEDTM30_be/'
          'gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif')
 INPE = 'https://data.inpe.br/bdc/data/CB4A-WPM-PCA-FUSED/v001/200/138/2026/7/CBERS4A_WPM_PCA_RGB321_20260723_200_138.tif'
+WPM = ('https://data.inpe.br/bdc/data/CB4A-WPM-L4-DN/2026_07/CBERS_4A_WPM_RAW_2026_07_23.12_41_31_ETC2/'
+       '200_138_0/4_BC_UTM_WGS84/CBERS_4A_WPM_20260723_200_138_L4_BAND')
 CHM = 'https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/'
 OB = 'https://storage.googleapis.com/open-buildings-temporal-data/v1/'
 STAC = 'https://stac.overturemaps.org/2026-12-16.0/buildings/building/'
@@ -66,6 +68,11 @@ def crop_cog(url, name, bands, bounds=ENVELOPE, crs="EPSG:32723", factor=1):
                 out.write(data)
             tmp.replace(path)
             print('OK', name, path.stat().st_size, flush=True)
+
+
+def multispectral():
+    for band in (3, 4):
+        crop_cog(f'{WPM}{band}.tif', f'inpe-b{band}.tif', [1])
 
 
 def heights():
@@ -116,7 +123,7 @@ def osm():
 
 if __name__ == "__main__":
     steps = {'heights': heights, 'trees': trees, 'buildings': buildings,
-             'sat': lambda: crop_cog(INPE, 'inpe.tif', [1, 2, 3]),
+             'sat': lambda: crop_cog(INPE, 'inpe.tif', [1, 2, 3]), 'nir': multispectral,
              'sat-far': lambda: crop_cog(INPE, 'inpe-far.tif', [1, 2, 3],
                                           (605248,7816512,627648,7838912), factor=8),
              'dem': lambda: fetch(DEM, 'dem.tif'), 'osm': osm,

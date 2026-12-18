@@ -130,6 +130,14 @@ Clique nas construções especiais para ler a descrição e ver a referência. C
 
 Clique em qualquer parte de um marco para consultar a cota, a altura sobre o solo ou sobre a água e o ângulo da face selecionada. Em **GeoJSON** você salva esse ponto 3D com as medidas do modelo. Use **A pé aqui** em um piso livre para explorar o andar clicado. A tecla **G** mede o perfil do terreno.
 
+## Solo e vegetação
+
+[Caminhar sob as árvores perto do Ninho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.62377204&lon=-43.88338063&rumo=-31&inclinacao=-5&hora=15.46) · [Ver o terreno avermelhado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.62392719&lon=-43.88508648&rumo=143&inclinacao=-12&hora=13.21)
+
+Clique no chão para consultar a cobertura estimada. A cena usa as [bandas vermelha e infravermelha do INPE](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items/CBERS_4A_WPM_20260723_200_138_L4), a cor da imagem orbital e a distribuição de copas e construções. Em **Camadas**, alterne entre **Mundo 3D** e **Satélite** para comparar a mesma área. A vegetação baixa em 3D aparece perto da câmera a partir da qualidade média.
+
+O [guia de integração](docs/integracao.md#cobertura-do-solo) descreve o acesso aos três pesos visuais pelo módulo Three.js, pelo GeoJSON e pelo GeoTIFF de cobertura. Veja também o [método e as limitações](docs/pesquisa.md#cobertura-do-solo).
+
 ## Como o modelo foi feito
 
 Há 30.251 volumes construídos, 14 superfícies de água e 452,42 km de eixos mapeados, incluindo vias de acesso e pistas. O relevo de origem tem cerca de 30 m de resolução, interpolado numa malha de 8 m com ajustes nas margens e vias. As alturas de 25.711 edificações usam estimativas orbitais. Formas de telhados, fachadas, vegetação, mobiliário e elementos sem medições são interpretações visuais. O modelo serve para exploração e desenvolvimento de cenas. Obras e levantamentos cadastrais exigem dados de campo.

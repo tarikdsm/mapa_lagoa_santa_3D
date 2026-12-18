@@ -8,6 +8,7 @@ export function lighting(a:Assets){
     uKey:{value:new Color()},uFill:{value:new Color()},uHaze:{value:new Color()},
     uSky:{value:a.day},uDusk:{value:a.evening},uAtlas:{value:a.trees},uSign:{value:a.sign},
     uSoil:{value:a.land},uPhoto:{value:a.sat},uOuter:{value:a.far},uTiles:{value:a.tiles},uMural:{value:a.mural},
+    uCover:{value:null as Texture|null},uHasCover:{value:0},
     uTreeRadius:{value:0},uBranches:{value:a.branches},
     uGallery:{value:a.gallery},uExhibit:{value:a.exhibit},
     uDepthA:{value:null as Texture|null},uDepthB:{value:null as Texture|null},

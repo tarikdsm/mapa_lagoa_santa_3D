@@ -60,12 +60,12 @@ try{
   if(maxTexture){
     const sizes=await page.evaluate(()=>{
       const {city,renderer}=window.lsTest
-      return [renderer.capabilities.maxTextureSize,...['sat','land','day','sign','exhibit'].map(key=>{
+      return [renderer.capabilities.maxTextureSize,city.u.uCover.value.image.width,...['sat','land','day','sign','exhibit'].map(key=>{
         const image=city.graphics[key].image
         return Math.max(image.width,image.height)
       })]
     })
-    console.log('Limite de textura, satélite, solo, céu, letreiros e atlas',sizes)
+    console.log('Limite de textura, cobertura, satélite, solo, céu, letreiros e atlas',sizes)
     assert.equal(sizes[0],maxTexture)
     assert.ok(sizes.every(n=>n>0&&n<=maxTexture))
   }
@@ -138,7 +138,45 @@ try{
     }
     await click('home');await ready()
   }
-  if(mode==='film'){
+  if(mode==='ground'){
+    const go=async (x,z,yaw,pitch)=>{
+      await page.evaluate(view=>window.lsTest.nav.go(view,false),{x,z,yaw,pitch,mode:'walk',distance:1.72})
+      await ready()
+      assert.equal((await coords())[11],0)
+    }
+    const plants=async shown=>page.waitForFunction(shown=>{
+      const grass=window.lsTest.city.grass
+      return grass.mesh.visible===shown&&(grass.geometry.instanceCount>0)===shown
+    },shown,{timeout:9000})
+    await go(637,-2056,-31,-5)
+    await click('layers');await click('quality:high');await plants(true)
+    await click('close');await snap('capim')
+    await click('layers')
+    await click('quality:low');await plants(false)
+    await click('quality:medium');await plants(true)
+    await click('satellite');await plants(false)
+    await click('model');await plants(true)
+    await page.locator('[data-layer="trees"]').uncheck();await plants(false)
+    await page.locator('[data-layer="trees"]').check();await plants(true)
+    await click('close')
+    for(const [x,z,label,field] of [[453,-2003,'Terra exposta','terra'],[656,-2097,'Vegetação','vegetacao']]){
+      await go(x,z,0,-89.9)
+      await page.mouse.click(756,444)
+      await page.waitForFunction(()=>window.lsTest.panel==='inspect')
+      assert.ok((await page.locator('.inspection').innerText()).includes(label))
+      const request=page.waitForEvent('download',{timeout:5400})
+      await click('point-file')
+      const file=await request
+      const {properties}=JSON.parse(await readFile(await file.path(),'utf8'))
+      assert.ok(properties.pesos_visuais[field]>.9)
+      console.log(label,properties.pesos_visuais)
+      await snap('cobertura-'+field);await click('close')
+    }
+    await page.setViewportSize({width:390,height:844})
+    await go(657,-2097,-99,-8);await plants(true)
+    await snap('capim-celular')
+    assert.equal((await coords())[11],0)
+  }else if(mode==='film'){
     const track=page.locator('#cinema input')
     const seek=async seconds=>{
       await track.evaluate((e,t)=>{e.value=t;e.dispatchEvent(new Event('input'))},seconds)

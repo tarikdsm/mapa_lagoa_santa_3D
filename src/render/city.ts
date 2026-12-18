@@ -1,6 +1,6 @@
 import {
   BoxGeometry, CanvasTexture, Group, Mesh, Vector3, type Material, type BufferGeometry, type WebGLRenderer,
-  type PerspectiveCamera
+  DataTexture, RGFormat, LinearFilter, LinearMipmapLinearFilter, type PerspectiveCamera
 } from 'three'
 import { loadWorld, type Building, type FileSource, type Paving, type Quality, type World, type Zone } from '../world/data.ts'
 import { clamp, extent, type XZ } from '../world/geo.ts'
@@ -12,6 +12,7 @@ import { SiteVisibility } from './visibility.ts'
 import { terrain, mountains, water, leisure, pavement } from './surface.ts'
 import { house, dress } from './houses.ts'
 import { grove, foliage } from './forest.ts'
+import { Grass } from './grass.ts'
 import { branches } from './crowns.ts'
 import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
@@ -90,6 +91,7 @@ export class LagoaSanta {
   readonly foliageDepth
   readonly branches
   readonly branchesDepth
+  readonly grass:Grass
   readonly nearby:Mesh[]=[]
   readonly waterMat
   readonly poolMat
@@ -117,6 +119,13 @@ export class LagoaSanta {
   constructor(readonly world:World,readonly graphics:Assets,limit=Infinity){
     this.root.name='Lagoa Santa • UTM 23S'
     this.u=lighting(graphics)
+    if(world.cover){
+      const {data,width,height}=world.cover.channels(limit)
+      const mix=new DataTexture(data,width,height,RGFormat)
+      mix.minFilter=LinearMipmapLinearFilter;mix.magFilter=LinearFilter
+      mix.generateMipmaps=true;mix.needsUpdate=true
+      this.u.uCover.value=mix;this.u.uHasCover.value=1
+    }
     this.u.uSize.value.set(world.meta.width,world.meta.depth)
     this.u.uDatum.value=world.meta.origin[2]
     this.streets=new StreetKit(world)
@@ -126,6 +135,10 @@ export class LagoaSanta {
     this.foliageDepth=foliage(this.u,true)
     this.branches=branches(this.u)
     this.branchesDepth=branches(this.u,true)
+    this.grass=new Grass(world,this.u)
+    // Only the main pass needs the blades. Picking, shadows and reflections
+    // use the underlying terrain, which already has the same colour blend.
+    this.root.add(this.grass.mesh)
     this.waterMat=stillWater(this.u)
     this.poolMat=stillWater(this.u,true)
     this.skyMat=skyMaterial(this.u)
@@ -319,12 +332,13 @@ export class LagoaSanta {
       this.refresh()
       this.currentQuality=quality
     }
-    const alt=Math.max(0,y-this.world.terrain.y(x,z))
-    if(!this.pending && cameraPosition.distanceToSquared(this.previous)<(alt>450?40:7)**2)return
-    this.previous.copy(cameraPosition)
     const q=['low','medium','high','ultra'].indexOf(quality)
     const detail=this.u.uPhotoMix.value===0
     const radius=detail&&this.layers.trees&&this.layers.details?[0,29,48,64][q]:0
+    this.grass.update(cameraPosition,q,radius>0&&this.layers.terrain)
+    const alt=Math.max(0,y-this.world.terrain.y(x,z))
+    if(!this.pending && cameraPosition.distanceToSquared(this.previous)<(alt>450?40:7)**2)return
+    this.previous.copy(cameraPosition)
     this.u.uTreeRadius.value=radius
     this.graphics.crowns.refresh(this.world,cameraPosition,radius)
     this.nearby.forEach((m,j)=>m.visible=this.graphics.crowns.parts[j].instanceCount>0)
@@ -360,8 +374,10 @@ export class LagoaSanta {
     this.details.clear()
     this.visibility.clear()
     this.passes.dispose()
+    this.grass.dispose()
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
+    this.u.uCover.value?.dispose()
     for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.branches,this.branchesDepth,this.skyMat,this.waterMat,this.poolMat])m.dispose()
   }
 }

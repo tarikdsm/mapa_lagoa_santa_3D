@@ -14,6 +14,7 @@ from PIL import Image
 from amostras import footprints
 from geo import (CACHE, OUT, E, N, W, D, HW, HD, ZERO, STEP, LONLAT, parts, decimetres, save)
 from terreno import relief, textures, trees, HORIZON, FARSTEP
+from cobertura import surface_cover
 from vias import collect, road_line, PATH
 from lacunas import INFERRED, separate, recover, hotel_uses, overlaps
 
@@ -157,7 +158,7 @@ def build():
     s = np.load(CACHE/'amostras.npz')
     assert len(polys) == len(s['heights'])
     _, shores = relief(lakes, features)
-    rgb = textures(s, polys, masks, lakes)
+    rgb = textures(s)
     buildings, valid, flags = city_blocks(polys, info, s, masks, lakes, features['zones'], rgb)
     flags.update(separate(buildings, valid, info))
     local_details(buildings, valid, masks, lakes)
@@ -185,9 +186,10 @@ def build():
                   byFootprint=counts(buildings,5,DATASETS), byHeight=counts(buildings,4,HEIGHTS),
                   byUse=counts(buildings,2,STYLES), processing=dict(flags))
     meta = dict(format=1, name="Lagoa Santa • MG", epsg=32723, origin=[E,N,ZERO], limits=LONLAT,
-                width=W, depth=D, step=STEP, horizon=HORIZON, farStep=FARSTEP, stats=metric)
+                width=W, depth=D, step=STEP, horizon=HORIZON, farStep=FARSTEP, coverStep=4, stats=metric)
     save(OUT/'manifesto.json', meta)
     world = {**features,'buildings':buildings,'lakes':lakes_out}
+    surface_cover(world, s, rgb)
     payload = json.dumps(world, separators=(',',':'), ensure_ascii=False, allow_nan=False).encode()
     (OUT/'cidade.json.gz').write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
     print('Estatísticas',metric)

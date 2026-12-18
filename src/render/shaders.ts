@@ -29,6 +29,8 @@ varying vec3 vColour;
 flat varying float vMaterial;
 uniform highp sampler2DArray uTiles;
 uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit, uBranches;
+uniform sampler2D uCover;
+uniform float uHasCover;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -114,19 +116,33 @@ void main(){
       }
       ground=mix(ground,photo,uPhotoMix);
     }
-    float green=smoothstep(.003,.061,ground.g-ground.r);
-    float near=1.-smoothstep(55.,310.,dist);
+    float near=(1.-smoothstep(49.,263.,dist))*(1.-uPhotoMix);
     c=ground;
     if(near>.0){
-      vec3 grassy=tile(p/3.48,2.);
-      float pavement=lum(tile(p/5.,5.));
-      float tufts=lum(tile(p/1.84,3.));
-      float r=lum(grassy)*1.94+tufts*.86;
-      vec3 mixed=mix(vec3(.77,.73,.692)*(.39+pavement*1.2),
-        mix(ground,vec3(.405,.50,.265),.43)*r,green);
-      c=mix(c,mix(ground,mixed,.75),near);
+      // Satellite colour is independent of the surface blend. The north
+      // row of the coverage buffer is the first row of the DataTexture.
+      vec2 weights=uHasCover>.5?texture2D(uCover,vec2(vUv.x,1.-vUv.y)).rg:
+        vec2(smoothstep(.003,.061,ground.g-ground.r),0.);
+      vec2 q=mat2(.842,.539,-.539,.842)*p;
+      float mottle=.64*noise(q*.253)+.36*noise(p*1.67);
+      float tufts=lum(tile(q/1.31,3.));
+      float grass=lum(tile(p/3.85,2.));
+      float clay=lum(tile(q/5.23,10.));
+      float grit=lum(tile(p.yx/1.67,10.));
+      float floorTile=lum(tile(p/5.,5.));
+      float green=sat(weights.r+weights.r*(1.-weights.r)*(1.43*(mottle-.5)+2.4*(tufts-.234)));
+      float soil=(1.-green)*sat(weights.g/max(.001,1.-weights.r));
+      float hard=1.-green-soil;
+      float g=clamp(1.+1.83*(grass-.372)+2.61*(tufts-.235),.58,1.48);
+      float e=clamp(1.+3.71*(clay-.306)+3.86*(grit-.307),.57,1.48);
+      vec3 palette=green*mix(vec3(.567,.528,.288),vec3(.338,.458,.202),sat(.18+mottle*.74+.37*weights.r))+
+        soil*vec3(.663,.425,.258)+hard*vec3(.671,.646,.598);
+      vec3 mixed=mix(ground,palette,.482);
+      float detail=green*g+soil*e+hard*(.298+1.43*floorTile);
+      mixed*=detail*(1.+.26*(mottle-.5)*(1.-hard));
+      c=mix(c,mixed,near);
     }
-    c*=1.04;
+    c*=1.+.04*(1.-uPhotoMix);
     if(uContours>0.){
       float h=vPos.y+uDatum;
       c=mix(c,vec3(.77,.55,.20),lines(h*.2,.021)*.45*uContours);

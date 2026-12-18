@@ -63,13 +63,15 @@ export class Inspector {
     const {nav}=this
     this.target=p
     const {x,z}=p
-    const {gps:g,structure:b,street,water,ground,floor,road,roof,paving,shape,bend}=nav.survey.inspect(x,z)
+    const {gps:g,structure:b,street,water,ground,floor,road,roof,paving,cover,shape,bend}=nav.survey.inspect(x,z)
     const address=street?.road.name||''
     const w=this.city.world
     const landmark=p.site?guide[p.site]:undefined
     const tag=landmark?'Visita · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
     const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
     const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
+    const surface=cover?(cover.vegetation>.55?'Vegetação':cover.earth>.55?'Terra exposta':
+      cover.paving>.55?'Piso construído':'Mista'):undefined
     const feature=b&&roof&&shape?[
       row('Uso provável',styles[b.kind]),row('Área da projeção',num(shape.footprint,0)+' m²'),
       row('Retângulo envolvente',num(shape.length)+' × '+num(shape.width)+' m'),
@@ -82,7 +84,7 @@ export class Inspector {
       row('Espelho d’água',num(water.area/10000,2)+' ha'),row('Nível no modelo',num(water.level+w.meta.origin[2])+' m'),
       row('Contorno','OpenStreetMap')
     ].join(''):street&&road?[
-      row('Superfície',pavement[paving]||'Solo'),
+      paving>=0?row('Superfície',pavement[paving]):'',
       row('Via mais próxima',roadTypes[street.road.kind]),
       row('Distância ao eixo',dist(street.at.distance)),
       row('Largura adotada',num(street.road.width)+' m'),
@@ -101,6 +103,7 @@ export class Inspector {
       <button class="gps-copy" data-act="copy" title="Copiar coordenadas">${coords} ${icon('copy',14)}</button>
       ${metrics(water?'Cota da água':'Altitude do solo',num(h)+' m',water?'Superfície':'Inclinação do solo',water?'Plana':num(ground.degrees)+'°')}
       ${water?'':row('Declive do terreno',num(ground.slope)+'%'+score)}
+      ${surface&&!landmark?row('Cobertura estimada',surface):''}
       ${landmark&&p.y!==undefined?`<p>${esc(landmark.summary)}</p>
         ${row('Cota no ponto clicado',num(w.meta.origin[2]+p.y,2)+' m')}
         ${row(water?'Sobre a água':'Sobre o terreno',num(w.meta.origin[2]+p.y-floor,2)+' m')}
@@ -199,6 +202,8 @@ export class Inspector {
         superficie_m:info.floor,declive_percentual:info.water?0:info.ground.slope,id:b?.uid??info.water?.id,
         altura_m:b?.height,origem_altura:b&&origins[b.origin],origem:b?sources[b.source]:info.water?'OpenStreetMap':'GEDTM30',
         area_m2:info.shape?.footprint,telhado_m2:info.shape?.cover,volume_modelo_m3:info.shape?.cubic,
+        pesos_visuais:info.cover&&{vegetacao:info.cover.vegetation,terra:info.cover.earth,piso:info.cover.paving},
+        fonte_cobertura:info.cover&&'Estimativa visual · INPE CBERS-4A WPM 23/07/2026 e CHMv2, Meta e WRI · CC BY 4.0',
         azimute_via_graus:info.road?.azimuth,rampa_via_percent:info.road?.slope,raio_curva_m:info.bend?.radius,
         atribuicao:'© OpenStreetMap contributors, Overture Maps Foundation, Google Research, Microsoft · ODbL 1.0'}
       download('lagoa-santa.geojson',JSON.stringify({type:'Feature',geometry,properties:props}))

@@ -86,41 +86,27 @@ def mask(items, res=2, dtype='uint8', fill=0):
                      dtype=dtype, fill=fill)
 
 
-def textures(samples, roofs, roads, lakes):
-    """CBERS reflectances + subpixel land cover. An unshaded recolour is kept for map comparison."""
-    sat = samples['sat'].astype('f4')
+def stretch(sat):
     low = np.array([20, 28, 43], dtype='f4')[:, None, None]
     scale = np.array([124, 81, 73], dtype='f4')[:, None, None]
-    rgb = np.clip((sat-low) / scale, .005, 1)**.69
+    return np.clip((sat.astype('f4')-low) / scale, .005, 1)**.69
+
+
+def orbital_rgb(samples):
+    """Display colours from the registered INPE fusion, also used to tint roofs."""
+    rgb = stretch(samples['sat'])
     rgb[0] *= 1.025
     rgb = np.moveaxis(np.clip(rgb*245, 0, 255), 0, 2)
+    return rgb
+
+
+def textures(samples):
+    rgb = orbital_rgb(samples)
     Image.fromarray(rgb.astype('uint8')).save(OUT/'cbers.webp', quality=83, method=4)
     with rio.open(CACHE/'inpe-far.tif') as src:
-        outside = np.clip((src.read().astype('f4')-low)/scale,.005,1)**.69
+        outside = stretch(src.read())
         outside = np.moveaxis(outside*207,0,2)+np.array([14,25,8],dtype='f4')
         Image.fromarray(outside.astype('uint8')).save(OUT/'horizonte.webp',quality=87,method=4)
-    # The street-level scene has real walls and its own shadows. Reduce double edges
-    # from the orbital acquisition while preserving spatial variation at long range.
-    canopy = samples['trees'].reshape(D//2, 2, W//2, 2).max(axis=(1,3)).astype('f4')
-    roof = mask(((p, 1) for p in roofs), dtype='float32')
-    street = mask(((g, 1) for g in roads), dtype='float32')
-    water = mask(((p, 1) for p, *_ in lakes), dtype='float32')
-    bright = np.clip((rgb.mean(2)-68)/90, -.35, 1.)
-    near_houses = ndi.gaussian_filter(roof, 4)
-    paint = np.clip(np.maximum(roof, street)*.9+near_houses*.86, 0, 1)
-    foliage = np.clip((canopy-1.0)/6, 0, 1)
-    palette = rgb*.54 + np.array([54, 68, 37], dtype='f4')
-    palette += bright[..., None]*np.array([20, 11, -2], dtype='f4')
-    concrete = 132 + np.clip(rgb*.27 - 32, -25, 25)
-    concrete += np.array([10, 3, -7], dtype='f4')
-    palette += (concrete - palette)*paint[..., None]
-    forest = np.clip(.43*rgb, 0, 54) + np.array([42, 65, 31], dtype='f4')
-    palette += (forest-palette)*foliage[..., None]
-    palette += (np.array([121,125,90],dtype='f4')-palette)*water[..., None]
-    # Constant AO only. Directional projected shadows are drawn separately.
-    occlusion = np.clip(1.14*ndi.gaussian_filter(roof, .92)+.60*ndi.gaussian_filter(foliage,1.1),0,1)
-    palette *= np.expand_dims(1-.35*occlusion,2)
-    Image.fromarray(np.clip(palette,0,255).astype('uint8')).save(OUT/'solo.webp', quality=87, method=4)
     return rgb
 
 

@@ -190,7 +190,37 @@ def contours():
     layer('curvas_5m','LineString',shapes,{'cota_m':cotas,'mestra_20m':[int(n%20==0) for n in cotas]},DTM)
 
 
+def cover_raster():
+    step = META['coverStep']
+    packed = np.frombuffer(gzip.decompress((OUT/'cobertura.bin.gz').read_bytes()), 'u1').reshape(D//step, W//step)
+    valid = packed != 255
+    green, earth = packed >> 4, packed & 15
+    assert np.all((green+earth)[valid] <= 15)
+    data = np.stack([green, earth, 15-green-earth])
+    data[:, ~valid] = 255
+    dest = DEST/'Cobertura-4m.tif'
+    names = ['Vegetação', 'Terra exposta', 'Piso construído']
+    sources = 'INPE · CBERS-4A WPM RGB, B3, B4 · 2026-07-23 · CHMv2 Meta e WRI · CC BY 4.0 · '+BASE
+    with rio.open(dest,'w',driver='GTiff',width=packed.shape[1],height=packed.shape[0],count=3,nodata=255,
+                  dtype='uint8',crs='EPSG:32723',transform=rio.Affine(step,0,E-HW,0,-step,N+HD),
+                  tiled=True,compress='DEFLATE',predictor=2,photometric='MINISBLACK') as out:
+        out.write(data)
+        for i, name in enumerate(names, 1):
+            out.set_band_description(i, name+' · peso visual em 15 partes')
+        out.update_tags(CREDIT=sources,PROJECT=ORIGIN,UNIT='peso / 15')
+    with rio.open(dest) as src:
+        assert src.xy(0,0) == (E-HW+step/2,N+HD-step/2)
+        assert src.xy(src.height-1,src.width-1) == (E+HW-step/2,N-HD+step/2)
+        assert src.nodata == 255 and np.array_equal(data,src.read())
+    SUMMARY['cobertura'] = dict(file=dest.name,step=step,epsg=32723,bands=names,nodata=255,
+         units='Divida cada banda por 15 para obter o peso visual. A soma dos três pesos é 1.',
+         note='Mistura estimada para renderização. O infravermelho de origem tem pixels de 8 m.',
+         source=sources)
+    print('Pesos de cobertura conferidos',int(valid.sum()),'células em terra')
+
+
 def rasters():
+    cover_raster()
     # Transform refers to pixel corners. The actual samples include both map edges.
     transform=rio.Affine(STEP,0,E-HW-STEP*.5,0,-STEP,N+HD+STEP*.5)
     dest=DEST/'Relevo-8m.tif'

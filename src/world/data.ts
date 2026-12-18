@@ -2,6 +2,7 @@ import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, t
 import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
 import { planted, plannedGarden } from './landmark-ids.ts'
 import { trailCanopy } from './olhos.ts'
+import { GroundCover } from './cover.ts'
 
 /** Ground footprint of the solid part of each model at walking height.
  * The diameter is a model parameter. CHMv2 only measures canopy height. */
@@ -16,7 +17,7 @@ export const origins = ['Altura ou andares informados','Altura estimada por sat�
 export const roadTypes = ['Via principal','Avenida','Rua','Acesso','Estrada de terra','Passeio','Ciclovia','Pista de pouso','Pista de táxi']
 export interface Manifest {
   format:number; name:string; origin:[number,number,number]; epsg:number
-  limits:[number,number,number,number]; width:number; depth:number; step:number; horizon:number; farStep:number
+  limits:[number,number,number,number]; width:number; depth:number; step:number; horizon:number; farStep:number; coverStep?:number
   stats: { buildings:number; roads:number; km:number; drivableKm:number; trees:number; water:number; streetNames:number;osmKm:number;osmSections:number
     byFootprint:Record<string,number>; byHeight:Record<string,number> }
 }
@@ -57,6 +58,7 @@ export class World {
   readonly coords:Coordinates
   readonly bounds:Bounds
   readonly terrain:Ground
+  readonly cover?:GroundCover
   readonly horizon:Ground
   readonly buildings:Building[]
   readonly roads:Road[]
@@ -74,13 +76,14 @@ export class World {
   readonly plantings:typeof planted
 
   constructor(readonly meta:Manifest, raw:Packed, heights:Int16Array, hills:Int16Array,
-              readonly trees:Uint16Array,readonly panoramas:Panorama[],pavement:Uint16Array){
+              readonly trees:Uint16Array,readonly panoramas:Panorama[],pavement:Uint16Array,cover?:Uint8Array){
     if(meta.format!==1 || trees.length!==meta.stats.trees*4) throw Error('Formato de cidade incompatível ou arquivo incompleto.')
     this.coords=new Coordinates(meta.origin)
     this.circuit=unpack(raw.circuit)
     this.olhos=unpack(raw.olhos??[])
     this.bounds={minX:-meta.width/2,maxX:meta.width/2,minZ:-meta.depth/2,maxZ:meta.depth/2}
     this.terrain=new Ground(heights,meta.width,meta.depth,meta.step)
+    if(cover)this.cover=new GroundCover(cover,meta.width,meta.depth,meta.coverStep)
     this.horizon=new Ground(hills,meta.horizon*2,meta.horizon*2,meta.farStep,.1)
     this.lakes=raw.lakes.map(a=>{
       const xy=unpack(a.xy)
@@ -177,7 +180,9 @@ export async function loadWorld(fetchFile:FileSource) {
     const stream=new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))
     return new Response(stream).arrayBuffer()
   }
-  const [meta,data,h,far,t,p,street]=await Promise.all([json<Manifest>('manifesto.json'), unzip('cidade.json.gz'),
-    read('relevo.bin'),read('serras.bin'),read('copas.bin'),json<Panorama[]>('360/index.json'),unzip('pavimento.bin.gz')])
-  return new World(meta,JSON.parse(text.decode(data)),new Int16Array(h),new Int16Array(far),new Uint16Array(t),p,new Uint16Array(street))
+  const manifest=json<Manifest>('manifesto.json')
+  const [meta,data,h,far,t,p,street,cover]=await Promise.all([manifest,unzip('cidade.json.gz'),
+    read('relevo.bin'),read('serras.bin'),read('copas.bin'),json<Panorama[]>('360/index.json'),unzip('pavimento.bin.gz'),
+    manifest.then(async m=>m.coverStep===undefined?undefined:new Uint8Array(await unzip('cobertura.bin.gz')))])
+  return new World(meta,JSON.parse(text.decode(data)),new Int16Array(h),new Int16Array(far),new Uint16Array(t),p,new Uint16Array(street),cover)
 }

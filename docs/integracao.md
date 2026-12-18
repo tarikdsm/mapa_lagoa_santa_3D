@@ -74,6 +74,24 @@ Para voar sobre os marcos, use `survey.surface(x,z)`. Essa função consulta a m
 - `survey.levelAt(x,y,z)` procura um andar elevado caminhável a menos de 38 cm do ponto e devolve uma chave ou a cadeia vazia para o térreo. Passe a chave a `survey.floor(x,z,andar)` e `survey.canStand(x,z,.285,andar)`. Os pontos de troca de piso estão em `survey.access.lifts`. Use `nav.lift` e `nav.changeFloor()` quando o visitante estiver em uma dessas saídas.
 - O clique no navegador usa a interseção 3D. Em um marco, o GeoJSON exporta o ponto em longitude e latitude e guarda a cota estimada em `cota_modelo_m`, o vetor local em `xyz_local` e a inclinação da face em `inclinacao_face_graus`. A normal da face é orientada para o lado visível. Uma fachada vertical tem inclinação de 90°. Em superfícies horizontais o azimute da normal é indefinido. As alturas do modelo são separadas das coordenadas para evitar confusão com altitudes elipsoidais de GPS.
 
+## Cobertura do solo
+
+Ao clicar em terreno livre, o visualizador mostra a cobertura predominante estimada e salva os três pesos em `pesos_visuais` no GeoJSON. Em passarelas e edifícios, consulte a geometria e o nível de circulação para distinguir superfícies sobrepostas.
+
+```ts
+const info = survey.inspect(453, -2003)
+if (info.cover) {
+  const { vegetation, earth, paving } = info.cover
+  console.log(vegetation, earth, paving)
+}
+```
+
+`survey.inspect(x,z).cover` só fornece a mistura em terreno sem água, construção, marco ou pavimento na consulta. Para acessar diretamente o campo interpolado, use `world.cover?.at(x,z)`. Os pesos somam 1. A função devolve `undefined` em células de água ou fora do mapa. Bases anteriores sem a camada continuam legíveis. A interpretação visual do satélite não define por si só a aderência ou a capacidade de circulação de um veículo.
+
+O raster `GIS/Cobertura-4m.tif` contém três bandas na ordem vegetação, terra e piso construído. Divida os valores por 15. O código 255 indica ausência de dado em água. São 2.240 × 1.344 células de 4 m, com a primeira linha ao norte e o centro inicial em E 611970 m e N 7830398 m, EPSG 32723. A imagem multiespectral que orienta essa estimativa tem resolução de 8 m.
+
+Em `public/data/cobertura.bin.gz`, cada byte descompactado contém os pesos de vegetação nos quatro bits superiores e de terra nos quatro inferiores. O peso do piso é o restante até 15. A cor de fundo segue incorporada ao GLB. O navegador e o módulo Three.js acrescentam capim em 3D nas qualidades média, alta e ultra, enquanto as camadas de vegetação, terreno e detalhe estiverem ativas. A geometria temporária das folhas fica fora da colisão.
+
 ## Câmeras e roteiro
 
 A biblioteca expõe `featured`, `itinerary`, `guide` e `nearestStop`. Para posicionar o observador no ponto cadastrado, use `nav.go(itinerary[0].place.view, false)`. Os marcos podem ter várias vistas. A chave `key` liga o marco à descrição, à fonte e às condições de acesso no modelo.
