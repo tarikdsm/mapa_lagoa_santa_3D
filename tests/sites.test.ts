@@ -19,6 +19,7 @@ import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { plazaPoint } from '../src/render/sites/floriano.ts'
 import { stadiumPoint } from '../src/render/sites/estadio.ts'
+import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
 import { courts } from '../src/render/sites/areiao-courts.ts'
 import { plazaHeight, skatePoint } from '../src/render/sites/ninho.ts'
@@ -63,6 +64,41 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('a lateral da Várzea acompanha o plano do sintético e mantém o solo enterrado',()=>{
+  const [cx,,cz]=arenaPoint(0,0)
+  assert.equal(s.landmark(cx,cz)?.key,'fluminense')
+  // The retaining lip belongs to the higher walkway on the shared edge.
+  for(let t=-33.58;t<35.2;t+=.4)for(let i=-49.99;i<50;i+=.5){
+    const [x,,z]=arenaPoint(i,t)
+    const y=arenaGrade(i,t)
+    assert.ok(w.terrain.y(x,z)<y-.064,`Solo acima do tablado em ${i}, ${t}`)
+    assert.ok(Math.abs(s.floor(x,z)-y)<.002,`Piso irregular em ${i}, ${t}`)
+  }
+  for(const [u,v,rise] of [[0,-33.6,.143],[0,35.2,.053],[50,9,.048]]){
+    const [x,,z]=arenaPoint(u,v)
+    assert.ok(Math.abs(s.floor(x,z)-arenaGrade(u,v)-rise)<.002)
+  }
+})
+
+test('a sede do Fluminense, as duas quadras, o salão e a arquibancada são acessíveis a pé',()=>{
+  const ride=circuits(w).find(r=>r.id==='fluminense')!
+  assert.ok(ride.length>132&&ride.length<137)
+  const trail:V[]=[]
+  for(let t=0;t<=ride.length;t+=.044){
+    const {x,z}=along(ride.path,ride.distance,t)
+    trail.push([x,0,z])
+  }
+  route(trail,.211)
+  assert.ok(Math.abs(s.floor(trail.at(-1)![0],trail.at(-1)![2])-22.39)<.001)
+  const path=(points:number[][])=>points.map(([u,v])=>arenaPoint(u,v))
+  route(path([[0,0],[-2.7,-11],[-2.7,-34],[-2.7,-38.491],[-13,-38.491]]),.209)
+  route(path([[0,0],[40,-6.5],[53,-6.5],[53.58,-9],[53.58,-14.46],[55.82,-15.5],
+    [55.82,-22.89],[66.4,-22.89],[66.4,-29]]),.206)
+  for(const [x,,z] of path([[46.66,3.499],[55.817,-30.475],[66.412,-30.475],[-9,40]])){
+    assert.equal(s.canStand(x,z,.245),false)
+  }
+})
 
 test('o T-6 tem 12,9 m de envergadura, fica no canteiro e libera passagem sob a asa',()=>{
   const [x,,z]=planePoint(0,planeInset)

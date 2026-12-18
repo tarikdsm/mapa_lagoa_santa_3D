@@ -62,6 +62,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
 | [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
 | [Praça Floriano Peixoto · da faixa ao CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=floriano&hora=10.25) | 127 m | 82 s |
+| [Fluminense · da entrada até a janela da sede](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=fluminense&hora=10.73) | 134 m | 76 s |
 | [Campo do Lagoa · da Rua João Pinheiro à arquibancada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=estadio&hora=10.3) | 223 m | 125 s |
 | [Areião · do pórtico à lagoa ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=areiao&hora=16.8) | 175 m | 122 s |
 | [Areião · da peteca ao vôlei pelo parcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=peteca&hora=9.6) | 136 m | 98 s |
@@ -114,6 +115,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [Mercadão Internacional](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=mercadao) · casario, bancas, exposição de arte e Maria Fumaça.
 
 - [Praça Marechal Floriano Peixoto](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=floriano&hora=10.25) · veja os [jardins de cima](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=ilhas&hora=10.25) e o [chafariz iluminado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafariz&hora=19.4). Ao terminar a [caminhada até o museu](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=floriano&hora=10.25), mantenha **W** pressionado para entrar.
+- [Campo do Fluminense](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=fluminense&hora=19.4) · veja a arena iluminada e a Lagoa Central. Entre pelo [salão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=salaoarena&hora=15) ou veja o gramado da [janela da sede](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=janelatri&hora=15.6).
 - [Estádio Dr. Lindouro Avelar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=estadio&hora=10.3) · entre pelo [campo society](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=society&hora=10.3), caminhe na [arquibancada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=arquibancada&hora=10.3) e veja os [refletores à noite](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=estadio&hora=19.4). No fim da visita a pé, **W** desce pela outra escada até o gramado.
 
 - [Areião](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=areiao&hora=9.5) · passe sob o pergolado, atravesse a ponte do [parquinho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=playareiao) e siga até o [quiosque](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=quiosque&hora=10.5). Veja as [quatro quadras iluminadas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafir&hora=19.4) e as [garças ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=beiradagua&hora=16.8).
@@ -154,7 +156,7 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 - [Avenida Álvaro José dos Santos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0b86749f-73d2-4ba6-b69b-3996543ea7fb&hora=19.6) · restaurante ilustrativo em uma ladeira, com toldo e iluminação noturna.
 - [Rua Conde Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0cf26ef3-39d2-4a64-a14d-253b10db8be8&hora=10.3) · fachada comercial sob as janelas do segundo piso.
 
-Há 22.728 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
+Há 22.724 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
 ## À noite
 

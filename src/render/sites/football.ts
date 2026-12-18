@@ -64,7 +64,7 @@ export function goal(b:Site,p:Projection,end:number,width:number,height:number,d
   }
 }
 
-function chalk(b:Site,p:Projection,w:number,l:number,small=false){
+export function chalk(b:Site,p:Projection,w:number,l:number,small=false){
   const half=small?.043:.06,at=(x:number,z:number)=>p(x,z,.019)
   const line=(s:number,t:number,x:number,z:number)=>{
     const length=Math.hypot(x-s,z-t),a=(z-t)*half/length,d=(s-x)*half/length

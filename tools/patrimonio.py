@@ -92,6 +92,26 @@ def estadio(y, x, z):
     y[region] = ground
 
 
+def fluminense(y, x, z):
+    # Municipal orthophoto, Campo_fluminense. The source DTM undulates by
+    # almost 3 m under the turf. Blend into the jumbled hillside on the west
+    # and north, preserving the higher kerb beyond the southern terraces.
+    roi = (np.abs(x-740) < 88) & (np.abs(z+186) < 82)
+    u, v = x[roi]-740.146, z[roi]+186.495
+    s, t = .9344059287*u-.3562099949*v, -.3562099949*u-.9344059287*v
+    edge = np.maximum.reduce([(-s-49)/9, (s-49)/8, (-t-32)/2.8, (t-42)/10,
+                              (s+.4*t-46)/12])
+    taper = np.clip(edge, 0, 1)
+    # The 8 m NW-SE diagonals also interpolate the higher street onto the
+    # lower south sideline. Allow extra space under this edge of the deck.
+    target = 19.52+.003*s-.014*t-.17-.49*np.clip((-t-19)/8, 0, 1)
+    ground = y[roi].copy()
+    ground += (1-taper*taper*(3-2*taper))*(target-ground)
+    print('Arena da Várzea · ajuste estimado em m',
+          np.round(np.percentile(ground-y[roi], [0, 50, 100]), 2))
+    y[roi] = ground
+
+
 def ninho(y, x, z):
     # Clear the space under the two bowls without moving the roundabout.
     # The game and glTF use the curved concrete for the actual surface.

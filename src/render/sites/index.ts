@@ -25,6 +25,7 @@ import { sebastiao } from './sebastiao.ts'
 import { perpetuo } from './socorro.ts'
 import { floriano } from './floriano.ts'
 import { estadio } from './estadio.ts'
+import { fluminense } from './tricolor.ts'
 import { areiao } from './areiao.ts'
 import { ninho } from './ninho.ts'
 import { terminal } from './terminal.ts'
@@ -33,6 +34,7 @@ import { biblia } from './biblia.ts'
 import { aviaozinho } from './aviaozinho.ts'
 
 export class Landmark extends Packed {
+  readonly spots:Site['spots']
   readonly key:string
   readonly label:string
   readonly x:number
@@ -41,6 +43,7 @@ export class Landmark extends Packed {
   readonly pool:Packed
   constructor(b:Site){
     super(b)
+    this.spots=b.spots
     this.key=b.key
     this.label=b.label
     this.x=b.x
@@ -85,6 +88,7 @@ export function sites(w:World){
   make('socorro','Capela Nossa Senhora do Perpétuo Socorro',-1068.18,-1011.19,perpetuo)
   make('floriano','Praça Marechal Floriano Peixoto',-516.66,-1640.77,floriano)
   make('estadio','Estádio Dr. Lindouro Avelar',-767.16,-1664.38,estadio)
+  make('fluminense','Arena LG Tricolor · Campo do Fluminense',740.146,-186.495,fluminense)
   make('areiao','Areião · Complexo Esportivo Chafir Alcici',122.06,-591.2,areiao)
   make('ninho','Ninho Skate Park',534.065,-2097.006,ninho)
   make('rodoviaria','Terminal Rodoviário João Cândido Dias de Avelar',-1047.43,-1480.57,terminal)

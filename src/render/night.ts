@@ -3,6 +3,7 @@ import type { World } from '../world/data.ts'
 import { streetLighting } from '../world/lighting.ts'
 import type { Lighting } from './light.ts'
 import type { Lamp } from './streets.ts'
+import type { Landmark } from './sites/index.ts'
 
 /** One filtered sample to light the ground and facades. R is irradiance,
  * GB hold the weighted horizontal direction towards the bulbs, A the ground
@@ -49,7 +50,7 @@ export function lightTexture(w:World,lamps:Lamp[],limit:number){
 
 /** A single depth-tested pass for the small visible light sources. The
  * fixtures keep their solid geometry and continue to occlude one another. */
-export function lampGlows(w:World,u:Lighting){
+export function lampGlows(w:World,u:Lighting,sites:readonly Landmark[]){
   const points:number[]=[]
   for(const p of streetLighting(w).fixtures){
     const y=w.terrain.y(p.x,p.z)+p.armHeight-.126
@@ -57,7 +58,13 @@ export function lampGlows(w:World,u:Lighting){
       points.push(p.x+sign*p.reach*p.dz,y,p.z-sign*p.reach*p.dx)
     }
   }
+  const direction=new Float32Array(2*(points.length/3+sites.reduce((n,s)=>n+s.spots.length,0)))
+  for(const site of sites)for(const {point,dx,dz} of site.spots){
+    direction.set([dx,dz],2*points.length/3)
+    points.push(...point)
+  }
   const g=new BufferGeometry()
+  g.setAttribute('beam',new Float32BufferAttribute(direction,2))
   g.setAttribute('position',new Float32BufferAttribute(points,3))
   const pixels={value:620}
   const m=new ShaderMaterial({
@@ -67,27 +74,30 @@ export function lampGlows(w:World,u:Lighting){
       #include <common>
       #include <logdepthbuf_pars_vertex>
       uniform float uDay,uPixels;
-      varying float vEnergy;
+      attribute vec2 beam;
+      varying float vEnergy,vField;
       void main(){
         vec4 mv=modelViewMatrix*vec4(position,1.);
         float d=max(1.,length(mv.xyz));
         float below=(cameraPosition.y-position.y)/d;
         float fade=(1.-smoothstep(240.,820.,d))*(1.-smoothstep(-.12,.19,below));
-        vEnergy=(1.-uDay)*fade;
+        vField=step(.5,dot(beam,beam));
+        float aim=dot(beam,(cameraPosition.xz-position.xz)/d)-.45*below;
+        vEnergy=(1.-uDay)*fade*mix(1.,1.52*smoothstep(.03,.72,aim),vField);
         gl_Position=projectionMatrix*mv;
-        gl_PointSize=clamp(3.2+uPixels*projectionMatrix[1][1]*1.28/d,2.,103.);
+        gl_PointSize=clamp(3.2+uPixels*projectionMatrix[1][1]*(1.28+vField*.75)/d,2.,103.);
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader:`
       #include <logdepthbuf_pars_fragment>
-      varying float vEnergy;
+      varying float vEnergy,vField;
       void main(){
         vec2 p=2.*gl_PointCoord-1.;
         float r2=dot(p,p);
         if(r2>1.||vEnergy<.001)discard;
         #include <logdepthbuf_fragment>
         float light=.358*exp(-r2*88.)+.111*exp(-r2*7.8)+.036*(1.-r2);
-        gl_FragColor=vec4(vec3(1.,.813,.597),vEnergy*light);
+        gl_FragColor=vec4(mix(vec3(1.,.813,.597),vec3(.876,.952,1.),vField),vEnergy*light);
       }`
   })
   const lights=new Points(g,m)

@@ -24,7 +24,7 @@ function doorway(b:Site,f:Frame){
   b.wall(g,.45,0,.88,.05)
 }
 
-function floodlight(b:Site,f:Frame,h:number){
+export function floodlight(b:Site,f:Frame,h:number){
   f.upright(0,-.46,0,h+.94,.16,0xaeaba0,8,.09,Mat.Plaster)
   f.upright(0,-.22,0,1.1,.188,lime,8,.182)
   f.box(0,h-.275,.071,2.613,.091,.079,steel)
@@ -33,6 +33,7 @@ function floodlight(b:Site,f:Frame,h:number){
     f.box(s,h-.681,.064,.17,.378,.159,steel)
     f.box(s,h-.08,.124,.076,.371,.185,steel)
     f.box(s,h,.162,.527,.402,.176,dark)
+    b.spots.push({point:f.at(s,h-.056,.411),dx:f.dz,dz:-f.dx})
     b.quad(f.at(s-.225,h-.21,.196),f.at(s+.225,h-.21,.196),
       f.at(s+.225,h+.149,.423),f.at(s-.225,h+.149,.423),0xfff4cc,Mat.Lamp)
   }

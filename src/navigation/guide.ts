@@ -124,6 +124,14 @@ export const guide:Record<string,Chapter>={
     access:'Gramado, arquibancada, society e areia',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
   },
+  fluminense:{
+    name:'Campo do Fluminense',area:'Várzea · Arena LG Tricolor',
+    stops:['fluminense','portaoarena','sintetico','salaoarena','areiaarena','torcidaflu','sedetri','janelatri'],
+    summary:'Entre pela Rua Nossa Senhora Aparecida. No círculo central, vire para a sede e passe pela abertura no alambrado. A escada externa leva à janela sobre o gramado. Atrás do gol leste, atravesse o salão para chegar às duas quadras de areia.',
+    description:'A ortofoto municipal orientou as linhas brancas, os muros e as coberturas. As fotos da arena e da final do campeonato amador de 2025 mostram as faixas do society, o salão e a arquibancada. Cotas, acessos, mobiliário e posição das quadras são aproximações.',
+    access:'Gramado, sede, arquibancada, salão e areia',
+    source:'https://arenalg.com.br/arenalg/'
+  },
   areiao:{
     name:'Areião · Complexo Esportivo Chafir Alcici',area:'Várzea · Avenida Getúlio Vargas',
     stops:['areiao','pergolado','playareiao','quiosque','duchas','volei','parcao','peteca','chafir','beiradagua'],

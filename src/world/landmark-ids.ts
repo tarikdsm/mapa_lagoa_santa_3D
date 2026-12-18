@@ -34,18 +34,24 @@ const socorro=['bf00431f-a584-4a4e-936f-3a2bd9775961','obt2023-1668-3404-4224','
 // Two club roofs, the dressing rooms and the WC removed in the society design.
 const stadium=['ac7f60ba-7d65-4cfb-8cff-92e1fa65c162','b0948af3-970e-41c4-8eb7-19f39274c181',
   '09aab1c6-ba26-43a7-a26f-368d1a1bbce2','10f3e3a4-d246-42ec-b3a7-8b17425e6d43']
+// Club room, east pavilion and the strip of wall behind the western goal.
+const fluminense=['1f0c92ca-1b02-4bf3-97bd-0f5df1e85151','6b5a2faf-a50d-4524-a1c6-7b2e248e8c61',
+  'b4869bd8-8ba5-4519-bc89-b2f8060f78b7','be96eb3b-c7fa-4a19-b9f2-ffe7e5cf0502']
 // The support building, stands and the old outlines inside the skate park.
 const ninho=['639bb202-dc70-4c51-b313-4c4c065b2bd1','88d78189-85f4-40bc-94c4-d479c16499c6',
   '94f9f231-309c-4914-8973-8377cda8df48','97923bbb-5e3e-4d6a-8b7f-b917eeae74d7',
   'c83e87d0-9b44-4e83-9148-09dd391edf9d','c94e56a0-b105-4cd8-ba53-3ff47126d3a8',
   'f89d221f-35c3-4fbd-a8aa-72cd0427b03f']
-export const accessible=new Set([RODOVIARIA,...ninho,...stadium,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+export const accessible=new Set([RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while
  * retaining trees that stand in the way of new stairs and restored gateways.
  * These visual additions are independent of the count in the canopy dataset. */
 export const planted=[
+  // Tree line along the uncovered bleachers and the west wall, Várzea.
+  [714.226,-133.774,11.53,376],[722.117,-136.654,9.91,381],[730.972,-139.815,10.27,345],
+  [684.143,-184.613,10.77,359],[687.693,-172.492,12.04,398],[692.11,-160.906,9.77,347],
   [-1068.802,-1471.482,10.23,376],[-1067.314,-1498.863,10.17,343],[-1060.714,-1508.935,12.42,392],
   [-1052.394,-1514.206,9.46,364],[-1026.444,-1468.505,9.25,340],[-1027.516,-1489.473,9.05,335],
   [-1015.838,-1499.384,7.24,389],[-1011.41,-1489.929,10.8,391],[-1016.339,-1454.833,10.32,349],
@@ -99,6 +105,10 @@ export const planted=[
 ].map(([x,z,height,seed])=>({x,z,height,seed}))
 
 export function plannedGarden(x:number,z:number) {
+  if(x>670&&x<820&&z> -250&&z< -122){
+    const s=(x-740.146)*.934406-(z+186.495)*.35621,t=-(x-740.146)*.35621-(z+186.495)*.934406
+    if(s>=-51&&s<=Math.min(76,65-.38*t)&&t>=-40&&t<=46.9)return true
+  }
   if((x+963)**2+(z+1603)**2<29**2)return true
   if(x> -1080&&x< -999&&z> -1525&&z< -1437){
     const s=(x+1047.43)*.98928459-(z+1480.57)*.146,t=-(x+1047.43)*.146-(z+1480.57)*.98928459

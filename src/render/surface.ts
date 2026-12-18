@@ -134,7 +134,8 @@ export function water(b:Batch,lake:Lake){
 export function leisure(b:Batch,w:World,z:Zone) {
   if(z.kind!=='pitch' && z.kind!=='swimming_pool') return
   // Individual playing surfaces replace these generalised outlines.
-  if(z.kind==='pitch'&&(contains(-767.16,-1664.38,z.xy)||contains(119,-580,z.xy)))return
+  if(z.kind==='pitch'&&(contains(-767.16,-1664.38,z.xy)||contains(119,-580,z.xy)
+    ||contains(740.146,-186.495,z.xy)))return
   const first=b.count, pool=z.kind==='swimming_pool'
   for(let i=0;i<z.xy.length;i+=2){
     const x=z.xy[i],v=z.xy[i+1]

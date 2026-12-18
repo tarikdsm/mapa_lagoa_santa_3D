@@ -194,6 +194,18 @@ A ortofoto ainda mostra a quadra azul. A [memória de cálculo e o relatório fo
 
 Os três pisos têm caimentos estimados. O ajuste do modelo de terreno evita saliências artificiais no gramado. A altura das fileiras, a passagem até o campo de areia, a localização das portas, as inscrições, os abrigos e a iluminação noturna são interpretações para a visita virtual. Os vestiários e a sede têm representação externa.
 
+## Campo do Fluminense · Arena LG Tricolor
+
+[Da rua à janela da sede](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=fluminense&hora=10.73) · [Refletores](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=sintetico&hora=19.56) · [Salão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=salaoarena&hora=15) · [Areia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=areiaarena&hora=10.25)
+
+A [Prefeitura identifica o Campo do Fluminense na Várzea](https://www.lagoasanta.mg.gov.br/esportes-lazer-noticias/6199-campeonato-de-futebol-em-lagoa-santa). Na [ortofoto municipal do campo](https://geo.lagoasanta.mg.gov.br/server/rest/services/Campo_fluminense/MapServer), o centro do círculo fica próximo de 617.188 E e 7.827.898 N, em SIRGAS 2000, UTM 23S. O eixo das traves segue cerca de 69,1° a partir do norte da grade. A área entre as linhas brancas mede aproximadamente 93,3 × 62,9 m. As faixas verdes, as três marcações transversais em amarelo e o perímetro inclinado junto à Rua Nossa Senhora Aparecida seguem essa imagem.
+
+As [fotografias da final de 2025](https://www.lagoasanta.mg.gov.br/bem-estar-social-noticias/11541-fluminense-conquista-o-titulo-do-campeonato-amador-de-lagoa-santa-2025) mostram a sede de dois pavimentos, os degraus descobertos, as árvores e os gols móveis recolhidos na lateral. A [vista aérea da Arena LG](https://arenalg.com.br/) orientou a escada externa. A [página das instalações](https://arenalg.com.br/arenalg/) descreve duas quadras de areia e mostra as redes alaranjadas, a cobertura metálica, o salão, as treliças e o painel.
+
+O passeio sobe 19 degraus até o andar superior. O térreo da sede é fechado. Para alcançar as quadras, atravesse o salão atrás do gol leste. Na lateral da Rua Santa Luzia há uma abertura no alambrado que leva à arquibancada.
+
+O piso tem quedas estimadas de 1,4% na largura e 0,3% no comprimento. A faixa de aterro e corte sob o campo corrige a ondulação do terreno interpolado e mantém os perfis dos eixos viários vizinhos. Os níveis, a posição das quadras na área sudeste, os acessos, os letreiros, o reservatório, as árvores, a iluminação e o interior da sede são interpretações para o jogo. As passagens virtuais não indicam acesso público no local.
+
 ## Areião · Complexo Esportivo Chafir Alcici
 
 [Do pórtico à lagoa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=areiao&hora=16.8) · [Da peteca ao vôlei](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=peteca&hora=9.6) · [Solário](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=quiosque&hora=10.5) · [Vista noturna](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafir&hora=19.4)

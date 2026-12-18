@@ -274,11 +274,12 @@ void main(){
     vec2 q=vec2(vUv.x-vUv.y,vUv.x+vUv.y)*11.;
     vec2 footprint=max(fwidth(q),vec2(.001));
     vec2 delta=abs(fract(q+.5)-.5);
-    vec2 band=vec2(.024)+.188*min(footprint,vec2(.318));
-    vec2 aa=min(footprint*.45,vec2(.094));
-    vec2 wire=1.-smoothstep(band-aa,band+aa,delta);
-    wire=mix(wire,vec2(.049),smoothstep(.36,.96,footprint));
-    float cover=(wire.x+wire.y-wire.x*wire.y)*(1.-smoothstep(15.,39.,dist));
+    // Pixel coverage across the two wire directions. Widening the strands
+    // at a distance darkens the view through successive fences.
+    vec2 aa=min(footprint*.5,vec2(.5));
+    vec2 wire=(min(delta+aa,vec2(.024))-max(delta-aa,vec2(-.024)))/(2.*aa);
+    wire=mix(max(vec2(0.),wire),vec2(.048),smoothstep(.36,.92,footprint));
+    float cover=(wire.x+wire.y-wire.x*wire.y)*(1.-smoothstep(6.,32.,dist));
     float threshold=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
     if(cover<=threshold)discard;
   }else if(m==23.||m==24.){
@@ -458,6 +459,22 @@ void main(){
     amber+=1.-smoothstep(3.,12.,length(st-vec2(-7.206,44.172)));
     outRgb+=c*drop*(1.-uDay)*(vec3(.912,.961,1.)*wash*lamps*(.524+.476*max(n.y,0.))+
       vec3(1.,.772,.451)*amber);
+  }
+  if(uDay<.995&&abs(p.x-740.146)<87.&&abs(p.y+186.495)<81.){
+    vec2 st=mat2(.93440593,-.35621,-.35621,-.93440593)*(p-vec2(740.146,-186.495));
+    vec2 q=abs(st);
+    float turf=(1.-smoothstep(46.,54.,q.x))*(1.-smoothstep(33.,43.,q.y));
+    float wash=.59+.18*cos((st.x+.8)*.168)+.171*smoothstep(3.,29.,q.y);
+    vec2 court=abs(st-vec2(61.,-31.));
+    float sand=(1.-smoothstep(9.,13.,court.x))*(1.-smoothstep(7.,11.,court.y));
+    vec2 lounge=abs(st-vec2(-12.,43.));
+    vec2 hall=abs(st-vec2(57.78,-7.));
+    float indoor=(1.-smoothstep(9.6,12.8,lounge.x))*(1.-smoothstep(3.,5.1,lounge.y));
+    indoor+=.93*(1.-smoothstep(5.5,8.1,hall.x))*(1.-smoothstep(8.,11.,hall.y));
+    float gate=1.-smoothstep(2.,10.,length(st-vec2(59.,9.5)));
+    float drop=1.-smoothstep(22.,28.,vPos.y);
+    outRgb+=c*(1.-uDay)*drop*(.531+.469*max(n.y,0.))*(
+      vec3(.921,.982,1.)*(turf*wash+.53*sand)+vec3(.993,.819,.631)*(.644*indoor+.65*gate));
   }
   if(uDay<.995&&abs(vPos.x+767.16)<86.&&abs(vPos.z+1664.38)<88.){
     vec2 st=mat2(.7889,-.61452159,-.61452159,-.7889)*(vPos.xz+vec2(767.16,1664.38));

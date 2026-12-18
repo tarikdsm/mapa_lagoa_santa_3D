@@ -10,7 +10,7 @@ from geo import CACHE, OUT, W, D, E, N, HW, HD, ZERO, STEP, TO_GPS, binary
 from regularizar import carriageways, corridor, banks, seal_water
 from vias import RUNWAY
 from pavimento import topo_axis
-from patrimonio import praca_lund, praca_felipe, mercadao, estadio, ninho, rodoviaria
+from patrimonio import praca_lund, praca_felipe, mercadao, estadio, fluminense, ninho, rodoviaria
 
 # The outer hills only provide a horizon. The playable cutout has its own eight-metre grid.
 HORIZON = 11200
@@ -74,6 +74,7 @@ def relief(lakes, features):
     praca_felipe(y, x, z)
     mercadao(y, x, z)
     estadio(y, x, z)
+    fluminense(y, x, z)
     ninho(y, x, z)
     rodoviaria(y, x, z)
     seal_water(y, shores, cycle)

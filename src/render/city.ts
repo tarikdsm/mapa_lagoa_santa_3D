@@ -115,7 +115,7 @@ export class LagoaSanta {
     this.u.uDatum.value=world.meta.origin[2]
     this.streets=new StreetKit(world)
     this.u.uLights.value=lightTexture(world,this.streets.lamps,limit)
-    this.glows=lampGlows(world,this.u)
+    this.glows=lampGlows(world,this.u,sites(world).models)
     this.root.add(this.glows)
     this.solids=solid(this.u)
     this.foliage=foliage(this.u)

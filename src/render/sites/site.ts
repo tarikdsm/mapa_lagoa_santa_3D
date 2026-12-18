@@ -65,6 +65,8 @@ export class Access {
 
 /** One culled mesh per landmark. Metres, right-handed, Y up. */
 export class Site extends Batch {
+  /** Position and horizontal direction of each stadium projector lens. */
+  readonly spots:{point:V;dx:number;dz:number}[]=[]
   /** Non-structural panes draw after opaque faces and never occlude exhibits. */
   readonly glass=new Batch()
   /** Planar, non-solid water above the modelled floor of a swimming pool. */

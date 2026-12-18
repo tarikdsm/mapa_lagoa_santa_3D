@@ -98,9 +98,14 @@ export class Passes {
       flat varying float vMat;
       void main(){
         if(vMat==50.&&texture2D(uBranches,vUv).a<.36)discard;
-        // Most links project to less than one shadow texel. Distribute
-        // their area in light space so the fence never becomes a solid wall.
-        if(vMat==28.&&fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>.096)discard;
+        // A binary depth texel cannot represent an unresolved wire. Only
+        // keep diamonds large enough to sample. The posts still cast shadows.
+        if(vMat==28.){
+          vec2 q=vec2(vUv.x-vUv.y,vUv.x+vUv.y)*11.;
+          vec2 size=fwidth(q);
+          vec2 gap=abs(fract(q+.5)-.5);
+          if((size.x>.175||gap.x>.024)&&(size.y>.175||gap.y>.024))discard;
+        }
         gl_FragColor=vec4(1.);
       }`})
   private dirty=true
