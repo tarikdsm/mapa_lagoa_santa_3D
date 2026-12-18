@@ -51,6 +51,12 @@ test('filtros combinam endereço, filial, fonte, apelido e nome antigo',()=>{
   assert.equal(dir.byCode.get('anp1260806')?.business.roteiro,'rancho')
   assert.equal(dir.byCode.get('7e11e6bc')?.business.roteiro,'farmelhor')
   assert.equal(dir.byCode.get('e70c491b')?.business.roteiro,'hotellund')
+  for(const [n,key] of [['2551','florenca'],['2525','brasilcacau'],['2515','lagoacolchoes'],
+    ['2503','boticarionilo'],['2501','raphas'],['2493','amigoecia']]){
+    const matches=find('Nilo Figueiredo '+n,'todos','3d')
+    assert.equal(matches.length,1,n)
+    assert.equal(matches[0].business.roteiro,key)
+  }
   assert.deepEqual(ids('João Daher 755'),['renata'])
   assert.equal(dir.byCode.get('aedccb55')?.business.roteiro,'lavo')
   assert.equal(dir.byCode.get('anp1260805')?.business.roteiro,'rubao')

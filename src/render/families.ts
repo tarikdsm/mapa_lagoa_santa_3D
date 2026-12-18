@@ -28,7 +28,7 @@ export function outdoor(x:number,z:number){
 
 export const families={
   daher:family(['rubao','renata','martminas','rodoviaria'],[],ground),
-  nilo:family(['hotellund','rancho','preferido'],[],ground),
+  nilo:family(['hotellund','rancho','preferido','florenca','niloStores'],[],ground),
   oldTown:family(['meubhar','cabana','nabrasa','donbiondini','estadio','floriano','matriz','piedade'],[],ground),
   sports:family(['ninho','areiao','fluminense'],[],ground),
   housing:family([],[],[
@@ -82,6 +82,14 @@ export const families={
     M.Plain,M.Slab,M.Metal,M.Paver,M.Earth,M.Stripe,M.Glass,M.Lamp,M.Plaster,M.Wood,
     M.Garage,M.Solar,M.Stone,M.Marble,M.Enamel,M.MirrorGlass,M.Aluminium,M.Tire,M.Neon,
     M.Linen,M.Packet,M.Cladding,M.FloorTile
+  ]),
+  niloStores:family(['niloStores'],['brasilcacau','lagoacolchoes','boticarionilo','raphas','amigoecia'],[
+    M.Plain,M.Slab,M.Metal,M.Glass,M.Lamp,M.Plaster,M.Grate,M.Solar,M.Mosaic,M.Canvas,M.Marble,
+    M.Aluminium,M.Neon,M.Linen,M.Packet,M.Cladding,M.FloorTile,M.Veneer,M.MirrorGlass,M.Striped
+  ]),
+  bakery:family(['florenca'],['florenca'],[
+    M.Plain,M.Slab,M.Metal,M.Paver,M.Glass,M.Lamp,M.Plaster,M.Grate,M.Solar,M.Canvas,M.Marble,M.Enamel,M.Wood,
+    M.Aluminium,M.AutoPaint,M.AutoGlass,M.Tire,M.Neon,M.Packet,M.Cladding,M.FloorTile,M.Veneer
   ]),
   market:family(['renata','martminas'],['martminas','renata'],[
     M.Plain,M.Slab,M.Metal,M.Paver,M.Earth,M.Stripe,M.Glass,M.Lamp,M.Plaster,M.Brick,M.Wood,

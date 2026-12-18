@@ -311,6 +311,50 @@ export const localLights={
   // One submerged RGB light. The central plume rises from the upper bowl,
   // overflows accelerate downwards and the landing ring spreads outwards.
 `,
+  niloStores:`
+  if(abs(p.x+1594.)<22.&&abs(p.y-381.)<22.){
+    vec2 st=mat2(.408343686,-.912828261,-.912828261,-.408343686)*(p+vec2(1606.474,-411.043));
+    float y=vPos.y-17.492-.0222*st.x;
+    float roof=smoothstep(18.694,19.,st.x)*(1.-smoothstep(47.842,47.987,st.x))*smoothstep(-10.31,-10.115,st.y);
+    float interior=roof*(1.-smoothstep(2.04,4.68,st.y));
+    float porch=roof*smoothstep(1.825,3.58,st.y)*(1.-smoothstep(4.744,6.476,st.y));
+    float litFloor=smoothstep(-.36,.07,y)*(1.-smoothstep(3.084,3.58,y));
+    if(m==36.){
+      vec2 q=floor(vUv*23.)/23.;
+      float wave=sin(12.7*q.y+1.89*sin(q.x*4.11));
+      float fade=smoothstep(.007,.112,fwidth(vUv.x)+fwidth(vUv.y));
+      outRgb*=mix(.262+.738*smoothstep(-.2,.13,wave),.704,fade);
+      c*=.841;
+    }
+    float panel=.84+.149*cos(3.258*(st.y-.952));
+    vec3 watt=mix(vec3(1.,.943,.869),vec3(.441,.41,.39),uDay);
+    outRgb+=c*watt*(litFloor*(interior*.736*panel+porch*.39));
+  }
+`,
+  florenca:`
+  if(abs(p.x+1606.474)<29.&&abs(p.y-411.043)<29.){
+    vec2 st=mat2(.408343686,-.912828261,-.912828261,-.408343686)*(p+vec2(1606.474,-411.043));
+    float rear=st.x>1.37?-17.626:(st.x< -7.36?-5.058:-6.481);
+    float shell=smoothstep(-18.51,-18.13,st.x)*(1.-smoothstep(18.571,18.76,st.x));
+    float light=shell*smoothstep(rear-.06,rear+.129,st.y)*(1.-smoothstep(.151,3.47,st.y));
+    light*=smoothstep(17.77,18.20,vPos.y)*(1.-smoothstep(21.26,21.44,vPos.y));
+    vec2 tile=mod(st+vec2(st.x< -7.36?2.431:0.,2.128),vec2(2.89,2.228))-vec2(1.445,1.114);
+    float spots=.571+.256*exp(-.873*dot(tile,tile));
+    outRgb+=light*c*spots*mix(vec3(1.,.933,.822),vec3(.397,.394,.38),uDay);
+    if(m==67.){
+      float edge=min(min(18.734-st.x,st.x+18.378),st.y-rear);
+      float row=abs(st.x-3.844-4.114*clamp(floor((st.x-3.844)/4.114+.5),0.,3.));
+      float gap=length(max(vec2(row-.763,abs(st.y+11.294)-3.58),vec2(0.)));
+      float dist=length(max(abs(st-vec2(-4.507,-3.931))-vec2(3.636,.434),vec2(0.)));
+      outRgb*=.641+.359*smoothstep(-.044,.622,min(edge,min(dist,gap)));
+    }
+    if(st.y>.1&&vPos.y>21.12){
+      float post=mod(st.x+1.055,2.11)-1.055;
+      float spill=exp(-.396*post*post-.49*pow(abs(vPos.y-22.79),2.)-1.49*abs(st.y-.65));
+      outRgb+=shell*(1.-uDay)*spill*c*vec3(.89,.852,.741);
+    }
+  }
+`,
   floriano:`
   if(abs(vPos.x+516.66)<3.58&&abs(vPos.z+1640.77)<3.58){
     vec2 delta=p-vec2(-516.66,-1640.77);

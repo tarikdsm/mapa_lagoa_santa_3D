@@ -204,6 +204,54 @@ export const guide:Record<string,Chapter>={
     access:'Calçada, loja, estantes e balcão',
     source:'https://unidades.franquiafarmelhor.com.br/farmelhor-vila-joana-darc-lagoa-santa-mg-73448'
   },
+  florenca:{
+    name:'Florença · Padaria e Supermercado',area:'Av. Acadêmico Nilo Figueiredo, 2551',
+    stops:['florenca','cafeflor','balcaoflor','feiraflor','prateleiraflor','caixaflor'],
+    summary:'Entre ao lado do caixa 01. As mesas dão para a vitrine de pães e bolos. Passe pelo hortifruti e volte pelos corredores até os caixas do mercado.',
+    description:'Uma foto de maio de 2026 mostra o letreiro vermelho, o emblema oval, os toldos Itaipava e os pilares escuros. Fotos internas sem data mostram a coifa de inox e os assentos de ripas. A disposição das prateleiras, as medidas e a iluminação são estimativas.',
+    access:'Passeio, lanchonete e supermercado',
+    source:'https://www.google.com/maps/search/?api=1&query=Padaria%20Floren%C3%A7a%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202551%20Lagoa%20Santa%20MG'
+  },
+  brasilcacau:{
+    name:'Chocolates Brasil Cacau',area:'Av. Acadêmico Nilo Figueiredo, 2525',
+    stops:['brasilcacau','presentescacau'],
+    summary:'A faixa laranja marca o início da calçada ondulada. Passe pelos presentes na vitrine e siga entre os dois balcões de chocolates.',
+    description:'A fotografia de dezembro de 2025 mostra o painel marrom com letras claras e laranja, o piso amadeirado, os presentes de Natal e as banquetas ao fundo. Os móveis e a profundidade da loja foram estimados.',
+    access:'Calçada coberta e salão térreo',
+    source:'https://www.google.com/maps/search/?api=1&query=Chocolates%20Brasil%20Cacau%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202525%20Lagoa%20Santa%20MG'
+  },
+  lagoacolchoes:{
+    name:'Lagoa Colchões',area:'Av. Acadêmico Nilo Figueiredo, 2515',
+    stops:['lagoacolchoes','camaslagoa'],
+    summary:'Entre pela porta ao lado do número inclinado e caminhe entre as camas montadas e os colchões em pé.',
+    description:'O painel azul e vermelho e o número 2515 seguem uma fotografia de outubro de 2021. O guia comercial conserva esse endereço. A Orthocrin também indica outra unidade no 2477. Esta vitrine é uma referência histórica e o salão é uma aproximação.',
+    access:'Calçada coberta e salão térreo',
+    source:'https://www.google.com/maps/search/?api=1&query=Orthocrin%20Lagoa%20Colch%C3%B5es%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202515%20Lagoa%20Santa%20MG'
+  },
+  boticarionilo:{
+    name:'O Boticário · Vila Joana d’Arc',area:'Av. Acadêmico Nilo Figueiredo, 2503',
+    stops:['boticarionilo','perfumes'],
+    summary:'A vitrine verde fica entre a loja de colchões e a de roupas. Acompanhe as prateleiras de perfumes até o balcão.',
+    description:'O endereço 2503 consta em cadastro de 2026. A fachada verde vem de foto de julho de 2019. A publicação de Natal da unidade em dezembro de 2026 mostra os presentes, sem confirmar a fachada atual. Cores internas e planta são estimadas.',
+    access:'Calçada coberta e salão térreo',
+    source:'https://www.google.com/maps/search/?api=1&query=O%20Botic%C3%A1rio%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202503%20Lagoa%20Santa%20MG'
+  },
+  raphas:{
+    name:'Rapha’s Moda',area:'Av. Acadêmico Nilo Figueiredo, 2499 e 2501',
+    stops:['raphas','araras'],
+    summary:'A loja tem duas entradas. Passe pelos manequins da vitrine direita, contorne a arara central e retorne pela passagem da esquerda.',
+    description:'A foto da loja de dezembro de 2025 mostra os números 2499 e 2501, a placa com frisos, as araras e a soleira de madeira. O site indica 2501. A planta foi estimada. Um emblema substitui a fotografia publicitária no painel central.',
+    access:'Calçada coberta e salão térreo',
+    source:'https://www.google.com/maps/search/?api=1&query=Rapha%27s%20Moda%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202501%20Lagoa%20Santa%20MG'
+  },
+  amigoecia:{
+    name:'Amigo & Cia · Pet Shop',area:'Av. Acadêmico Nilo Figueiredo, 2493',
+    stops:['amigoecia','petbalcao'],
+    summary:'Procure o osso branco e as pegadas sobre a porta. Entre pela lateral do expositor redondo e siga até o balcão de atendimento.',
+    description:'Imagem de agosto de 2022 com caixas de transporte, produtos em vários níveis e placa 2493. A foto da Rapha’s de dezembro de 2025 confirma a posição vizinha. O cadastro da empresa aponta 2499. Aqui vale a entrada vista nas fotos. Mobiliário aproximado.',
+    access:'Calçada coberta e salão térreo',
+    source:'https://www.google.com/maps/search/?api=1&query=Pet%20Shop%20Amigo%20e%20Cia%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202493%20Lagoa%20Santa%20MG'
+  },
   meubhar:{
     name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
     stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],

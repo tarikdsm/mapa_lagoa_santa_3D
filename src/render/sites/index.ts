@@ -44,6 +44,8 @@ import { renata } from './renata.ts'
 import { rancho } from './rancho.ts'
 import { hotelLund } from './hotel-lund.ts'
 import { farmelhor } from './farmelhor.ts'
+import { florencaNilo } from './florenca-nilo.ts'
+import { brasilCacau, lagoaColchoes, boticarioNilo, raphas, amigoECia } from './nilo-arcade.ts'
 import { martMinas } from './mart.ts'
 import { preferido } from './preferido.ts'
 
@@ -121,6 +123,12 @@ export function sites(w:World){
   make('rancho','Posto Shell · Boca do Rancho',-1631.33,460.53,rancho)
   make('hotellund','Hotel Lund',-1616.168,437.974,hotelLund)
   make('farmelhor','Drogaria FarMelhor',-1612.171,443.511,farmelhor)
+  make('florenca','Florença · Supermercado e Padaria',-1601.806,413.131,florencaNilo)
+  make('brasilcacau','Chocolates Brasil Cacau',-1594.214,393.294,brasilCacau)
+  make('lagoacolchoes','Lagoa Colchões',-1591.923,388.175,lagoaColchoes)
+  make('boticarionilo','O Boticário · Vila Joana d’Arc',-1589.745,383.305,boticarioNilo)
+  make('raphas','Rapha’s Moda',-1587.137,377.474,raphas)
+  make('amigoecia','Amigo & Cia · Pet Shop',-1584.345,371.233,amigoECia)
   make('martminas','Mart Minas · João Daher',-1126.45,-1447.16,martMinas)
   make('preferido','Posto Preferido',-1623.6,-482.17,preferido)
   const collection={models,access,fairAccess}

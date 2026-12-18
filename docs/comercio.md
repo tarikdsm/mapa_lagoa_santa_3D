@@ -4,15 +4,15 @@ O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é r
 
 ## Explorar no mapa
 
-O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 743 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
+O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 746 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
-| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 19 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 25 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
 | No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
 | Endereço de referência | 10 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
 | Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
-| Área aproximada | 504 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
+| Área aproximada | 501 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
 
 As [55 fichas com foto do guia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) estão distribuídas entre os grupos acima. **Foto do guia** abre o arquivo no servidor da Prefeitura. Uma foto de um prato, por exemplo, ajuda a identificar o negócio e deixa em aberto o desenho da entrada.
 
@@ -28,6 +28,21 @@ As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
 ## Visitas reconstruídas
+
+### Florença e as lojas da calçada ondulada
+
+A [quadra a pé](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=florenca&hora=11.7) começa ao lado do Hotel Lund. A curva da avenida, os contornos dos prédios e a numeração orientam a posição. As fotos ajudam a distinguir as lojas. As larguras, alturas, profundidades, vagas, mercadorias e iluminação são estimativas. Uma foto antiga não confirma a ocupação atual de um imóvel.
+
+| Visita | Evidência de localização e época | Elementos visíveis |
+| --- | --- | --- |
+| [Florença, 2551](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=florenca) | [Prefeitura](https://www.lagoasanta.mg.gov.br/turismo-cultura-onde-comer), [cadastro](https://www.econodata.com.br/consulta-empresa/64383581000170-organizacao-paneflorenca-ltda), [foto de maio de 2026](https://www.google.com/maps/search/?api=1&query=Padaria%20Floren%C3%A7a%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202551%20Lagoa%20Santa%20MG) | Inscrições separadas de supermercado e padaria, toldos Itaipava, balcões de caixa numerados e emblema oval. As [fotos internas sem data](https://restaurantguru.com.br/Padaria-Florenca-Lagoa-Santa-2) mostram a coifa, o balcão de madeira, as mesas escuras e as cadeiras de ripas. |
+| [Brasil Cacau, 2525](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=brasilcacau) | [Endereço](https://restaurantguru.com.br/amp/Chocolates-Brasil-Cacau-Lagoa-Santa) e [foto da loja de dezembro de 2025](https://www.google.com/maps/search/?api=1&query=Chocolates%20Brasil%20Cacau%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202525%20Lagoa%20Santa%20MG) | Placa marrom, faixa laranja, vitrine de presentes de Natal, piso amadeirado e banquetas altas. |
+| [Lagoa Colchões, 2515](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=lagoacolchoes) | [Guia comercial](https://guiafacil.com/site/lagoa-colchoes/lagoa-santa/mg/84458554) e [foto de outubro de 2021](https://www.google.com/maps/search/?api=1&query=Orthocrin%20Lagoa%20Colch%C3%B5es%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202515%20Lagoa%20Santa%20MG) | Número na coluna, bandeira Orthocrin e vitrine Splendor. O [localizador da marca](https://lojas.orthocrin.com.br/orthocrin-vila-joana-d-arc-lagoa-santa-mg) aponta outra unidade no 2477, loja 4. |
+| [O Boticário, 2503](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=boticarionilo) | [Cadastro de agosto de 2026](https://www.efirma.com.br/empresa/boticario-lagoa-santa-mg) e [perfil da loja](https://www.google.com/maps/search/?api=1&query=O%20Botic%C3%A1rio%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202503%20Lagoa%20Santa%20MG) | A porta de vidro e a placa verde seguem a foto de julho de 2019. Uma publicação de dezembro de 2026 mostra produtos de Natal. A fachada atual ainda precisa de confirmação. |
+| [Rapha’s Moda, 2499 e 2501](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=raphas) | [Loja](https://raphasmoda.lojavirtualnuvem.com.br/contato/) e [foto de dezembro de 2025](https://www.google.com/maps/search/?api=1&query=Rapha%27s%20Moda%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202501%20Lagoa%20Santa%20MG) | A loja informa 2501 e a imagem mostra os dois números. Duas portas, manequins, placa com frisos e araras. O painel publicitário central foi interpretado com o emblema da loja. |
+| [Amigo & Cia, 2493](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=amigoecia) | [Foto da loja de agosto de 2022](https://www.google.com/maps/search/?api=1&query=Pet%20Shop%20Amigo%20e%20Cia%20Avenida%20Acad%C3%AAmico%20Nilo%20Figueiredo%202493%20Lagoa%20Santa%20MG) e vista lateral na imagem de 2025 da Rapha’s | Osso branco, pegadas, caixas de transporte e expositores. Ambas as fotos mostram 2493. O [cadastro](https://www.efirma.com.br/empresas/mg/lagoa-santa/pet-shops-artigos/amigo-cia-vila-joana-darc) indica 2499. O mapa segue a porta fotografada. |
+
+O [modelo da Florença](../src/render/sites/florenca-nilo.ts) ocupa três corpos conectados. A [galeria vizinha](../src/render/sites/nilo-arcade.ts) recebeu cinco pisos separados, com alturas ajustadas ao passeio. A área contínua identificada pelo satélite em 2023 englobava parte do supermercado e as outras lojas. O percurso e a geometria de colisão agora separam esses espaços. As imagens continuam nos serviços de origem. Os links de pesquisa podem abrir fotos diferentes com o tempo.
 
 ### Hotel Lund, FarMelhor e Boca do Rancho
 

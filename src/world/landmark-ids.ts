@@ -54,9 +54,16 @@ const galeria='a22a5e54-d06f-436f-82e0-8cc8ff6e9032'
 const renata=['1c11d9db-316d-4b79-813d-ad281e134821']
 const rancho=['f1e33925-0f06-4125-b1b8-5ee84c22d1eb']
 const hotellund=['cc2076c7-ee80-460d-b921-19b4d7f6ef99']
+/** A custom site closes the previously inferred line of sight to the street.
+ * Keep the shell but omit its storefront and projected marquee. */
+export const screenedFronts=new Set([
+  '2b64f55d-ede9-4b17-b14b-38fbcbbd1b40' // behind the café at Florença
+])
+const florenca=['d5f2f22d-8815-4dc5-948b-0ab44b31090e','e12baff0-8977-41b1-9281-b1c01171e6d1','e9180c14-1d36-486a-aff7-f7bb7de8c971']
+const brasilcacau=['obt2023-3048-2878-9547']
 const mart='e4a570c0-82c9-4bd7-9357-63926575b4ee'
 const preferido=['5118d884-597d-4b02-90c6-36b59b8cf14e','f9a0441e-dea5-402d-b7ce-781646179532']
-export const accessible=new Set([cantina,...grill,...cabana,bhar,...rubao,...atual,...lavo,galeria,...renata,...rancho,...hotellund,mart,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+export const accessible=new Set([cantina,...grill,...cabana,bhar,...rubao,...atual,...lavo,galeria,...renata,...rancho,...hotellund,...florenca,...brasilcacau,mart,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while

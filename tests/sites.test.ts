@@ -26,6 +26,9 @@ import { preferidoPoint } from '../src/render/sites/preferido.ts'
 import { daherPoint } from '../src/render/sites/daher.ts'
 import { hotelPoint } from '../src/render/sites/hotel-lund.ts'
 import { ranchoPoint } from '../src/render/sites/rancho.ts'
+import { florencaPoint } from '../src/render/sites/florenca-nilo.ts'
+import { frontage } from '../src/world/frontage.ts'
+import { mountCar } from '../src/world/vehicle.ts'
 import { renataPoint } from '../src/render/sites/renata.ts'
 import { martPoint } from '../src/render/sites/mart.ts'
 import { cabanaPoint } from '../src/render/sites/cabana.ts'
@@ -134,6 +137,40 @@ test('o acesso da farmácia tem passagem pelas duas pontas das estantes e as ilh
   const lane=[ranchoPoint(6.731,-.646),ranchoPoint(-7.131,-.646)]
   route(lane,.075)
   route(lane.reverse(),.075)
+})
+
+test('a galeria da Nilo tem soleiras distintas e o fundo da Florença fica desimpedido',()=>{
+  for(const [a,d,key] of [
+    [21.708,-2.782,'brasilcacau'],[24.637,-3.422,'lagoacolchoes'],[31.461,-3.227,'boticarionilo'],
+    [36.83,-4.746,'raphas'],[40.575,-4.274,'raphas'],[46.46,-5.445,'amigoecia'],
+    [-16.071,-2.433,'florenca'],[-2.518,-2.434,'florenca'],[5.969,-15.713,'florenca']
+  ] as const){
+    const path=[florencaPoint(a,6.685),florencaPoint(a,d)]
+    route(path,.159);route(path.reverse(),.159)
+    const [x,,z]=florencaPoint(a,d)
+    assert.equal(s.walkLandmark(x,z)?.key,key)
+  }
+  route([florencaPoint(2.15,-15.672),florencaPoint(17.83,-15.672)],.1)
+  route([florencaPoint(18.06,4.461),florencaPoint(48.41,4.461)],.24)
+  const annex=w.buildings.find(b=>b.uid==='2b64f55d-ede9-4b17-b14b-38fbcbbd1b40')!
+  assert.ok(annex)
+  assert.equal(frontage(w,annex),undefined)
+  for(const [a,d] of [[-3.188,-3.845],[3.853,-3.41],[-17.353,-.933],[3.84,-11.87],[20.44,-.623],
+    [28.659,-2.08],[32.574,-1.879],[38.362,-2.906],[45.376,-2.532]]){
+    const [x,,z]=florencaPoint(a,d)
+    assert.ok(!s.canStand(x,z),`Passagem indevida em ${a},${d}`)
+  }
+})
+
+test('o carro na rampa da Florença assenta os quatro pneus sobre o pátio inclinado',()=>{
+  const [x,,z]=florencaPoint(13.191,3.367),[a,,d]=florencaPoint(13.191,2.367)
+  const h=(x:number,z:number)=>s.access.height(x,z)
+  const car=mountCar(w,x,z,a-x,d-z,6,0,h)
+  assert.ok(Math.abs(car.forward[1])>.028)
+  for(const {contact:[u,y,v]} of car.wheels){
+    assert.ok(Number.isFinite(y))
+    assert.ok(Math.abs(y-h(u,v))<.00001)
+  }
 })
 
 test('a Renata Móveis liga a calçada à sala de jantar e à cristaleira',()=>{

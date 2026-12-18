@@ -22,7 +22,7 @@ export function carPoint(c:CarMount,s:number,y:number,t:number):V{
 /** Fit a rigid body to both axles to keep the sill straight at every DTM edge.
  * The fourth support need not be coplanar. Independent wheel travel closes
  * the residual at each tyre without tilting the body on a diagonal. */
-export function mountCar(w:World,x:number,z:number,dx:number,dz:number,seed:number,lift=.043,flatFloor?:number){
+export function mountCar(w:World,x:number,z:number,dx:number,dz:number,seed:number,lift=.043,surface?:number|((x:number,z:number)=>number)){
   const type:VehicleType=seed%3===0?'hatch':seed%3===1?'sedan':'wagon'
   const {rear,front,track,radius}=vehicleTypes[type]
   const scale=Math.hypot(dx,dz)
@@ -30,10 +30,10 @@ export function mountCar(w:World,x:number,z:number,dx:number,dz:number,seed:numb
   dx/=scale;dz/=scale
   const c:CarMount={type,x,z,dx,dz,origin:[x,0,z],forward:[dx,0,dz],up:[0,1,0],right:[-dz,0,dx],wheels:[]}
   const patches=[[rear,-track/2],[rear,track/2],[front,-track/2],[front,track/2]]
-  const floor=(p:V)=>(flatFloor??w.terrain.y(p[0],p[2]))+lift
+  const floor=(p:V)=>(typeof surface==='function'?surface(p[0],p[2]):(surface??w.terrain.y(p[0],p[2])))+lift
   // Re-evaluate contact coordinates after projecting the rigid wheelbase
   // onto the hillside. Three refinements are enough even on steep roads.
-  if(flatFloor===undefined)for(let i=0;i<3;i++){
+  if(typeof surface!=='number')for(let i=0;i<3;i++){
     const [a,b,d,e]=patches.map(([s,t])=>floor(carPoint(c,s,0,t)))
     const rise=(d+e-a-b)/((front-rear)*2)
     const roll=(b+e-a-d)/(track*2)

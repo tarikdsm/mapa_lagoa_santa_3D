@@ -6,7 +6,10 @@ import { Survey } from '../src/world/survey.ts'
 import { Ground, closest, extent, inside, rad } from '../src/world/geo.ts'
 import { profile } from '../src/world/roofs.ts'
 import { collisionTile } from '../src/world/collision.ts'
-import { replaced } from '../src/world/landmark-ids.ts'
+import { readFileSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import type { Packed } from '../src/world/data.ts'
+import { replaced, screenedFronts } from '../src/world/landmark-ids.ts'
 import { StreetKit } from '../src/render/streets.ts'
 import { sectors } from '../src/render/city.ts'
 import { Batch, Frame, Mat } from '../src/render/batch.ts'
@@ -15,6 +18,26 @@ import { dress } from '../src/render/houses.ts'
 import { symbols, signStart } from '../src/render/lettering.ts'
 
 const w=await localWorld(),survey=new Survey(w),kit=new StreetKit(w)
+
+// A real shop may supersede a CNEFE hint or hide its street-facing wall.
+// Compare against the source before World applies the site overrides.
+function expectedFronts(){
+  const {fronts,buildings}:Packed=JSON.parse(gunzipSync(readFileSync('public/data/cidade.json.gz')).toString('utf8'))
+  assert.ok(fronts&&fronts.length===buildings.length)
+  assert.equal(fronts.filter(f=>f[3]).length,238)
+  assert.equal(fronts.filter(f=>f[1]>=0).length,22778)
+  assert.equal(fronts.filter(f=>f[1]<0&&f[0]>=0).length,7445)
+  const visible=fronts.filter(([edge],i)=>{
+    const uid=buildings[i][8]
+    return edge>=0&&buildings[i][5]!==3&&!replaced.has(uid)&&!screenedFronts.has(uid)
+  })
+  return {
+    signs:visible.filter(f=>f[3]).length,
+    street:visible.filter(f=>f[1]>=0).length,
+    yard:visible.filter(f=>f[1]<0).length
+  }
+}
+const expected=expectedFronts()
 
 test('a fundação considera o pico interno, os furos e a diagonal noroeste–sudeste',()=>{
   const g=new Ground(new Int16Array([0,0,0,0,800,0,0,0,0]),16,16,8)
@@ -70,8 +93,10 @@ test('cada frente tem uma normal exterior, uma parede válida e uma vista coeren
       hints++
     }
   }
-  assert.ok(publicCount>22700&&yards>7400&&sidewalks>21000)
-  assert.equal(hints,237)
+  assert.equal(publicCount,expected.street)
+  assert.equal(yards,expected.yard)
+  assert.ok(sidewalks>21000)
+  assert.equal(hints,expected.signs)
   assert.deepEqual([...categories].sort(),[...symbols].sort())
 })
 
@@ -105,7 +130,7 @@ test('as vitrines, placas e toldos cabem no espaço livre e os postes ficam de f
     if(activity)signs++
     shops++
   }
-  assert.equal(signs,237)
+  assert.equal(signs,expected.signs)
   assert.ok(shops>1400)
   for(const p of kit.poles.unique())for(const b of w.structures.near(p.x,p.z,2.1))
     assert.ok(!hitsShop(w,b,p.x,p.z,.18,true),b.uid)

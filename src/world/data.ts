@@ -1,6 +1,6 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
 import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
-import { planted, plannedGarden } from './landmark-ids.ts'
+import { planted, plannedGarden, screenedFronts } from './landmark-ids.ts'
 import { PavingIndex } from './paving.ts'
 import { trailCanopy } from './olhos.ts'
 import { GroundCover } from './cover.ts'
@@ -124,7 +124,8 @@ export class World {
       const building:Building={xy,holes:rings,height,id:index+1,kind,roof,origin,source,seed,name,
         uid,x,z,base:low-.7,highGround:high,top,size:Math.abs(area(xy)),...bb}
       const front=raw.fronts?.[index]
-      if(front)building.front={edge:front[0],road:front[1],depth:front[2]/100,activity:front[3]}
+      if(screenedFronts.has(uid))building.front={edge:-1,road:-1,depth:0}
+      else if(front)building.front={edge:front[0],road:front[1],depth:front[2]/100,activity:front[3]}
       this.structures.add(building,bb)
       return building
     })
