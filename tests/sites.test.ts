@@ -20,6 +20,9 @@ import { plazaPoint } from '../src/render/sites/floriano.ts'
 import { stadiumPoint } from '../src/render/sites/estadio.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
 import { courts } from '../src/render/sites/areiao-courts.ts'
+import { plazaHeight, skatePoint } from '../src/render/sites/ninho.ts'
+import { entryPoint } from '../src/render/sites/ninho-entry.ts'
+import { sideEntry } from '../src/render/sites/ninho-yard.ts'
 import { sand, synthetic, turf } from '../src/render/sites/football.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { exercisePoint } from '../src/render/sites/recanto.ts'
@@ -530,6 +533,47 @@ test('os portões, brinquedos, duchas, parcão e solário do Areião têm acesso
   }
   const [x,,z]=beachPoint(-41,-30.03)
   assert.ok(w.lake(x,z)&&!s.canStand(x,z))
+})
+
+test('o Ninho liga calçada, entradas, rampa, arquibancadas e bowl nos dois sentidos',()=>{
+  const paths=[
+   [entryPoint(0,-16.53),entryPoint(0,20),[1.556,-1.222],[1.556,6.21],[-4.21,8.745],[-5.32,13.311]],
+   [sideEntry(0,-1.716),sideEntry(0,8.21),[24.125,-12],[24.125,-7.55]],
+   [[-9.327,-3.514],[-14.039,-.109],[-17.389,-.801],[-17.389,3.115],[-4.546,3.115],[-4.546,5.035],[-3.053,5.019]],
+   [[-5.59,13.339],[-3.04,12.16],[4.49,12.16],[6.11,12.53],[14.16,12.53],[23.483,12.835],[23.124,20.143],[23.124,25.435]],
+   [[22.774,20.111],[-23.267,20.107],[-23.267,25.435]],
+   [[24.154,.021],[24.154,6.839],[24.154,15.27],[28.021,15.27]],
+   [[9.653,-2.152],[16.825,-1.525],[25.158,-3.153],[27.915,-6.834],[27.943,-12.124],[24.258,-12.132],[23.59,-13.531],[19.947,-16.855],[16.671,-18.904],[11.761,-18.806],[7.144,-21.222]]
+  ]
+  for(const branch of paths){
+    const points=branch.map(([u,v])=>skatePoint(u,v))
+    route(points,.247);route([...points].reverse(),.247)
+  }
+})
+
+test('o bowl mantém as duas profundidades, a passagem curva e o ressalto central sobre o terreno',()=>{
+  for(const [s0,t,h] of [[7.061,-21.164,-2.4],[16,-11,-1.4],[15.655,-14.904,-.8],[19.378,-8,0],[3,-8,0]]){
+    const [x,,z]=skatePoint(s0,t)
+    assert.ok(Math.abs(s.floor(x,z)-plazaHeight-h)<.008)
+    assert.ok(s.floor(x,z)>w.terrain.y(x,z)+.1)
+    assert.equal(s.landmark(x,z)?.key,'ninho')
+  }
+  for(let i=0;i<120;i++){
+    const a=i*Math.PI/60
+    for(let j=0;j<=25;j++){
+      const [x,,z]=skatePoint(7.061+.197*j*Math.cos(a),-21.164+.197*j*Math.sin(a))
+      assert.ok(s.floor(x,z)-w.terrain.y(x,z)>.3)
+      assert.ok(Math.abs(s.landmark(x,z)!.elevation-s.floor(x,z))<.02)
+    }
+  }
+  // Heights rise continuously through the quarter pipe on the east side.
+  let prev=0,max=0
+  for(let i=0;i<=80;i++){
+    const [x,,z]=skatePoint(26.444+.0315*i,15.76),y=s.floor(x,z)
+    if(i)assert.ok(y>=prev-1e-5&&y-prev<.145)
+    prev=y;max=Math.max(max,y-plazaHeight)
+  }
+  assert.ok(Math.abs(max-1.548-1.7)<.002)
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

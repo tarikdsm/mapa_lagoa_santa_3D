@@ -132,6 +132,14 @@ export const guide:Record<string,Chapter>={
     access:'Quatro quadras, áreas de lazer e solário',
     source:'https://www.lagoasanta.mg.gov.br/noticias/10182-inauguracao-complexo-esportivo-chafir-alcici-areiao'
   },
+  ninho:{
+    name:'Ninho Skate Park',area:'Rotatória da pista de skate',
+    stops:['ninho','portarianinho','patio','street','quarter','torcida','bowl','fundobowl'],
+    summary:'Suba a escada coberta e passe pelo pátio arborizado. A pista street fica no alto, entre as arquibancadas. Do outro lado, a borda escura contorna o bowl. Desça pela curva mais rasa e passe ao lado da elevação central até a parte funda.',
+    description:'A imagem aérea da Prefeitura orientou o traçado das pistas e do pátio. As pranchas da concorrência de 2021 indicam profundidades de 1,40 m e 2,40 m. As alturas se referem ao projeto. O desnível em relação à rua, as fachadas e a passagem coberta são aproximações.',
+    access:'Pátio, arquibancadas e duas pistas a pé',
+    source:'https://www.lagoasanta.mg.gov.br/licitacao/concorrencia/8271-2021-concorrencia-12'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

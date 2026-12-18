@@ -122,6 +122,14 @@ export const featured:Place[]=[
   {id:'parcao',name:'Parcão',topic:'Areião · Circuito para cães',aliases:['pet play','espaço pet'],view:{mode:'walk',x:90.028,z:-526.177,yaw:-119.435,pitch:-11,distance:1.72,fov:67}},
   {id:'beiradagua',name:'Garças na margem',topic:'Areião · Vista para o poente',view:{mode:'walk',x:76.965,z:-579.905,yaw:-53.435,pitch:-6.5,distance:1.72,fov:58}},
   {id:'chafir',name:'Quadras de areia',topic:'Areião · Vista aérea',view:{mode:'fly',x:18.754,z:-538.876,yaw:70.565,pitch:-34,distance:71,fov:52}},
+  {id:'ninho',name:'Ninho Skate Park',topic:'Pistas e arquibancadas · Vista aérea',aliases:['praça de skate','pista de skate','skatepark'],view:{mode:'fly',x:529.303,z:-2029.232,yaw:4.405,pitch:-40,distance:58,fov:51}},
+  {id:'portarianinho',name:'Entrada do Ninho',topic:'Escadaria e prédio de apoio',view:{mode:'walk',x:529.665,z:-2056.945,yaw:5.505,pitch:18,distance:1.72,fov:58}},
+  {id:'patio',name:'Pátio do Ninho',topic:'Árvores entre as duas pistas',view:{mode:'walk',x:532.078,z:-2081.991,yaw:-18.495,pitch:0,distance:1.72,fov:60}},
+  {id:'street',name:'Pista street',topic:'Ninho · Escadas e corrimãos',view:{mode:'walk',x:519.061,z:-2105.643,yaw:42.405,pitch:-7,distance:1.72,fov:59}},
+  {id:'quarter',name:'Quarter pipe',topic:'Ninho · Rampa com arco',view:{mode:'walk',x:537.154,z:-2118.049,yaw:54.405,pitch:-4,distance:1.72,fov:59}},
+  {id:'torcida',name:'Arquibancada do Ninho',topic:'Ninho · Vista da pista street',view:{mode:'walk',x:527.236,z:-2123.984,yaw:159.405,pitch:-12,distance:1.72,fov:67}},
+  {id:'bowl',name:'Bowl do Ninho',topic:'Parte rasa · 1,40 m',view:{mode:'walk',x:560.672,z:-2102.094,yaw:-160.595,pitch:-9,distance:1.72,fov:63}},
+  {id:'fundobowl',name:'Fundo do bowl',topic:'Parte funda · 2,40 m',view:{mode:'walk',x:552.786,z:-2084.869,yaw:8.405,pitch:-4,distance:1.72,fov:65}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

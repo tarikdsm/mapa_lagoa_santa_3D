@@ -1,7 +1,7 @@
 import { Frame, Mat, type V } from '../batch.ts'
 import { goal, screen } from './football.ts'
 import { relative } from './details.ts'
-import { letters } from './letters.ts'
+import { marker } from './wayfinding.ts'
 import type { Site } from './site.ts'
 
 type Grade=(s:number,t:number)=>number
@@ -15,20 +15,6 @@ export const courts:Court[]=[
   {left:4.55,right:14.47,back:-88.67,front:-68.69,height:(s,t)=>1.234-.003*s+.0012*(t+79)},
   {left:5.25,right:15.38,back:-110.82,front:-90.72,height:()=>1.265}
 ]
-
-/** Simplified text of the 46 × 90 cm wayfinding panels, with the raised
- * yellow strip to the viewer's left as specified by the city. */
-export function marker(b:Site,f:Frame,label:string,sub:string){
-  f.box(0,.395,0,.46,1.01,.071,iron)
-  f.box(.14,.365,.004,.18,.73,.092,0xeeb729)
-  f.box(-.09,.882,.036,.244,.009,.013,ivory)
-  letters(f,'AREIÃO',.139,.366,.055,.546,.079,.011,iron,0,.04,-Math.PI/2)
-  letters(f,label,-.089,.756,.039,.233,.051,.008,ivory,0,.06)
-  letters(f,sub,-.089,.664,.039,.232,.033,.006,ivory,0,.045)
-  for(const [i,h] of [.031,.048,.066,.05,.031].entries())f.box(-.05-i*.021,.123+h/2,.039,.016,h,.009,ivory)
-  f.box(-.091,.101,.04,.144,.011,.012,ivory)
-  b.wall(f,0,0,.46,.087)
-}
 
 function overhead(b:Site,f:Frame,s:number,t:number,y:number,side:number){
   const g=relative(f,s,y,t,side)

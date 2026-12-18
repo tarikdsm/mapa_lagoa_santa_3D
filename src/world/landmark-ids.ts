@@ -31,7 +31,12 @@ const socorro=['bf00431f-a584-4a4e-936f-3a2bd9775961','obt2023-1668-3404-4224','
 // Two club roofs, the dressing rooms and the WC removed in the society design.
 const stadium=['ac7f60ba-7d65-4cfb-8cff-92e1fa65c162','b0948af3-970e-41c4-8eb7-19f39274c181',
   '09aab1c6-ba26-43a7-a26f-368d1a1bbce2','10f3e3a4-d246-42ec-b3a7-8b17425e6d43']
-export const accessible=new Set([...stadium,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+// The support building, stands and the old outlines inside the skate park.
+const ninho=['639bb202-dc70-4c51-b313-4c4c065b2bd1','88d78189-85f4-40bc-94c4-d479c16499c6',
+  '94f9f231-309c-4914-8973-8377cda8df48','97923bbb-5e3e-4d6a-8b7f-b917eeae74d7',
+  'c83e87d0-9b44-4e83-9148-09dd391edf9d','c94e56a0-b105-4cd8-ba53-3ff47126d3a8',
+  'f89d221f-35c3-4fbd-a8aa-72cd0427b03f']
+export const accessible=new Set([...ninho,...stadium,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while

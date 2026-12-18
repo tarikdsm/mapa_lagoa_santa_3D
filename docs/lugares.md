@@ -194,6 +194,16 @@ A [foto do portal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/
 
 A imagem aérea orientou a implantação dos caminhos, das áreas cercadas, da cobertura do quiosque e dos bancos junto à água. Os caimentos, as posições exatas dos portões, a iluminação, as espécies vegetais, os equipamentos e os acabamentos são estimativas. O balcão, as mesas e os guarda-sóis compõem uma interpretação do solário. É possível chegar ao balcão e contornar o edifício. Os sanitários têm apenas representação externa.
 
+## Ninho Skate Park
+
+[Entrada e caminhada até o bowl](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ninho&hora=10.43) · [Rampa com arco](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=quarter&hora=15) · [Pista street](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=street&hora=10.3) · [Bowl](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bowl&hora=9.5)
+
+A [Prefeitura](https://www.lagoasanta.mg.gov.br/noticias/54-esportes-lazer/9837-festival-de-cultura-regional-de-lagoa-santa-promove-tres-dias-de-shows-e-contara-com-etapa-do-circuito-brasileiro-profissional-de-street) descreve o parque de 4.800 m² e suas duas pistas. Na [imagem aérea do município](https://geo.lagoasanta.mg.gov.br/server/rest/services/Pra%C3%A7a_Skate/MapServer) é possível reconhecer as rampas, as arquibancadas, os doze canteiros, o bloco de apoio e o contorno assimétrico do bowl. A disposição dos equipamentos no mapa acompanha a imagem da obra construída. As [fotos da Central do Skate](https://www.centraldoskate.com/local/ninho-skate-park/819) orientaram a escolha de cores e materiais.
+
+Os [projetos da concorrência 012/2021](https://www.lagoasanta.mg.gov.br/licitacao/concorrencia/8271-2021-concorrencia-12) incluem plantas e cortes de novembro de 2020. Nas pranchas 02 a 10 há obstáculos com diferentes alturas, bancos inclinados e rampas curvas. No bowl, as pranchas 13 a 15 indicam cotas de −1,40 m e −2,40 m em relação ao piso da praça e um ressalto de 60 cm. O modelo interpola as transições circulares e liga a parte rasa à funda por uma descida suave.
+
+A altitude da praça e sua diferença de nível para a pista street são estimativas. Para acomodar o bowl, o gerador rebaixa 17 amostras da grade de 8 m sob o concreto. A pista detalhada está nas malhas de cena e de colisão. As cotas do terreno isolado representam o apoio sob a pista. A cobertura segue a implantação visível na imagem aérea. As fachadas, a passagem pelo bloco de apoio, as escadas de acesso, os corrimãos, a posição dos refletores e a vegetação são aproximações para o passeio.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

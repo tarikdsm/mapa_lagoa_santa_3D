@@ -144,6 +144,16 @@ void main(){
   }else if(m==7.||m==16.||m==27.){
     c*=.395+1.15*lum(tile(vUv/2.45,8.));
     if(m==7.)c*=.94+.13*noise(vUv*.29);
+    if(m==7.&&distance(p,vec2(534.065,-2097.006))<37.8){
+      // Large concrete pours, fine saw cuts and a burnished riding surface.
+      vec2 q=mat2(.781575977,-.623810061,-.623810061,-.781575977)*(p-vec2(534.065,-2097.006));
+      q+=vec2(.02,.013)*noise(q*1.8);
+      float joint=max(lines(q.x/3.14,.0019),lines((q.y-.131)/3.,.0019));
+      float spots=lum(tile((q+vPos.y*.27)/4.721,8.));
+      float riding=(1.-smoothstep(-5.,-3.4,q.y))*smoothstep(1.,3.,q.x);
+      c*=.915+spots*.181-mix(.143,.065,riding)*joint;
+      gloss=.103;
+    }
   }else if(m==8.||m==35.){
     float ribs=lines(vUv[m==8.?1:0]*4.85,.076);
     c*=(.766+.49*lum(tile(vUv/3.,8.)))*(.98-.39*ribs);
@@ -334,6 +344,15 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(uDay<.995&&abs(p.x-534.)<45.&&abs(p.y+2097.)<45.){
+    vec2 q=mat2(.781575977,-.623810061,-.623810061,-.781575977)*(p-vec2(534.065,-2097.006));
+    float fall=(1.-smoothstep(31.,42.,length(q)))*(1.-smoothstep(39.,45.,vPos.y));
+    float flood=.55+.11*cos(.429*q.x)*cos(.26*q.y)+.113*cos(.266*q.x+.429*q.y);
+    vec2 entry=abs(mat2(.718126,.695913,-.695913,.718126)*(q+vec2(16.92,16.69)));
+    float warm=(1.-smoothstep(2.85,6.,entry.x))*(1.-smoothstep(5.,12.7,entry.y));
+    outRgb+=fall*c*(1.-uDay)*(.61+.39*max(n.y,0.))*
+      mix(flood*vec3(.933,.985,1.),vec3(.812,.657,.498),warm);
+  }
   if(uDay<.995&&abs(p.x-115.)<98.&&abs(p.y+573.)<123.){
     vec2 st=mat2(2.,1.,1.,-2.)*(p-vec2(122.06,-591.2))*.4472135955;
     vec2 soccer=abs(st-vec2(.125,.155)),volley=abs(st-vec2(4.07,-51.485));

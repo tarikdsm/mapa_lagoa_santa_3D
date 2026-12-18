@@ -2,7 +2,7 @@ import { Frame, Mat, type V } from '../batch.ts'
 import { relative } from './details.ts'
 import { balcony, swings } from './timber.ts'
 import { press, twisting, walker, wheels } from './fitness.ts'
-import { marker } from './areiao-courts.ts'
+import { marker } from './wayfinding.ts'
 import { letters } from './letters.ts'
 import { atGround, type Site, tau } from './site.ts'
 

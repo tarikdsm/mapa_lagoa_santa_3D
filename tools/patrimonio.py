@@ -92,6 +92,21 @@ def estadio(y, x, z):
     y[region] = ground
 
 
+def ninho(y, x, z):
+    # Clear the space under the two bowls without moving the roundabout.
+    # The game and glTF use the curved concrete for the actual surface.
+    dx, dz = x-534.065, z+2097.006
+    s = .7815759772*dx-.6238100607*dz
+    t = -.6238100607*dx-.7815759772*dz
+    base = (s*s+t*t < 30.5**2) & (s > -4) & (t < 7)
+    # Datum of the rim is estimated (32.38 m above the reference).
+    edge = np.hypot(s[base]-7, t[base]+21)
+    limit = np.minimum(30.54, 29.12 + .145*np.maximum(0, edge-6))
+    grade = np.minimum(y[base], np.where(t[base] > 1, 32.02, limit))
+    print('Ninho · cotas sob a pista', np.count_nonzero(grade < y[base]))
+    y[base] = grade
+
+
 def praca_felipe(y, x, z):
     # Narrow park at a junction on the lakeshore. GEDTM smooths a local trough
     # through the paving. Keep its regional gradient but damp the crossfall on
