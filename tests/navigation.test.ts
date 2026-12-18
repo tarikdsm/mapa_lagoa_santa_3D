@@ -257,11 +257,15 @@ test('caminhadas pelos marcos mantêm os pés no piso e terminado o trajeto perm
     nav.jump()
     assert.ok(nav.tourPosition===0&&!nav.paused)
     nav.seek(ride.length*.621)
+    nav.spin(.17,.64)
     const eye=nav.eye.clone()
+    const orientation=nav.camera.quaternion.clone(),fov=nav.camera.fov
     nav.update(.016,{...neutral,forward:1})
     assert.equal(nav.mode,'walk')
     assert.equal(nav.level,level)
     assert.ok(nav.eye.distanceTo(eye)<.189)
+    assert.ok(nav.camera.quaternion.angleTo(orientation)<1e-6,ride.id)
+    assert.equal(nav.camera.fov,fov)
   }
 })
 

@@ -28,6 +28,9 @@ export class Input {
       if(!this.enabled)return
       if(shortcuts.includes(e.code)){
         e.preventDefault();this.keys.add(e.code)
+        // A brief tap can end between frames. Take over now, while movement
+        // distance still comes from the regular frame-based controls.
+        if(!e.repeat&&/^Key[WASDEQ]$/.test(e.code))nav.leaveRide(e.code==='KeyE'||e.code==='KeyQ')
         if(!e.repeat&&e.code==='Space')this.nav.jump()
         this.activity()
       }

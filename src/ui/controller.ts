@@ -520,7 +520,7 @@ export class Explorer {
         else if(document.documentElement.requestFullscreen)void document.documentElement.requestFullscreen().catch(()=>this.note('Tela cheia indisponível neste navegador.'))
         break
       case 'pause':nav.togglePause();break
-      case 'stop':nav.setMode(nav.ride.onFoot?'walk':'fly');break
+      case 'stop':nav.leaveRide();break
       case 'speed':nav.speed=nav.speed>=4?.5:nav.speed*2;break
       case 'photo':void this.photo(0);break
       case 'next-photo':void this.photo(nav.photoIndex+1);break

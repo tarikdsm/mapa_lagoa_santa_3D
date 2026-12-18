@@ -156,6 +156,13 @@ export class Observer {
     this.complete()
     const {x,z}=at??this.looking
     if(mode==='walk'){
+      // Keep the guided camera, including a filtered eye height on stairs.
+      // The walking integrator eases it onto the tread on the next frame.
+      if(!at&&this.mode==='tour'&&this.ride.onFoot&&this.survey.canStand(x,z,.285,this.level)){
+        this.jumpHeight=this.jumpSpeed=0
+        this.mode='walk'
+        return
+      }
       const level=at?.y!==undefined?this.survey.levelAt(x,at.y,z):at?'':this.level
       const target=level?{x,z}:this.survey.standAt(x,z)
       this.go({mode,level,x:target.x,z:target.z,yaw:this.yaw/rad,pitch:clamp(this.pitch/rad,-7,7),distance:1.72})
@@ -175,6 +182,9 @@ export class Observer {
       this.startRide('central',{x,z})
     }
     this.apply()
+  }
+  leaveRide(vertical=false){
+    if(this.mode==='tour')this.setMode(this.ride.onFoot&&!vertical?'walk':'fly')
   }
   startRide(id?:string,at?:XZ){
     this.complete()
@@ -337,7 +347,7 @@ export class Observer {
     }
     if(yaw||pitch)this.spin(yaw*dt*1.175,pitch*dt*.779)
     if(this.mode==='tour'){
-      if(forward||side||up)this.setMode(this.ride.onFoot&&!up?'walk':'fly')
+      if(forward||side||up)this.leaveRide(!!up)
       else{this.tour(dt);return}
     }
     if(this.mode==='photo')return

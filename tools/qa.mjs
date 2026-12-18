@@ -219,7 +219,7 @@ try{
         progress:n.tourPosition,offscreen:x.x<0||x.right>innerWidth||x.bottom>innerHeight+1,gl:r.getContext().getError()}
     })
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
-      ['feira',390,794],['rosario',360,733],['matriz',1256,755],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -257,6 +257,20 @@ try{
     await ready()
     assert.equal((await status()).id,'rosario')
     assert.equal((await status()).mode,'tour')
+    // Press and release before the next animation frame. The guide must hand
+    // control to the walker even if no movement key is down at the next poll.
+    const tap=await page.evaluate(()=>{
+      const {nav}=window.lsTest
+      nav.spin(.16,.46)
+      const before=nav.pitch
+      for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{code:'KeyW',key:'w'}))
+      return [nav.mode,before,nav.pitch]
+    })
+    assert.equal(tap[0],'walk')
+    assert.ok(Math.abs(tap[1]-tap[2])<1e-7)
+    await click('tour')
+    await ride.selectOption('socorro')
+    await ready()
     await page.keyboard.press('Escape')
     assert.equal((await coords())[0],'walk')
   }else if(mode!=='initial'&&mode!=='lifts'&&mode!=='surface'){
