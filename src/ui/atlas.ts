@@ -2,6 +2,7 @@ import type { World } from '../world/data.ts'
 import { clamp, type Ring, type XZ } from '../world/geo.ts'
 import type { Observer } from '../navigation/observer.ts'
 import { featured, type Place } from '../navigation/places.ts'
+import { shopPins, type Shop } from '../navigation/commerce.ts'
 import { itinerary } from '../navigation/itinerary.ts'
 
 const primary=itinerary.filter(a=>!a.slide).map(a=>a.place)
@@ -92,15 +93,16 @@ function arrow(c:CanvasRenderingContext2D,x:number,z:number,yaw:number,big:boole
 }
 
 export class Atlas {
+  businesses?:Shop[]
   private paper
   private center={x:0,z:0}
   private zoom=1
-  private pins:{a:number;b:number;place?:Place;photo?:boolean}[]=[]
+  private pins:{a:number;b:number;place?:Place;photo?:boolean;shops?:Shop[]}[]=[]
   private grab?:{x:number;z:number;start:XZ;scale:number}
   mode:'map'|'satellite'='map'
   open=false
   constructor(readonly w:World,readonly nav:Observer,readonly photo:HTMLImageElement|HTMLCanvasElement,
-    readonly mini:HTMLCanvasElement,readonly large:HTMLCanvasElement,readonly jump:(point:XZ|Place|'photo')=>void){
+    readonly mini:HTMLCanvasElement,readonly large:HTMLCanvasElement,readonly jump:(point:XZ|Place|'photo'|Shop[])=>void){
     this.paper=basemap(w)
     large.addEventListener('pointerdown',e=>{
       this.grab={x:e.clientX,z:e.clientY,start:{...this.center},scale:this.scale()}
@@ -123,8 +125,10 @@ export class Atlas {
       this.grab=undefined
       if(!g||Math.hypot(g.x-e.clientX,g.z-e.clientY)>5)return
       const r=large.getBoundingClientRect(),a=e.clientX-r.left,b=e.clientY-r.top
-      const pin=this.pins.find(p=>Math.hypot(a-p.a,b-p.b)<15)
+      const distance=(p:{a:number;b:number})=>Math.hypot(a-p.a,b-p.b)
+      const pin=this.pins.filter(p=>distance(p)<17).sort((u,v)=>distance(u)-distance(v))[0]
       if(pin?.photo){jump('photo');return}
+      if(pin?.shops&&pin.shops.length>1){jump(pin.shops);return}
       if(pin?.place){jump(pin.place);return}
       const x=this.center.x+(a-r.width*.5)/this.scale(), z=this.center.z+(b-r.height*.5)/this.scale()
       if(Math.abs(x)<w.meta.width*.5 && Math.abs(z)<w.meta.depth*.5)jump({x,z})
@@ -138,9 +142,31 @@ export class Atlas {
   }
   show(){
     this.open=true
+    const button=document.getElementById('shop-pins')!
+    button.classList.remove('active')
+    button.textContent='Comércio'
+    document.getElementById('map-help')!.textContent='Clique para ir ao local · Arraste para mover'
     this.zoom=innerWidth<680?2.65:1.01
     this.center=this.zoom>2?{x:this.nav.looking.x,z:this.nav.looking.z}:{x:0,z:0}
     this.bound();this.render(true)
+  }
+  showBusinesses(points:Shop[],title:string){
+    this.businesses=points
+    const button=document.getElementById('shop-pins')!
+    button.classList.add('active')
+    button.textContent='‹ Lista · '+title+' ('+points.length+')'
+    document.getElementById('map-help')!.textContent=points.length?'Toque nos pontos · Posições aproximadas':'Nenhuma ficha com estes filtros'
+    if(points.length){
+      const xs=points.map(a=>a.view.x),zs=points.map(a=>a.view.z)
+      const lowX=Math.min(...xs),highX=Math.max(...xs),lowZ=Math.min(...zs),highZ=Math.max(...zs)
+      this.center={x:(lowX+highX)/2,z:(lowZ+highZ)/2}
+      this.zoom=1
+      const fit=Math.min((this.large.clientWidth-118)/(highX-lowX+90),(this.large.clientHeight-114)/(highZ-lowZ+90))
+      this.zoom=clamp(fit/this.scale(),1,23)
+      this.center.x+=13/this.scale()
+      this.bound()
+    }
+    this.render(true)
   }
   locate(){
     this.zoom=Math.max(this.zoom,3.2)
@@ -194,6 +220,12 @@ export class Atlas {
         if(x<15||x>width-15||z<10||z>height-10)return
         c.font=weight+' '+size+'px Manrope, sans-serif'
         const len=c.measureText(name).width
+        if(this.businesses){
+          if(len>width-15||z<51)return
+          x=clamp(x,len*.5+7,width-len*.5-7)
+          if(x+len*.5>width-70&&Math.abs(z-height*.5)<78)return
+          if(this.pins.some(p=>Math.abs(x-p.a)<len*.5+12&&Math.abs(z-p.b)<17))return
+        }
         if(x<len*.5+4||x>width-len*.5-4)return
         if(labels.some(b=>Math.abs(x-b.x)<.5*(len+b.width)+12&&Math.abs(z-b.z)<19))return
         labels.push({x,z,width:len})
@@ -201,7 +233,25 @@ export class Atlas {
         c.lineWidth=3.15;c.lineJoin='round';c.strokeStyle='rgba(12,29,32,.88)';c.strokeText(name,x,z)
         c.fillStyle=color;c.fillText(name,x,z)
       }
-      for(const a of [...primary,...ungrouped]){
+      if(this.businesses){
+        this.pins=shopPins(this.businesses,left,top,s,width,height)
+        for(const pin of this.pins){
+          const {a:x,b:z}=pin,shop=pin.place!.business!,n=pin.shops!.length
+          const color=shop.roteiro?'#77ffe1':shop.guia?'#ffcd86':'#d4e4ee'
+          const size=n>1?(n>99?13:11):shop.roteiro?6.2:5.1
+          c.beginPath();c.arc(x,z,size,0,Math.PI*2);c.fillStyle=color;c.fill()
+          c.lineWidth=2.2;c.strokeStyle='#12343c';c.stroke()
+          if(n>1){
+            c.font='800 11.4px Manrope,sans-serif'
+            c.textBaseline='middle';c.textAlign='center';c.fillStyle='#122e37'
+            c.fillText(String(n),x,z+.3)
+          }
+          if((n===1&&(shop.roteiro||s>.45||this.businesses.length<28))||
+             (shop.roteiro&&pin.shops!.every(p=>p.business.x===shop.x&&p.business.z===shop.z))){
+            label(shop.nome,x,z-size-14,color,780,12)
+          }
+        }
+      }else for(const a of [...primary,...ungrouped]){
         const x=left+a.view.x*s,z=top+a.view.z*s
         if(x<2||x>=width||z<0||z>height)continue
         if(this.pins.some(p=>Math.hypot(x-p.a,z-p.b)<19))continue
@@ -211,7 +261,7 @@ export class Atlas {
         label(a.id==='mg'?'MG-010':a.name,x,z-16,'#fbfff9',780,12)
       }
       const pt=w.panoramas[6],a=Math.max(16,left+pt.x*s),b=Math.min(height-15,top+pt.z*s)
-      if(left+pt.x*s> -17 && top+pt.z*s<height+20){
+      if(!this.businesses&&left+pt.x*s> -17 && top+pt.z*s<height+20){
         c.beginPath();c.arc(a,b,7.5,0,Math.PI*2);c.fillStyle='#51b8ff';c.fill()
         this.pins.push({a,b,photo:true})
         label('Fotos 360°',a+34,b-19,'#94d6ff',810,12)
@@ -225,7 +275,7 @@ export class Atlas {
         label(r.name,left+r.xy[i]*s,top+r.xy[i+1]*s,'#eedbc0',670,11.1)
       }
     }
-    arrow(c,left+p.x*s,top+p.z*s,this.nav.yaw,big)
+    if(!big||!this.businesses)arrow(c,left+p.x*s,top+p.z*s,this.nav.yaw,big)
     if(big){
       const n=[5,10,20,50,100,200,250,500,1000,2000].filter(k=>k*s<127).at(-1)??1
       const bar=document.getElementById('scale')!

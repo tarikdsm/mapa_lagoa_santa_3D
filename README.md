@@ -152,7 +152,16 @@ Clique nas construções especiais para ler a descrição e ver a referência. C
 
 Clique em qualquer parte de um marco para consultar a cota, a altura sobre o solo ou sobre a água e o ângulo da face selecionada. Em **GeoJSON** você salva esse ponto 3D com as medidas do modelo. Use **A pé aqui** em um piso livre para explorar o andar clicado. A tecla **G** mede o perfil do terreno.
 
-## Comércio na orla
+## Comércio
+
+Abra a lupa e escolha **Comércio** para filtrar por nome, rua, ramo ou tipo de referência. Use **Ver no mapa** para explorar os resultados sobre a cidade ou na imagem de satélite. Toque num número para separar os estabelecimentos agrupados. O catálogo também funciona no HTML offline. Os links externos precisam de internet.
+
+- [740 fichas do recorte](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) · [restaurantes e lanches](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&ramo=comida) · [bares](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&ramo=bares) · [mercados](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&ramo=mercados&mapa=1) · [postos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&ramo=postos&mapa=1).
+- [Locais com modelo 3D próprio](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) · [fichas com foto do guia municipal](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) · [critérios e fontes](docs/comercio.md).
+
+As posições aproximadas servem para orientar a pesquisa. As fichas indicam o que já foi modelado e o que ainda precisa de conferência. Um endereço pode ter mudado de ocupante.
+
+### Comércio na orla
 
 - [Meu Bhar Orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=meubhar&hora=19.51) · veja a [caneca do letreiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=letreirobhar&hora=19.3) e siga os cordões de luz até o [balcão de tijolos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=balcaobhar&hora=19.62).
 - [Cabana da Praia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=cabana&hora=11.32) · entre pelo [portal de madeira](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=portalcabana&hora=11.21), passe pelo [bufê](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bufecabana&hora=10.36) e veja o [entardecer da varanda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=varandacabana&hora=17.6).

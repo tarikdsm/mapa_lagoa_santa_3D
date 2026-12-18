@@ -2,6 +2,22 @@
 
 O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é reconhecer, na altura de uma pessoa, a sequência das fachadas, a esquina certa e a relação entre rua, entrada, salão e área externa.
 
+## Explorar no mapa
+
+O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 740 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
+
+| Informação na ficha | Total | Como interpretar |
+| --- | ---: | --- |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 9 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
+| Endereço de referência | 14 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
+| Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
+| Área aproximada | 507 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
+
+As [55 fichas com foto do guia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=foto) estão distribuídas entre os grupos acima. **Foto do guia** abre o arquivo no servidor da Prefeitura. Uma foto de um prato, por exemplo, ajuda a identificar o negócio e deixa em aberto o desenho da entrada.
+
+As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de [Mart Minas](https://www.martminas.com.br/loja/lagoa-santa/) e [Supernosso na Nilo](https://www.waze.com/live-map/directions/supernosso-r.-academico-nilo-figueiredo-2400-lagoa-santa?to=place.w.207160900.2071543460.1146123). As duas filiais dos [Supermercados BH](https://www.supermercadosbh.com.br/wp-content/uploads/2023/04/21-04-Tiradentes-.pdf#page=5) têm fichas separadas. Na Nilo, 2057, a [aquisição anunciada](https://diariodocomercio.com.br/economia/confira-onde-114-lojas-do-epa-e-do-mineirao-adquiridas-pelo-supermercados-bh/) e o [processo de conversão das lojas](https://www.supervarejo.com.br/varejo/supermercados-bh-anuncia-conversao-de-mais-cinco-lojas-do-epa-em-minas-gerais) deixam em aberto qual letreiro está hoje na fachada. O endereço continua acessível por “Epa Plus”.
+
 ## Lista de trabalho
 
 - [104 fichas de alimentação](../dados/comercio/gastronomia.csv) do [guia municipal](https://turismo.lagoasanta.mg.gov.br/index.php/turismo/onde-comer/). Consulte o bairro e a coluna de referência para abrir a foto no site da Prefeitura. As fichas T047 e T104 citam o Baroni. T019 e T059 trazem aviso de fechamento temporário no guia.
@@ -59,13 +75,15 @@ Na raiz do projeto, use o ambiente Python descrito em [Pesquisa](pesquisa.md#com
 
 ```sh
 python tools/comercio.py
+python tools/catalogo.py
 python tools/test_comercio.py
 python tools/comercio.py --anp
 ```
 
 A primeira execução reproduz as contagens e a fila local em `.cache/comercio.json`. A última salva a consulta atual da ANP em outro arquivo para comparação. Os dados publicados se mantêm na data indicada mesmo quando a fonte muda.
 
-1. O [Overture Places](https://docs.overturemaps.org/guides/places/) da [edição 2026-12-16.0](https://docs.overturemaps.org/blog/2026/12/16/release-notes/) é recortado em coordenadas métricas. A fila local identifica a origem de cada candidato. [Créditos dos fornecedores](https://docs.overturemaps.org/attribution/) incluem Meta, Microsoft e Uberall sob CDLA-Permissive-2.0, AllThePlaces sob CC0 e Foursquare sob Apache 2.0, com [aviso do fornecedor](https://opensource.foursquare.com/places-notice-txt/). Os resultados publicados desse levantamento automático são agregados.
+1. O [Overture Places](https://docs.overturemaps.org/guides/places/) da [edição 2026-12-16.0](https://docs.overturemaps.org/blog/2026/12/16/release-notes/) é recortado em coordenadas métricas. A fila local identifica a origem de cada candidato. [Créditos dos fornecedores](https://docs.overturemaps.org/attribution/) incluem Meta, Microsoft e Uberall sob CDLA-Permissive-2.0, AllThePlaces sob CC0 e Foursquare sob Apache 2.0, com [aviso do fornecedor](https://opensource.foursquare.com/places-notice-txt/). Consulte as [licenças incluídas](../public/LICENCAS.txt) antes de redistribuir os dados.
 2. O extrato © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright) fornece uma segunda lista. Os pontos são confrontados com 2.118 registros de estabelecimentos no [CNEFE 2022 do IBGE](https://www.ibge.gov.br/estatisticas/sociais/populacao/38734-cadastro-nacional-de-enderecos-para-fins-estatisticos.html), após filtrar tipo, precisão e descrição. Endereços residenciais, telefones e e-mails não são necessários para esse cruzamento.
-3. O algoritmo compara nomes sem acentos e endereços sem títulos. Uma distância acima de 80 m para o mesmo endereço gera alerta. Um nome parecido até 55 m sugere uma associação. Repetições do nome no mesmo endereço ou até 70 m entram em revisão. Nenhuma delas é fundida automaticamente.
-4. A revisão visual compara fotos do estabelecimento e da vizinhança, a [ortofoto da Prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/) e as frentes dos imóveis. Só a revisão individual altera letreiros ou geometria. A fila de pesquisa permanece separada do mapa de visitação.
+3. Na fila local, uma distância acima de 80 m para o mesmo endereço gera alerta. Um nome parecido até 55 m sugere uma associação. Repetições do nome no mesmo endereço ou até 70 m entram em revisão. A fila conserva os originais.
+4. [A seleção](../tools/catalogo.py) gera o [arquivo usado pelo mapa](../public/data/comercio.json) a partir dos ramos de atendimento ao público. Ela filtra divergências, dados de contato, baixa confiança, indícios de residência e cadastros marcados como fechados. Nomes idênticos após normalização, a até 38 m e sem conflito de número e rua, aparecem uma vez. Ainda pode haver filiais confundidas, duplicatas e atividades sem fachada.
+5. A [seleção manual](../dados/comercio/selecionados.csv) tem prioridade sobre os cadastros antigos. A [tabela de vínculos](../dados/comercio/guia-locais.csv) associa fotos ao cadastro pelo código. Os identificadores abreviados são conferidos contra a edição usada. A revisão visual compara fotos do estabelecimento e da vizinhança, a [ortofoto da Prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/) e as frentes dos imóveis. Só a revisão individual altera letreiros ou geometria.

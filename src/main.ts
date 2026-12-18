@@ -7,6 +7,7 @@ import { PhotoRoom } from './render/panorama.ts'
 import { el,Explorer } from './ui/controller.ts'
 import { addIcons,logo } from './ui/icons.ts'
 import { featured } from './navigation/places.ts'
+import { Directory, type Catalogue } from './navigation/commerce.ts'
 import type { Quality } from './world/data.ts'
 
 addIcons()
@@ -43,6 +44,9 @@ async function start(){
   const software=/swiftshader|llvmpipe|software|basic render/i.test(hardware)
   const laptop=/intel|mobile|adreno|mali/i.test(hardware)
   const read=fileReader(new URL('./',document.baseURI).href)
+  const catalogue=read('data/comercio.json').then(raw=>
+    new Directory(JSON.parse(new TextDecoder().decode(raw)) as Catalogue)
+  ).catch(()=>undefined)
   const photos=new PhotoRoom(read,maxTextureSize)
   const warm=prepareViewer(renderer)
   const city=await createLagoaSanta({read,progress,maxTextureSize})
@@ -59,13 +63,14 @@ async function start(){
     renderer.setPixelRatio(scale)
     renderer.setSize(width,height,false)
     app.nav.resize(width,height)
+    app.frameBusiness()
     app.inspector.chart()
     city.passes.invalidate()
   }
   const specified=params.get('qualidade') as Quality
   const quality=['low','medium','high','ultra'].includes(specified)?specified:
     software?'low':laptop||matchMedia('(pointer:coarse)').matches?'medium':'high'
-  const app=new Explorer(city,renderer,photos,resize,quality)
+  const app=new Explorer(city,renderer,photos,resize,quality,await catalogue)
   if(params.get('qa')==='1')Object.assign(window,{lsTest:app})
   resize()
   const {nav}=app
@@ -91,6 +96,7 @@ async function start(){
   progress(1,'Cidade pronta')
   app.tick(0,0)
   if(!app.hidden)el('hud').hidden=false
+  if(!app.hidden&&!app.movie.active)app.openCatalogue(params)
   loading.classList.add('done')
   window.setTimeout(()=>loading.hidden=true,520)
   document.body.dataset.ready='true'

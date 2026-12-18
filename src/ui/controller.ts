@@ -8,6 +8,9 @@ import { Observer } from '../navigation/observer.ts'
 import { loadLocation, shareLocation, site } from '../navigation/links.ts'
 import { facadeView } from '../world/frontage.ts'
 import { home, Index, roadPlace, type Place } from '../navigation/places.ts'
+import { sectors, sources, type Directory, type Shop } from '../navigation/commerce.ts'
+import { guide } from '../navigation/guide.ts'
+import { filters, shopBadge, shopDetails, switchSearch } from './commerce.ts'
 import { itinerary, nearestStop, stopIndex } from '../navigation/itinerary.ts'
 import { Screening } from './screening.ts'
 import { Visits } from './visits.ts'
@@ -32,7 +35,7 @@ const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
   KeyI:'film',KeyN:'north',KeyL:'layers',KeyH:'hide',KeyF:'full',KeyG:'measure',KeyP:'tour',Equal:'in',NumpadAdd:'in',
   Minus:'out',NumpadSubtract:'out',KeyT:'time',KeyB:'photo',KeyC:'share',KeyX:'lift',KeyU:'controller'}
-type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'|'library'|'story'
+type Panel=''|'map'|'time'|'layers'|'help'|'credits'|'inspect'|'measure'|'search'|'library'|'story'|'business'
 const tips={
   orbit:'Arraste para girar  ·  Role para aproximar  ·  Clique para inspecionar',
   fly:'W A S D para voar  ·  Q e E para altura  ·  Shift para acelerar',
@@ -56,6 +59,12 @@ export class Explorer {
   quality:Quality
   private results:Place[]=[]
   private selected=0
+  private group='todos'
+  private kind='tudo'
+  private shopQuery=''
+  private cityQuery=''
+  private shown=0
+  private businessId=''
   private lastMode=''
   private lastHud=-1
   private timer=0
@@ -63,18 +72,23 @@ export class Explorer {
   private thumbnails=new Map<string,string>()
   private lastAction=0
   constructor(readonly city:LagoaSanta,readonly renderer:WebGLRenderer,readonly photos:PhotoRoom,
-    readonly resize:()=>void,initial:Quality){
+    readonly resize:()=>void,initial:Quality,readonly directory?:Directory){
     this.quality=initial
     this.world=city.world
     const w=this.world,nav=this.nav=new Observer(w)
     this.elevation=new Elevation(nav,el('tour'))
     this.index=new Index(w)
+    if(directory){
+      directory.merge(this.index.places)
+      el('shop-pins').hidden=false
+    }
     this.visits=new Visits(el('visit'),nav,this.reduced,key=>this.prepareVisit(key))
     this.movie=new Screening(el('cinema'),nav,t=>this.setHour(t))
     this.inspector=new Inspector(city,nav,el('guide'))
     this.atlas=new Atlas(w,nav,city.graphics.sat.image as HTMLImageElement|HTMLCanvasElement,el('minimap'),el('atlas'),p=>{
       this.close()
-      if(p==='photo')this.photo(0)
+      if(Array.isArray(p))this.showGroup(p)
+      else if(p==='photo')this.photo(0)
       else if('view' in p)this.visit(p)
       else {
         this.visits.end()
@@ -195,10 +209,11 @@ export class Explorer {
       else this.act('home')
       e.preventDefault();return
     }
-    if(this.panel==='search'&&['ArrowUp','ArrowDown','Enter'].includes(e.key)){
+    if(this.panel==='search'&&e.target===el('query')&&['ArrowUp','ArrowDown','Enter'].includes(e.key)){
       if(!this.results.length)return
       if(e.key==='Enter'){this.visit(this.results[this.selected]);return}
       this.selected=clamp(this.selected+(e.key==='ArrowDown'?1:-1),0,this.results.length-1)
+      if(this.selected>=this.shown)this.addResults()
       document.querySelectorAll('.hit').forEach((p,i)=>{
         p.classList.toggle('selected',i===this.selected)
         if(i===this.selected)p.scrollIntoView({block:'nearest'})
@@ -280,6 +295,17 @@ export class Explorer {
     this.visits.show(id,auto)
   }
   visit(place:Place){
+    if(place.business&&this.directory){
+      this.visits.end()
+      const key=place.business.roteiro
+      const stop=key&&guide[key]?.stops[0]
+      const front=stop&&this.index.places.find(p=>p.id===stop)?.view
+      this.nav.go(front||place.view,false)
+      this.open('business',shopDetails(place.business,this.directory),true)
+      this.businessId=place.business.id
+      this.frameBusiness()
+      return
+    }
     if(place.id&&stopIndex(place.id)>=0){this.startVisit(place.id);return}
     this.close()
     this.visits.end()
@@ -287,11 +313,23 @@ export class Explorer {
     this.note(place.name)
   }
 
+  /** Keep the original street camera above the fact sheet on narrow screens.
+   * Shifting the projection leaves heading, pitch and ground contact intact. */
+  frameBusiness(){
+    if(this.panel!=='business')return
+    const rect=el('panel').getBoundingClientRect()
+    const narrow=innerWidth<=680
+    const dx=narrow?0:Math.min(innerWidth*.19,(innerWidth-rect.left)*.45)
+    const dy=narrow?Math.min(innerHeight*.28,(innerHeight-rect.top-65)*.5):0
+    this.nav.camera.setViewOffset(innerWidth,innerHeight,dx,dy,innerWidth,innerHeight)
+  }
+
   private toggleHud(hide:boolean){
     this.close()
     this.hidden=hide;el('hud').hidden=hide;el('show').hidden=!hide
   }
   close(){
+    if(this.panel==='business')this.nav.camera.clearViewOffset()
     this.panel=''
     this.input.setActive(true)
     el('panel').hidden=el('overlay').hidden=el('map-window').hidden=true
@@ -299,6 +337,8 @@ export class Explorer {
     el('hud').classList.remove('only-map')
     document.body.classList.remove('measuring')
     this.atlas.open=false
+    this.atlas.businesses=undefined
+    this.businessId=''
     for(const n of ['search','layers','measure','time','help','map','library'])active(n,false)
     this.lastAction=performance.now()
   }
@@ -324,34 +364,125 @@ export class Explorer {
     }else{
       const p=el('panel')
       p.classList.toggle('searching',panel==='search')
-      p.innerHTML=content;p.hidden=false
+      p.innerHTML=content;p.hidden=false;p.scrollTop=0
       if(panel==='measure')document.body.classList.add('measuring')
     }
     return true
   }
-  private showSearch(){
-    const nav=this.nav,g=nav.location
-    const body=heading('Explorar a cidade')+`<div class="field row">${icon('search',18)}<input id="query" placeholder="Rua, bairro ou coordenadas GPS" aria-label="Buscar um lugar" type="search" autocomplete="off" spellcheck="false"></div>
-      <div class="list-title" id="list-title"></div><div class="scroller" id="results"></div>`+
-      `<div class="row action">${button('photo','panorama','Fotos 360°')}${button('map','map','Abrir mapa')}</div>`+
-      photoLink(g.lat,g.lon,nav.bearing)
-    if(!this.open('search',body))return
-    const input=el<HTMLInputElement>('query')
-    const render=()=>{
-      this.results=this.index.search(input.value)
-      this.selected=0
-      const empty=!input.value.trim()
-      el('list-title').textContent=empty?'Lugares em destaque':this.results.length?'Resultados':'Fora do recorte ou sem resultado'
-      const content=this.results.map(({id,name,topic},i)=>{
-        const img=id&&this.thumbnails.get(id)
-        return `<button class="hit${!i&&!empty?' selected':''}" data-act="hit:${i}">
-          ${img?`<img alt="" src="${img}">`:`<span class="pin-glyph">${icon('pin',17)}</span>`}
-          <div><strong>${esc(name)}</strong><small>${esc(topic)}</small></div>${icon('next',15)}</button>`
-      }).join('')
-      el('results').innerHTML=content||'<p>Experimente “Getúlio Vargas” ou -19.651771, -43.907768.</p>'
-      el('results').scrollTop=0
+  openCatalogue(params:URLSearchParams){
+    const id=params.get('comercio'),dir=this.directory
+    if(!id||!dir)return
+    const place=dir.byCode.get(id)
+    if(place){this.visit(place);return}
+    if(id!=='1'){this.note('Referência comercial não encontrada.');return}
+    this.group=sectors.find(([k])=>k===params.get('ramo'))?.[0]??'todos'
+    this.kind=sources.find(([k])=>k===params.get('filtro'))?.[0]??'tudo'
+    this.shopQuery=(params.get('buscar')??'').slice(0,90)
+    if(params.get('mapa')==='1')this.businessMap()
+    else this.showSearch(true,true)
+  }
+
+  private matches(){
+    return this.directory?.browse(this.shopQuery,this.group,this.kind,this.nav.looking)??[]
+  }
+
+  private businessMap(code?:string){
+    const dir=this.directory
+    if(!dir)return
+    const single=code&&dir.byCode.get(code)
+    const points=single?[single]:this.matches()
+    const group=sectors.find(([k])=>k===this.group)?.[1]??'Comércio'
+    this.open('map','',true)
+    this.businessId=single?single.business.id:''
+    this.atlas.showBusinesses(points,single?single.name:group)
+  }
+
+  private shareBusinesses(id='1'){
+    const url=new URL(site)
+    url.searchParams.set('comercio',id)
+    if(id==='1'){
+      if(this.group!=='todos')url.searchParams.set('ramo',this.group)
+      if(this.kind!=='tudo')url.searchParams.set('filtro',this.kind)
+      if(this.shopQuery)url.searchParams.set('buscar',this.shopQuery)
+      if(this.panel==='map')url.searchParams.set('mapa','1')
     }
-    input.oninput=render;render();input.focus()
+    void this.copy(url.href,'Link do comércio copiado')
+  }
+
+  private showGroup(shops:Shop[]){
+    this.open('search',heading('Comércios nesta área')+
+      '<div class="list-title">'+shops.length+' referências agrupadas</div><div class="scroller" id="results"></div>'+
+      '<div class="row action">'+button('shop-map','map','Voltar ao mapa')+button('shop-list','search','Filtrar lista')+'</div>',true)
+    this.results=shops
+    this.fillResults('')
+    el('results').querySelector('button')?.focus({preventScroll:true})
+  }
+
+  private addResults(select=false){
+    const list=el('results'),from=this.shown
+    const chunk=this.results.slice(from,from+48)
+    list.querySelector('.shop-more')?.remove()
+    list.insertAdjacentHTML('beforeend',chunk.map(({id,name,topic,business},index)=>{
+      const i=index+from
+      const stop=business?.roteiro?guide[business.roteiro]?.stops[0]:id
+      const img=stop&&this.thumbnails.get(stop)
+      const thumb=img||business?.roteiro?`<img alt="" data-picture="${esc(stop??'')}"${img?` src="${img}"`:''}>`:
+        `<span class="pin-glyph">${icon(business?'market':'pin',17)}</span>`
+      return `<button class="hit${!i&&select?' selected':''}" data-act="hit:${i}">
+        ${thumb}<div><strong>${esc(name)}</strong><small>${esc(topic)}</small>${business?shopBadge(business):''}</div>${icon('next',15)}</button>`
+    }).join(''))
+    this.shown+=chunk.length
+    if(this.shown<this.results.length)list.insertAdjacentHTML('beforeend',
+      '<button class="secondary shop-more" data-act="shop-more">Ver mais resultados</button>')
+  }
+
+  private fillResults(empty:string,select=false){
+    const list=el('results')
+    list.innerHTML=this.results.length?'':empty
+    list.scrollTop=this.shown=this.selected=0
+    this.addResults(select)
+    list.onscroll=()=>{
+      if(list.isConnected&&this.shown<this.results.length&&list.scrollTop+list.clientHeight>list.scrollHeight-190)this.addResults()
+    }
+  }
+
+  private showSearch(shops=false,again=false){
+    const nav=this.nav,g=nav.location,dir=this.directory
+    if(shops&&!dir)return
+    if(!again)this.cityQuery=''
+    const body=heading(shops?'Comércio em Lagoa Santa':'Explorar a cidade')+
+      (dir?switchSearch(shops):'')+
+      `<div class="field row">${icon('search',18)}<input id="query" placeholder="${shops?'Nome, ramo ou rua':'Lugar, comércio, rua ou GPS'}" aria-label="Buscar um lugar" type="search" autocomplete="off" maxlength="90" spellcheck="false"></div>`+
+      (shops?filters(this.group,this.kind):'')+
+      '<div class="list-title" id="list-title" aria-live="polite"></div><div class="scroller" id="results"></div>'+
+      (shops?`<div class="row action">${button('shop-map','map','Ver no mapa')}${button('shop-copy','share','Copiar link')}</div>`:
+        `<div class="row action">${button('photo','panorama','Fotos 360°')}${button('map','map','Abrir mapa')}</div>`+
+        photoLink(g.lat,g.lon,nav.bearing))
+    if(!this.open('search',body,again))return
+    const input=el<HTMLInputElement>('query')
+    input.value=shops?this.shopQuery:this.cityQuery
+    const render=()=>{
+      if(shops){
+        this.shopQuery=input.value
+        this.group=el<HTMLSelectElement>('shop-group').value
+        this.kind=el<HTMLSelectElement>('shop-kind').value
+      }else this.cityQuery=input.value
+      this.results=shops?this.matches():this.index.search(input.value)
+      const empty=!input.value.trim()
+      const n=this.results.length
+      el('list-title').textContent=shops?
+        n===0?'Nenhuma ficha encontrada':n===1?'1 referência':n+' referências':
+        empty?'Lugares em destaque':n?'Resultados':'Fora do recorte ou sem resultado'
+      if(shops)el('panel').querySelector<HTMLButtonElement>('[data-act="shop-map"]')!.disabled=!n
+      this.fillResults(shops?'<p>Experimente outro ramo ou escolha “Todas as fichas”.</p>':
+        '<p>Experimente “Getúlio Vargas” ou -19.651771, -43.907768.</p>',!empty)
+    }
+    if(shops){
+      el('shop-group').onchange=render
+      el('shop-kind').onchange=render
+    }
+    input.oninput=render;render()
+    if(!again||!matchMedia('(pointer:coarse)').matches)input.focus()
   }
 
   private layerPanel(again=false){
@@ -488,6 +619,24 @@ export class Explorer {
       case 'in':nav.zoom(-1.58);break
       case 'out':nav.zoom(1.58);break
       case 'search':this.showSearch();break
+      case 'city-list':this.showSearch(false,true);break
+      case 'shop-list':this.showSearch(true,true);break
+      case 'shop-map':this.businessMap();break
+      case 'shop-locate':this.businessMap(arg);break
+      case 'shop-copy':this.shareBusinesses(arg);break
+      case 'shop-more':{
+        const i=this.shown
+        this.addResults()
+        el('results').querySelectorAll('button')[i]?.focus()
+        break
+      }
+      case 'shop-map-toggle':
+        if(this.atlas.businesses)this.showSearch(true,true)
+        else if(this.directory){
+          this.group='todos';this.kind='tudo';this.shopQuery=''
+          this.atlas.showBusinesses(this.matches(),'Comércio')
+        }
+        break
       case 'hit':this.visit(this.results[+arg]);break
       case 'map':this.open('map');break
       case 'zoomin':this.atlas.change(1.58);break
@@ -536,6 +685,8 @@ export class Explorer {
         break
       }
       case 'share':{
+        if(this.businessId){this.shareBusinesses(this.businessId);break}
+        if(this.atlas.businesses){this.shareBusinesses();break}
         if(this.movie.active)this.leaveFilm()
         const url=shareLocation(nav,city.hour,!!city.u.uPhotoMix.value,!!city.u.uContours.value,
           location.protocol==='https:'?location.href:site)

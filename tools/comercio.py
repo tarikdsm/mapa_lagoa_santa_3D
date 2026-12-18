@@ -1,8 +1,7 @@
 """Build a local review queue from public places, without collecting contact details.
 
-Candidates never become signs automatically. Only reviewed landmarks, links and
-aggregate counts are delivered with the city. The detailed working queue remains
-in .cache so an imprecise listing cannot put a brand on someone's home.
+Candidates never become signs automatically. The detailed working queue remains
+in .cache. Run catalogo.py to build the separately filtered visitor directory.
 """
 from collections import Counter, defaultdict
 import csv

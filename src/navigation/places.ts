@@ -1,9 +1,10 @@
 import { along, rad, type XZ } from '../world/geo.ts'
 import type { World } from '../world/data.ts'
+import type { Business } from './commerce.ts'
 
 export type Mode='orbit'|'fly'|'walk'|'tour'|'photo'
 export type View={mode:'orbit'|'fly'|'walk';x:number;z:number;yaw:number;pitch:number;distance:number;fov?:number;minHFov?:number;level?:string}
-export type Place = {name:string;topic:string;view:View;id?:string;key?:string;aliases?:string[]}
+export type Place = {name:string;topic:string;view:View;id?:string;key?:string;aliases?:string[];business?:Business}
 
 export const home:View={mode:'orbit',x:-500,z:-447,yaw:12.4,pitch:-30,distance:2190,fov:58}
 export const featured:Place[]=[

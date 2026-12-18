@@ -1,0 +1,35 @@
+.shop-tabs,.shop-filter{display:flex;gap:6px;flex-shrink:0}
+.shop-tabs{margin:-4px 0 10px}
+.shop-tabs button{gap:7px}
+.shop-filter{margin-top:8px}
+.shop-filter select{border:1px solid #daeae92a;padding:8px 6px;color:var(--pale);border-radius:9px;max-width:48%;font:660 12px Manrope,sans-serif;background-color:#224149;flex:1;min-width:0;text-overflow:ellipsis}
+.shop-filter select:first-child{max-width:60%;flex:1.28}
+.shop-level{display:block;font-size:10.5px;line-height:1.37;font-weight:680;color:#f4c889;letter-spacing:.07px;margin-top:4px}
+.shop-level.custom{color:var(--mint)}
+.shop-kind{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:650;color:var(--pale)}
+.shop-kind .shop-level{margin:0 0 0 auto}
+.shop-info .header h2{margin:0;line-height:1.19;max-width:88%;overflow-wrap:anywhere}
+.shop-info .shop-road{font-weight:730;color:var(--paper);margin-bottom:6px}
+.shop-info p{margin:10px 0;line-height:1.5}
+.shop-visit{display:flex;background:var(--mint);color:var(--ink);width:100%;border-radius:10px;gap:7px;min-height:41px;font-size:13px;font-weight:800;margin-bottom:10px}
+.shop-links{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.shop-links>*{padding:9px 6px}
+.shop-links>*:last-child:nth-child(odd){grid-column:span 2}
+.shop-info>small{display:block;margin-top:12px;font-size:11px;color:var(--muted);line-height:1.53}
+.shop-info .action{margin-top:15px;display:flex;gap:7px}
+.shop-info .action>*{padding:9px 5px}
+#shop-pins{position:absolute;top:12px;left:12px;padding:10px 13px;font-size:12px;max-width:calc(100% - 94px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#shop-pins.active{background:var(--mint);color:var(--ink)}
+.shop-filter+.list-title{margin-top:13px}
+.shop-more{width:100%;margin-top:6px}
+.panel .hit>div{min-width:0;overflow-wrap:anywhere}
+@media(max-height:580px) and (orientation:landscape){
+ .panel.searching{overflow-y:auto}
+ .panel.searching .scroller{overflow:visible;flex-shrink:0}
+}
+@media(max-width:680px){
+ .panel:has(.shop-info){top:auto;bottom:calc(var(--bt) + 73px);max-height:min(51dvh,445px);padding:14px}
+ .shop-info .action,.shop-info>small{margin-top:8px}
+ .panel .shop-info p{margin:6px 0}
+ .shop-info .secondary{font-size:11.8px}
+}
