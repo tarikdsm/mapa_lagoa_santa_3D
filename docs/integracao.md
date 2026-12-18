@@ -8,7 +8,7 @@ Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/Th
 
 ## Usar com um projeto existente
 
-Instale o pacote local com `npm install ./lagoa-santa-3d-0.4.1.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.5.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
 
 ```ts
 import * as THREE from 'three'
@@ -85,7 +85,7 @@ Para reproduzir uma caminhada, use `nav.startRide('matriz')`, atualize com `nav.
 
 ### Usar uma caminhada do GLB
 
-Escolha a câmera **LS_Walk** e uma animação, por exemplo **LS_floriano** para o chafariz ou **LS_socorro** para a capela. Todas as caminhadas usam essa câmera. Reproduza uma por vez. Os clipes preservam as curvas, a velocidade de cada trecho, a altura suavizada nos degraus e os movimentos do olhar. A iluminação dinâmica e o movimento da água são recursos do navegador da cidade.
+Escolha a câmera **LS_Walk** e uma animação. **LS_floriano** passa pelo chafariz, **LS_socorro** entra na capela e **LS_estadio** vai da Rua João Pinheiro até a arquibancada. Todas as caminhadas usam essa câmera. Reproduza uma por vez. Os clipes preservam as curvas, a velocidade de cada trecho, a altura suavizada nos degraus e os movimentos do olhar. A iluminação dinâmica e o movimento da água são recursos do navegador da cidade.
 
 No Three.js, use a cena devolvida pelo GLTFLoader. O exemplo parte de um GLB já carregado em `gltf`. A interpolação entre quadros segue os [canais de animação do glTF 2.0](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#animations).
 
