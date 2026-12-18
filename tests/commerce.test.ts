@@ -47,6 +47,7 @@ test('filtros combinam endereço, filial, fonte, apelido e nome antigo',()=>{
   assert.deepEqual(ids('João Daher 770'),['aedccb55','anp1260805','atual','entrefarma'])
   assert.deepEqual(ids('João Daher 770 loja 03'),['aedccb55'])
   assert.deepEqual(ids('João Daher 770 loja 04'),['entrefarma'])
+  assert.deepEqual(ids('João Daher 755'),['renata'])
   assert.equal(dir.byCode.get('aedccb55')?.business.roteiro,'lavo')
   assert.equal(dir.byCode.get('anp1260805')?.business.roteiro,'rubao')
   assert.deepEqual(ids('Carrefour Bairro'),['supernossonilo'])

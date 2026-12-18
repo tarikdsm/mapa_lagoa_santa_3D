@@ -4,11 +4,11 @@ O levantamento cobre o mesmo retângulo de 48,17 km² do mapa. A prioridade é r
 
 ## Explorar no mapa
 
-O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 742 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
+O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1) reúne 743 fichas, entre elas 113 restaurantes, 47 bares, 15 mercados, um atacarejo e oito postos. Na lupa, escolha **Comércio**. Os filtros combinam ramo, texto e disponibilidade de foto municipal ou modelo próprio. **Ver no mapa** mostra os resultados no mapa vetorial ou na imagem de satélite. Números reúnem pontos que se sobrepõem na escala atual. Toque neles para escolher uma ficha.
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
-| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 15 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 16 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
 | No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
 | Endereço de referência | 11 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
 | Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
@@ -28,6 +28,12 @@ As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
 ## Visitas reconstruídas
+
+### Renata Móveis
+
+O [salão da Renata Móveis](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=renata&hora=10.78) fica na Avenida Prefeito João Daher, 755. O [perfil da loja](https://www.instagram.com/renatamoveislagoasanta/) e duas publicações de 2026 confirmam o nome comercial e o número. A [foto externa de junho de 2022](https://www.google.com/maps/search/?api=1&query=Renata%20M%C3%B3veis%20Av%20Prefeito%20Jo%C3%A3o%20Daher%20755%20Lagoa%20Santa%20MG) orienta a fachada de três pisos, as janelas basculantes, os frisos em três cores, os letreiros ovais e o mostruário ao lado da árvore. A posição e o telhado de quatro águas seguem a [ortofoto da prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_615_Rev_01/MapServer). Falta uma nova foto externa para conferir o acabamento atual.
+
+A [caminhada de 30 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=renata&hora=10.78) passa por dois conjuntos modelados em escala. O [vídeo de 25 de setembro de 2026](https://www.instagram.com/renatamoveislagoasanta/reel/DduYABrMp8l/) mostra o [bufê de 1,80 × 0,82 × 0,39 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=buferenata&hora=10.78), com três portas, quatro gavetas e pés inclinados. O [de 3 de junho de 2026](https://www.instagram.com/renatamoveislagoasanta/reel/DZJAZAwujK_/) mostra o [painel de 2,57 m de largura](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=cristaleira&hora=18.97), com ripas e uma cristaleira à esquerda. A posição desses móveis no [salão](../src/render/sites/moveis.ts), o restante do estoque e os desníveis do [passeio](../src/render/sites/renata.ts) são estimativas. A visita dá acesso ao térreo.
 
 ### Centro Empresarial Rubão
 

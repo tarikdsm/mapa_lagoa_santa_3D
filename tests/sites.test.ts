@@ -24,6 +24,7 @@ import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { grillPoint } from '../src/render/sites/na-brasa.ts'
 import { preferidoPoint } from '../src/render/sites/preferido.ts'
 import { daherPoint } from '../src/render/sites/daher.ts'
+import { renataPoint } from '../src/render/sites/renata.ts'
 import { martPoint } from '../src/render/sites/mart.ts'
 import { cabanaPoint } from '../src/render/sites/cabana.ts'
 import { bharPoint } from '../src/render/sites/bhar.ts'
@@ -71,6 +72,18 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('a Renata Móveis liga a calçada à sala de jantar e à cristaleira',()=>{
+  const path=[[-7.75,4.83],[-1.19,4.331],[-1.08,-.721],[-1.08,-4.384],[2.417,-4.573],
+    [3.8,-5.42],[2.382,-6.33],[2.386,-10.727],[6.013,-10.72],[7.68,-9.963]]
+    .map(([s,t])=>renataPoint(s,t))
+  route(path,.185)
+  route(path.reverse(),.185)
+  for(const [a,d] of [[1.096,.494],[-2.917,1.763],[3.876,-7.287],[3.867,-9.027],[7.505,-12.031],[9.54,.302]]){
+    const [x,,z]=renataPoint(a,d)
+    assert.ok(!s.canStand(x,z,.285),`Barreira ausente em ${a},${d}`)
+  }
+})
 
 test('as quatro lojas da João Daher têm acessos distintos e ligados ao posto',()=>{
   const check=(a:number[][],step=.18)=>{

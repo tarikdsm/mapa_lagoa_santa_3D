@@ -172,6 +172,14 @@ export const guide:Record<string,Chapter>={
     access:'Rampa, salão, balcão e escada',
     source:'https://www.google.com/maps/search/?api=1&query=Farm%C3%A1cia+Entrefarma+Jo%C3%A3o+Daher+770+Lagoa+Santa+MG'
   },
+  renata:{
+    name:'Renata Móveis',area:'Av. Prefeito João Daher, 755',
+    stops:['renata','vitrinerenata','buferenata','cristaleira'],
+    summary:'Sob a copa da árvore, há colchões e mesinhas junto à porta. Atravesse a exposição até encontrar os painéis de madeira e a cristaleira iluminada.',
+    description:'A placa oval, as fileiras de janelas e os frisos coloridos seguem uma foto de junho de 2022. As publicações da loja de junho e setembro de 2026 mostram um painel de 2,57 m e um bufê de 1,80 m. A distribuição do salão é aproximada.',
+    access:'Calçada e salão térreo',
+    source:'https://www.instagram.com/renatamoveislagoasanta/reel/DduYABrMp8l/'
+  },
   meubhar:{
     name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
     stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],

@@ -430,6 +430,12 @@ void main(){
     c*=.974+.06*noise(floor(q)*2.141)-.138*max(lines(q.x,.006),lines(q.y,.006));
     gloss=.21;
   }
+  if(m==68.){
+    float band=vUv.y+.017*noise(vUv*vec2(2.,5.))+.003*sin(6.6*vUv.x);
+    float cut=noise(vec2(vUv.x*1.93,band*132.));
+    c*=.949+.057*noise(vec2(vUv.x*.664,band*15.))+.047*cut;
+    gloss=.237;
+  }
   if(m==62.){
     float tread=1.-smoothstep(.067,.078,abs(vUv.x));
     float cut=lines(vUv.x*31.,.078);
@@ -558,6 +564,27 @@ void main(){
     }
     if(st.y>76.981&&st.y<77.713&&abs(st.x-29.778)<14.6)
       outRgb+=vec3(.024,.074,.311)*c*(1.-uDay)*smoothstep(48.678,49.096,vPos.y);
+  }
+  if(abs(p.x+1099.1)<19.&&abs(p.y+1474.55)<19.){
+    vec2 st=mat2(.783444049,-.621462325,-.621462325,-.783444049)*(p+vec2(1099.106,1474.552));
+    float room=(1.-smoothstep(11.94,12.23,abs(st.x)))*smoothstep(-12.35,-12.01,st.y)*(1.-smoothstep(.045,1.129,st.y));
+    room*=smoothstep(45.79,45.974,vPos.y)*(1.-smoothstep(48.794,49.085,vPos.y));
+    vec2 lit=mod(st+vec2(1.6595,2.8005),vec2(3.319,3.083))-vec2(1.6595,1.5415);
+    float entrance=exp(-.71*abs(st.y-.533))*(1.-smoothstep(11.968,12.922,abs(st.x)))*(1.-smoothstep(48.95,49.6,vPos.y));
+    outRgb+=c*(room*(.656+.202*exp(-.784*dot(lit,lit)))+.428*entrance)*mix(vec3(.967,.904,.817),vec3(.381,.364,.367),uDay);
+    if(m==67.&&room>.5){
+      float d=length(max(abs(st-vec2(3.876,-7.287))-vec2(.894,.193),vec2(0.)));
+      d=min(d,length(max(abs(st-vec2(3.867,-9.027))-vec2(.80,.828),vec2(0.))));
+      d=min(d,min(11.551-abs(st.x),11.743+st.y));
+      d=min(d,length(max(abs(st-vec2(.922,-8.42))-vec2(.398,2.876),vec2(0.))));
+      vec2 seat=vec2(min(abs(8.838-st.x),abs(8.746-st.x)),abs(abs(st.y+6.83)-1.21));
+      d=min(d,length(max(seat-vec2(1.141,.489),vec2(0.))));
+      for(int k=0;k<4;k++){
+        float s=k==0?-8.84:(k==1?-5.694:(k==2?4.091:8.669));
+        d=min(d,length(max(abs(st-vec2(s,-2.626))-vec2(.86,.824),vec2(0.))));
+      }
+      outRgb*=1.-.439*exp(-2.976*max(d,0.));
+    }
   }
   if(abs(p.x+1115.)<63.&&abs(p.y+1424.)<65.){
     vec2 st=mat2(.79473253,-.606959802,-.606959802,-.79473253)*(p+vec2(1126.45,1447.16));

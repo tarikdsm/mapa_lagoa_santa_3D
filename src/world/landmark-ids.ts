@@ -51,9 +51,10 @@ const atual=['e646606e-8be1-487e-b043-536ad90fd805']
 const lavo=['68be8a0e-0c9d-44c3-bcee-fb4c66a979e7']
 // The aerial places this back room behind a second, closed shop facing the forecourt.
 const galeria='a22a5e54-d06f-436f-82e0-8cc8ff6e9032'
+const renata=['1c11d9db-316d-4b79-813d-ad281e134821']
 const mart='e4a570c0-82c9-4bd7-9357-63926575b4ee'
 const preferido=['5118d884-597d-4b02-90c6-36b59b8cf14e','f9a0441e-dea5-402d-b7ce-781646179532']
-export const accessible=new Set([cantina,...grill,...cabana,bhar,...rubao,...atual,...lavo,galeria,mart,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
+export const accessible=new Set([cantina,...grill,...cabana,bhar,...rubao,...atual,...lavo,galeria,...renata,mart,...preferido,RODOVIARIA,...ninho,...stadium,...fluminense,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while

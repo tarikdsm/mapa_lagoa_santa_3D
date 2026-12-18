@@ -40,6 +40,7 @@ import { rubao } from './rubao.ts'
 import { atual } from './atual.ts'
 import { lavo } from './lavo.ts'
 import { entrefarma } from './entrefarma.ts'
+import { renata } from './renata.ts'
 import { martMinas } from './mart.ts'
 import { preferido } from './preferido.ts'
 
@@ -113,6 +114,7 @@ export function sites(w:World){
   make('atual','Atual Auto Peças',-1153.023,-1531.014,atual)
   make('lavo','Lavô · Lagoa Santa Centro',-1142.447,-1484.201,lavo)
   make('entrefarma','Entrefarma · Lundcéia',-1144.222,-1493.628,entrefarma)
+  make('renata','Renata Móveis',-1095.439,-1469.93,renata)
   make('martminas','Mart Minas · João Daher',-1126.45,-1447.16,martMinas)
   make('preferido','Posto Preferido',-1623.6,-482.17,preferido)
   const collection={models,access,fairAccess}

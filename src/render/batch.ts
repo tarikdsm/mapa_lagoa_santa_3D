@@ -10,7 +10,7 @@ export const Mat = {
   Painting:41, Stained:42, Marble:43, Lining:44, Enamel:45, Airskin:46, Gallery:47,
   Crystal:48, Exhibit:49, Shoot:50, Pool:51, LagoonTile:52, MirrorGlass:53, Track:54, Gravel:55,
   Flag:56, Petal:57, Display:58, Aluminium:59, AutoPaint:60, AutoGlass:61, Tire:62, Neon:63, Linen:64,
-  Packet:65, Cladding:66, FloorTile:67
+  Packet:65, Cladding:66, FloorTile:67, Veneer:68
 } as const
 export type V = [number,number,number]
 

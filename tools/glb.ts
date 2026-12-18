@@ -76,6 +76,7 @@ const specs:Record<number,Spec>={
   [Mat.Packet]:{name:'Embalagens no varejo',rough:.52},
   [Mat.Cladding]:{name:'Chapa de fachada frisada',rough:.58,metal:.13},
   [Mat.FloorTile]:{name:'Piso de loja',rough:.38},
+  [Mat.Veneer]:{name:'MDF com lâmina de madeira',rough:.34},
   [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
   [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
   [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712},

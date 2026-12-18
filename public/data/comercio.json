@@ -632,6 +632,7 @@
     {"id":"8fa6f980","nome":"Rede Leve Pizza - Lagoa Santa","ramo":"restaurante","x":-650,"z":-1875,"origem":"Overture · meta","nivel":"aproximado","endereco":"Avenida Prefeito João Daher"},
     {"id":"t013","nome":"Rei do pastel gourmet","ramo":"alimentação","endereco":"Mercadão Internacional","x":-2580,"z":1421,"origem":"Guia municipal","nivel":"complexo","guia":"T013"},
     {"id":"1f8a4415","nome":"Reino do pastel","ramo":"moda","x":175,"z":-1150,"origem":"Overture · meta","nivel":"aproximado","endereco":"Avenida Getúlio Vargas"},
+    {"id":"renata","nome":"Renata Móveis","ramo":"casa e construção","x":-1100,"z":-1474,"endereco":"Av. Prefeito João Daher, 755","nivel":"modelo","origem":"Pesquisa local","link":"https://www.instagram.com/renatamoveislagoasanta/reel/DduYABrMp8l/","roteiro":"renata","apelidos":["Loja de móveis","Renata Móveis Lagoa Santa"]},
     {"id":"b3a0b9bb","nome":"Renov Car Lanternagem e Pintura","ramo":"automotivo","x":-1510,"z":365,"origem":"Overture · meta","nivel":"cruzado","endereco":"R. Cmte. Vítor"},
     {"id":"d5a378a6","nome":"Requinte Floricultura","ramo":"loja","x":-1575,"z":-475,"origem":"Overture · meta","nivel":"aproximado","endereco":"Av. Acdo. Nilo Figueiredo"},
     {"id":"0ac70a61","nome":"Resenha; Bar e Petiscos","ramo":"bar","x":3350,"z":1400,"origem":"Overture · meta","nivel":"aproximado"},
