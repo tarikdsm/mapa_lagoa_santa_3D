@@ -9,6 +9,7 @@ import { plazaPoint } from '../render/sites/floriano.ts'
 import { stadiumPoint } from '../render/sites/estadio.ts'
 import { arenaPoint } from '../render/sites/tricolor.ts'
 import { cantinaPoint } from '../render/sites/don-biondini.ts'
+import { grillPoint } from '../render/sites/na-brasa.ts'
 import { beachPoint } from '../render/sites/areiao.ts'
 import { skatePoint } from '../render/sites/ninho.ts'
 import { entryPoint } from '../render/sites/ninho-entry.ts'
@@ -124,6 +125,12 @@ export function visits(w:World){
       [-3.85,43.6,-135,-1.1],[-6.343,42.286,-167,-4.2],[-8.245,41.818,-205,-6.4],
       [-9.97,41.423,-230,-5.85],[-10.69,41.02,-235.9,-5.44]
     ],{pace:1.86,radius:.39}),
+    trail('nabrasa','Na Brasa Grill · da orla ao salão',grillPoint,[
+      [5.91,9.62,189,3],[2.57,6,156,5],[.2,3.5,170,2],[0,0,181,1],
+      [0,-2.1,225,-5],[0,-3.68,188,-6],[0,-6,156,-3],[0,-8.25,178,-1],
+      [0,-10,192,0],[0,-12.5,196,1],[0,-15.5,164,.1],[1.61,-16,118,-3],
+      [3.4,-16,42,-2],[4.54,-15.81,-2,-4],[4.95,-15.74,-14.7,-5.1]
+    ],{pace:1.17,radius:.38}),
     trail('donbiondini','Don Biondini · da rua ao mural',cantinaPoint,[
       [-4.9,6.7,151,2],[-3.05,4.57,166,3.1],[-.62,3.64,147,5.24],
       [1.73,3.28,172,11.3],[2.31,2.2,180,9.3],[2.32,.26,180,-1],

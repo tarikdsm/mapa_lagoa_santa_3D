@@ -13,6 +13,12 @@ As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte
 
 ## Visitas reconstruídas
 
+### Na Brasa Grill
+
+[Visite o nº 100 da Av. Getúlio Vargas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=nabrasa&hora=10.62) ou [caminhe até o balcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=nabrasa&hora=18.91). A [reportagem de 29 de abril de 2025](https://portalimpactto.com.br/noticia/7803/praticidade-e-sabor-a-beira-da-lagoa-na-brasa-grill-apresenta-linha-de-pratos-executivos-em-lagoa-santa) confirma o endereço. O [guia municipal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/10/na-brasa-grill.jpg) mostra o totem e os ombrelones. A [galeria do restaurante](https://restaurantguru.com.br/Na-Brasa-Grill-Lagoa-Santa) mostra em outras vistas a jardineira, a faixa vermelha nos vidros, as duas cores das cadeiras, os arcos verdes e a estrutura de madeira. Faltam datas de captura para confirmar a configuração mais recente.
+
+A [reconstrução](../src/render/sites/na-brasa.ts) usa três patamares estimados para acomodar o desnível da quadra. A distribuição de mesas, as luzes, os degraus e o equipamento atrás do balcão são interpretativos. A caminhada de 32,29 m entra entre as folhas de madeira e termina olhando para a água.
+
 ### Don Biondini
 
 [Entre pela Rua Cecília Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=donbiondini&hora=18.42) ou [acompanhe a caminhada de 31 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=donbiondini&hora=18.6). A placa suspensa, a alvenaria revestida de pedra, os vidros, as jardineiras e a bandeira se baseiam na [foto do guia municipal](https://turismo.lagoasanta.mg.gov.br/wp-content/uploads/2024/05/dom-biondini.jpg) e nas [imagens publicadas em abril de 2025](https://portalimpactto.com.br/noticia/7784/don-biondini-um-pedaco-da-italia-em-lagoa-santa).

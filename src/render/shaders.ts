@@ -468,6 +468,14 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(abs(p.x+71.)<25.&&abs(p.y+1461.)<26.){
+    vec2 st=mat2(-.70710678,.70710678,.70710678,.70710678)*(p+vec2(64.324,1454.687));
+    float room=(1.-smoothstep(9.66,10.37,abs(st.x)))*(1.-smoothstep(5.42,7.18,abs(st.y+13.94)));
+    float patio=(1.-smoothstep(14.48,16.21,abs(st.x+2.84)))*(1.-smoothstep(3.716,6.37,abs(st.y+4.116)));
+    float beam=room*(.63+.112*cos(st.x*1.345)*cos((st.y+11.825)*1.468));
+    beam+=patio*(.404+.099*cos(st.x*1.47)*cos(st.y*1.453))*(1.-smoothstep(3.76,5.3,vPos.y));
+    outRgb+=c*beam*mix(vec3(1.158,.957,.735),vec3(.281,.264,.244),uDay)*(.834+.166*max(n.y,0.))*(1.-smoothstep(5.48,6.57,vPos.y));
+  }
   if(abs(p.x+78.)<23.&&abs(p.y+1487.)<23.){
     vec2 st=mat2(.60868185,.7934144,.7934144,-.60868185)*(p+vec2(70.525,1492.284));
     float hall=(1.-smoothstep(8.5,9.34,abs(st.x-1.18)))*(1.-smoothstep(8.,9.16,abs(st.y+8.24)));

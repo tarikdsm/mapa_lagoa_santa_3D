@@ -8,6 +8,20 @@ from scipy.interpolate import RBFInterpolator
 from geo import ZERO
 
 
+def orla_gastronomica(y, x, z):
+    # Diagonal along Getúlio Vargas. The longitudinal carriageway is between
+    # two fit constraints (cycle lane + shore). Dampen the secondary ridge
+    # every other row of the 8 m triangles. Only lower shore-side vertices.
+    q = np.sqrt(.5)
+    u, v = ((x+66)-(z+1464))*q, -((x+66)+(z+1464))*q
+    active = (u>-97)&(u<99)&(v>-25)&(v<1)
+    u, v, h = u[active], v[active], y[active]
+    k = np.clip(np.minimum((u+97)/40,(99-u)/27),0,1)
+    target = np.interp(v, np.arange(-34,0,8)*q, [.16,.48,.765,1.,1.18])
+    target += np.clip(-.00098*u,-.037,.061)
+    y[active] = h + k*k*(3-2*k)*(np.where(v<-17,np.minimum(target,h),target)-h)
+
+
 def praca_lund(y, x, z):
     # Municipal works package CP 004/2020, sheets 1 (platô) and 4 (sections).
     # UTM alignment from numbered reference points. Local metres along the

@@ -124,6 +124,14 @@ export const guide:Record<string,Chapter>={
     access:'Gramado, arquibancada, society e areia',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
   },
+  nabrasa:{
+    name:'Na Brasa Grill',area:'Av. Getúlio Vargas, 100',
+    stops:['nabrasa','portaogrill','toldogrill','balcaogrill','vistagrill'],
+    summary:'Entre pelo portão ao lado do totem e passe sob os toldos verdes. Do alto dos degraus dá para ver a lagoa entre as colunas de madeira.',
+    description:'O endereço aparece em reportagem de abril de 2025. O guia municipal e a galeria do restaurante mostram o totem, as mesas junto à orla e o telhado de madeira. A data das fotos é incerta. Os desníveis, a disposição das mesas, o balcão e a churrasqueira são estimativas.',
+    access:'Mesas externas, galeria e salão',
+    source:'https://restaurantguru.com.br/Na-Brasa-Grill-Lagoa-Santa'
+  },
   donbiondini:{
     name:'Don Biondini',area:'Rua Cecília Dolabela Portela, 175',
     stops:['donbiondini','portalbiondini','salaobiondini','canalbiondini'],

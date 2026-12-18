@@ -21,6 +21,7 @@ import { plazaPoint } from '../src/render/sites/floriano.ts'
 import { stadiumPoint } from '../src/render/sites/estadio.ts'
 import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
 import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
+import { grillPoint } from '../src/render/sites/na-brasa.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
 import { courts } from '../src/render/sites/areiao-courts.ts'
 import { plazaHeight, skatePoint } from '../src/render/sites/ninho.ts'
@@ -65,6 +66,28 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('o Na Brasa liga as mesas de fora ao balcão e mantém a escada de entrada livre',()=>{
+  const path=[[0,3.2],[0,-15.76],[4.77,-15.76]].map(([u,v])=>grillPoint(u,v))
+  route(path,.174)
+  route(path.reverse(),.174)
+  for(const [u,v] of [[4.39,.162],[-2.155,-1.97],[-4.9,0],[8.31,-10.93],[0,-17.85],[1.398,-8.624]]){
+    const [x,,z]=grillPoint(u,v)
+    assert.ok(!s.canStand(x,z))
+  }
+  for(const [u,v,h] of [[0,-3.8,1.362],[0,-7,1.87],[0,-9.37,2.389]]){
+    const [x,,z]=grillPoint(u,v)
+    assert.ok(Math.abs(s.floor(x,z)-h)<.001)
+  }
+})
+
+test('o eixo da Getúlio Vargas junto aos restaurantes não oscila a cada triângulo',()=>{
+  const y=(s:number)=>{
+    const t=s<18.2?-13.7+(s-18.2)*.025:Math.min(-12.3,-13.7+(s-18.2)*.05)
+    return w.terrain.y((s-t)*Math.SQRT1_2-66,-(s+t)*Math.SQRT1_2-1464)
+  }
+  for(let i=-55;i<72;i+=.25)assert.ok(Math.abs(y(i+.25)-y(i))/.25<.012)
+})
 
 test('a cantina liga a rua aos dois salões e deixa as mesas fora dos corredores',()=>{
   const p=cantinaPoint
