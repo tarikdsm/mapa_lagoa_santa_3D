@@ -7,7 +7,8 @@ import { clamp, extent, type XZ } from '../world/geo.ts'
 import { assets, fileReader, type Assets } from './assets.ts'
 import { lightTexture, lampGlows } from './night.ts'
 import { lighting, sunlight } from './light.ts'
-import { solid, stillWater, skyMaterial, glassMaterial } from './shaders.ts'
+import { familyFor, outdoor } from './families.ts'
+import { surfaces, type Surfaces, stillWater, skyMaterial, glassMaterial } from './shaders.ts'
 import { Batch, Mat, type MeshData } from './batch.ts'
 import { SiteVisibility } from './visibility.ts'
 import { terrain, mountains, water, leisure, pavement } from './surface.ts'
@@ -63,12 +64,14 @@ interface Block {
   tile:Sector; land:Mesh; houses:Mesh|null; roads:Mesh|null; forest:Mesh|null
 }
 type Detail={key:number; meshes:Mesh[]; x:number; z:number; span:number; tier:number; d:number; used:number}
-export type SceneOptions = { base?:string; read?:FileSource; progress?:Progress; hour?:number; maxTextureSize?:number }
+export type SceneOptions = { base?:string; read?:FileSource; progress?:Progress; hour?:number; maxTextureSize?:number; prepared?:Surfaces }
 
 export class LagoaSanta {
   readonly root=new Group()
   readonly layers=Object.fromEntries(solidList.map(k=>[k,true])) as Record<Layer,boolean>
   readonly u
+  readonly materials:Surfaces
+  readonly opaque:ReadonlySet<Material>
   readonly solids
   readonly glazing=glassMaterial()
   readonly foliage
@@ -102,7 +105,7 @@ export class LagoaSanta {
   water!:Mesh
   horizon!:Mesh
   sky!:Mesh
-  constructor(readonly world:World,readonly graphics:Assets,limit=Infinity){
+  constructor(readonly world:World,readonly graphics:Assets,limit=Infinity,prepared?:Surfaces){
     this.root.name='Lagoa Santa • UTM 23S'
     this.u=lighting(graphics)
     if(world.cover){
@@ -118,7 +121,12 @@ export class LagoaSanta {
     this.u.uLights.value=lightTexture(world,this.streets.lamps,limit)
     this.glows=lampGlows(world,this.u,sites(world).models)
     this.root.add(this.glows)
-    this.solids=solid(this.u)
+    // The warm-up may still be compiling these exact material objects.
+    // Keep the uniform dictionaries in place and share the city's values.
+    this.materials=prepared??surfaces()
+    this.opaque=new Set(Object.values(this.materials))
+    this.solids=this.materials.housing
+    for(const mat of Object.values(this.materials))Object.assign(mat.uniforms,this.u)
     this.foliage=foliage(this.u)
     this.foliageDepth=foliage(this.u,true)
     this.branches=branches(this.u)
@@ -153,7 +161,7 @@ export class LagoaSanta {
     this.sky.renderOrder=10
     const h=new Batch()
     mountains(h,w)
-    this.horizon=this.compile(h,'Serras')!
+    this.horizon=this.compile(h,'Serras',this.materials.sports)!
     const l=new Batch()
     for(const p of w.lakes)water(l,p)
     this.water=this.compile(l,'Lagoas',this.waterMat)!
@@ -171,14 +179,14 @@ export class LagoaSanta {
       const id=` · ${x} ${z}`
       const g=new Batch()
       terrain(g,w,x,z,x+width,z+depth,w.meta.step)
-      const land=this.compile(g,'Relevo'+id)!
+      const land=this.compile(g,'Relevo'+id,this.materials[outdoor(x,z)])!
       const a=new Batch()
       for(const b of buildings)house(a,b)
       const houses=this.compile(a,'Edificações'+id)
       const p=new Batch()
       for(const chunk of paving)if(chunk.kind!==6)pavement(p,w,chunk,true)
       for(const zone of zones)leisure(p,w,zone)
-      const roads=this.compile(p,'Vias'+id)
+      const roads=this.compile(p,'Vias'+id,this.materials[outdoor(x,z)])
       const forest=canopy.length?this.append(grove(w,canopy),this.foliage,'Vegetação'+id):null
       if(forest){this.trees.push(forest);forest.renderOrder=2}
       this.tiles.push({tile,land,houses,roads,forest})
@@ -189,9 +197,9 @@ export class LagoaSanta {
     }
     const fixed=new Batch()
     landmarks(fixed,w)
-    this.civic.push(this.compile(fixed,'Marcos locais')!)
+    this.civic.push(this.compile(fixed,'Marcos locais',this.materials.props)!)
     for(const site of sites(w).models){
-      const model=this.compile(site,site.label)
+      const model=this.compile(site,site.label,this.materials[familyFor(site.key)])
       if(model){
         model.userData.site=site.key
         if(site.key==='biblia')this.flag=rigFlag(model.geometry)
@@ -249,7 +257,7 @@ export class LagoaSanta {
     if(tier===0){
       const k=this.curbs.get(x+z*16384)
       if(k)pavement(b,w,k)
-      const geo=this.compile(b,'Guias')
+      const geo=this.compile(b,'Guias',this.materials[outdoor(x,z)])
       if(geo)meshes.push(geo)
     }else{
       const owners:{end:number;id:number}[]=[]
@@ -272,9 +280,9 @@ export class LagoaSanta {
           p.draw(roads)
           if(p.post)posts.push({start,end:roads.indices.length/3,post:p.post})
         }
-        const vehicles=this.compile(cars,'Carros de rua')
+        const vehicles=this.compile(cars,'Carros de rua',this.materials.props)
         if(vehicles)meshes.push(vehicles)
-        const furniture=this.compile(roads,'Mobiliário')
+        const furniture=this.compile(roads,'Mobiliário',this.materials.props)
         if(furniture){
           if(posts.length)furniture.userData.posts=posts
           meshes.push(furniture)
@@ -405,7 +413,7 @@ export class LagoaSanta {
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
     this.u.uCover.value?.dispose()
-    for(const m of [this.solids,this.glazing,this.foliage,this.foliageDepth,this.branches,this.branchesDepth,this.skyMat,this.waterMat,this.poolMat])m.dispose()
+    for(const m of [...this.opaque,this.glazing,this.foliage,this.foliageDepth,this.branches,this.branchesDepth,this.skyMat,this.waterMat,this.poolMat])m.dispose()
   }
 }
 
@@ -416,7 +424,7 @@ export async function createLagoaSanta(options:SceneOptions={}){
   const [w,a]=await Promise.all([loadWorld(read).then(w=>{progress?.(.29,'Preparando as texturas');return w}),assets(read,options.maxTextureSize)])
   progress?.(.39,'Triangulando o terreno')
   await next()
-  const scene=new LagoaSanta(w,a,options.maxTextureSize)
+  const scene=new LagoaSanta(w,a,options.maxTextureSize,options.prepared)
   scene.hour=options.hour??13.8
   await scene.build(progress)
   progress?.(.97,'Iluminando a cidade')

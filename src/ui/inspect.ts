@@ -47,7 +47,7 @@ export class Inspector {
     const {camera}=this.nav
     this.ray.setFromCamera(new Vector2(2*x/innerWidth-1,1-2*y/innerHeight),camera)
     this.ray.far=14600
-    const scene=this.city.blocks.filter(m=>m.visible&&(m.material===this.city.solids||m===this.city.water||m.material===this.city.poolMat))
+    const scene=this.city.blocks.filter(m=>m.visible&&(!Array.isArray(m.material)&&this.city.opaque.has(m.material)||m===this.city.water||m.material===this.city.poolMat))
     const hit=this.ray.intersectObjects(scene,false)[0]
     if(!hit)return
     const pos=hit.point,p:Selection={x:pos.x,z:pos.z,y:pos.y,site:hit.object.userData.site}

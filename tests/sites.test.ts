@@ -48,6 +48,8 @@ import { biblePoint } from '../src/render/sites/biblia.ts'
 import { planePoint, planeInset } from '../src/render/sites/aviaozinho.ts'
 import { displayHeight, displayPitch, texan } from '../src/render/sites/texan.ts'
 import { Access, Site } from '../src/render/sites/site.ts'
+import { families, familyFor, familyKeys } from '../src/render/families.ts'
+import { localLights } from '../src/render/local-lights.ts'
 import { detailRanges } from '../src/render/visibility.ts'
 import { Survey } from '../src/world/survey.ts'
 import { along, Spatial } from '../src/world/geo.ts'
@@ -1049,6 +1051,23 @@ for(const relative of [false,true])test('colisores de uma face sustentam os piso
     assert.ok(cells.near(x,z).some(({p,a,b,c})=>
       ray.intersectTriangle(A.fromArray(p,a),B.fromArray(p,b),C.fromArray(p,c),true,hit)&&Math.abs(y-hit.y)<.001
     ),`Sem apoio em ${name} (${x}, ${y}, ${z})`)
+  }
+})
+
+test('cada marco usa somente materiais previstos no seu programa gráfico',()=>{
+  const models=sites(w).models
+  const registered=familyKeys.flatMap(k=>families[k].sites)
+  assert.deepEqual(registered.sort(),models.map(m=>m.key).sort())
+  const effects=new Set(familyKeys.flatMap(k=>families[k].lights))
+  assert.deepEqual(effects,new Set(Object.keys(localLights)))
+  const names=Object.entries(Mat)
+  for(const m of models){
+    const key=familyFor(m.key)
+    const ids=families[key].materials
+    for(let i=3;i<m.surface.length;i+=4){
+      const id=m.surface[i]
+      if(!ids.has(id))assert.fail(m.label+' em '+key+' usa '+(names.find(([,n])=>n===id)?.[0]??id))
+    }
   }
 })
 

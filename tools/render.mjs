@@ -61,7 +61,7 @@ try {
     const start=performance.now()
     const {prepareViewer}=await import('/src/render/warm.ts')
     const warm=prepareViewer(rend)
-    const map=await createLagoaSanta()
+    const map=await createLagoaSanta({prepared:warm.materials})
     await warm.ready
     let initial=true
     const release=()=>{if(initial){warm.release();initial=false}}
@@ -71,6 +71,20 @@ try {
       const {Observer}=await import('/src/navigation/observer.ts')
       const {featured}=await import('/src/navigation/places.ts')
       const nav=new Observer(map.world)
+      const {families}=await import('/src/render/families.ts')
+      const allowed=new Map(Object.entries(map.materials).map(([key,m])=>[m,families[key].materials]))
+      const checked=new WeakSet()
+      function checkMeshes(){
+        for(const {geometry:g,material:m,name} of map.blocks){
+          const ids=allowed.get(m)
+          if(!ids||checked.has(g))continue
+          checked.add(g)
+          const values=g.attributes.surface.array
+          for(let i=3;i<values.length;i+=4){
+            if(!ids.has(values[i]))throw Error(name+': '+m.name+' sem material '+values[i])
+          }
+        }
+      }
       const previews={}
       nav.resize(width,height)
       map.setHour(10.1)
@@ -82,6 +96,7 @@ try {
         nav.go(p.view,false)
         nav.camera.updateMatrixWorld()
         do{map.update(3,nav.eye,q)}while(!map.settled)
+        checkMeshes()
         map.prepare(rend,nav.camera)
         rend.render(sc,nav.camera);release()
         pen.drawImage(rend.domElement,0,0,160,112)

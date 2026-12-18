@@ -61,7 +61,7 @@ class SunCamera {
 }
 
 export interface PassObjects {
-  solids:Material
+  opaque:ReadonlySet<Material>
   foliage:Material
   foliageDepth:Material
   branches:Material
@@ -108,6 +108,7 @@ export class Passes {
         }
         gl_FragColor=vec4(1.);
       }`})
+  private shadowed=new Map<Mesh,Material>()
   private dirty=true
   private reflectionTime=-1
   private lastEye=new Vector3(Infinity,0,0)
@@ -174,25 +175,34 @@ export class Passes {
       if(doA||doB) {
         items.horizon.visible=false;items.sky.visible=false
         this.mask.uniforms.uBranches.value=u.uBranches.value
-        for(const m of items.blocks) if(m.material===items.solids)m.material=m.userData.cutoutShadow?this.mask:this.depth
+        for(const m of items.blocks){
+          const original=m.material
+          if(Array.isArray(original)||!items.opaque.has(original))continue
+          this.shadowed.set(m,original)
+          m.material=m.userData.cutoutShadow?this.mask:this.depth
+        }
         for(const m of items.nearby)m.material=items.branchesDepth
         for(const m of items.trees)m.material=items.foliageDepth
-        if(doA){
-          cast(this.a)
-          u.uDepthA.value=this.a.target.depthTexture
-          u.uClipA.value.multiplyMatrices(this.a.camera.projectionMatrix,this.a.camera.matrixWorldInverse)
-          u.uPixel.value.x=1/this.a.target.width
+        try{
+          if(doA){
+            cast(this.a)
+            u.uDepthA.value=this.a.target.depthTexture
+            u.uClipA.value.multiplyMatrices(this.a.camera.projectionMatrix,this.a.camera.matrixWorldInverse)
+            u.uPixel.value.x=1/this.a.target.width
+          }
+          if(doB){
+            cast(this.b)
+            u.uDepthB.value=this.b.target.depthTexture
+            u.uClipB.value.multiplyMatrices(this.b.camera.projectionMatrix,this.b.camera.matrixWorldInverse)
+            u.uPixel.value.y=1/this.b.target.width
+          }
+        }finally{
+          for(const [mesh,material] of this.shadowed)mesh.material=material
+          this.shadowed.clear()
+          for(const m of items.trees)m.material=items.foliage
+          for(const m of items.nearby)m.material=items.branches
+          items.horizon.visible=mtn;items.sky.visible=sky
         }
-        if(doB){
-          cast(this.b)
-          u.uDepthB.value=this.b.target.depthTexture
-          u.uClipB.value.multiplyMatrices(this.b.camera.projectionMatrix,this.b.camera.matrixWorldInverse)
-          u.uPixel.value.y=1/this.b.target.width
-        }
-        for(const m of items.blocks) if(m.material===this.depth||m.material===this.mask)m.material=items.solids
-        for(const m of items.trees)m.material=items.foliage
-        for(const m of items.nearby)m.material=items.branches
-        items.horizon.visible=mtn;items.sky.visible=sky
       }
       if(doR){
         const cam=this.reflected

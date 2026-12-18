@@ -507,7 +507,8 @@ try{
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
       ['floriano',360,800],['estadio',393,852],['areiao',375,812],['peteca',390,800],
       ['ninho',390,868],['rodoviaria',360,800],['biblia',390,844],['topo',320,668],['crista',1186,725],
-      ['fluminense',390,844],['aviaozinho',390,844],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['fluminense',390,844],['aviaozinho',390,844],['ppsma',375,801],
+      ['rancho',360,812],['farmelhor',1248,744],['hotellund',390,844],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -535,6 +536,16 @@ try{
         await page.locator('#seek').evaluate(r=>{r.value='1000';r.dispatchEvent(new Event('input'))})
         await page.waitForFunction(()=>document.querySelector('#where')?.textContent==='Estádio Dr. Lindouro Avelar')
         assert.ok(await page.evaluate(()=>window.lsTest.nav.finished))
+      }
+      if(id==='hotellund'||id==='farmelhor'){
+        await page.locator('#seek').evaluate((slider,id)=>{
+          slider.value=id==='hotellund'?'1000':'495'
+          slider.dispatchEvent(new Event('input'))
+        },id)
+        await ready()
+        const room=id==='hotellund'?'Hotel Lund':'Drogaria FarMelhor'
+        await page.waitForFunction(room=>document.querySelector('#where')?.textContent===room,room,{timeout:5500})
+        assert.equal(await page.evaluate(()=>window.lsTest.nav.level),id==='hotellund'?'piso-lund':'')
       }
       if(id==='biblia'){
         // Pausing the walk stops the camera, the flag still catches the wind.

@@ -47,7 +47,7 @@ async function start(){
   const catalogue=loadDirectory(read).catch(()=>undefined)
   const photos=new PhotoRoom(read,maxTextureSize)
   const warm=prepareViewer(renderer)
-  const city=await createLagoaSanta({read,progress,maxTextureSize})
+  const city=await createLagoaSanta({read,progress,maxTextureSize,prepared:warm.materials})
   await warm.ready
   const scene=new Scene()
   scene.add(city.root)

@@ -47,6 +47,12 @@ A partir da versão 0.4.1, `maxTextureSize` permite adequar as imagens ao limite
 
 As malhas estáticas de `sites(world).models` contêm coordenadas `Float64Array`, UVs `Float32Array`, cores e materiais `Uint8Array` e índices `Uint16Array` ou `Uint32Array`. Leia esses buffers como dados compartilhados. Para editar em outro projeto, copie-os primeiro. A preparação da câmera reordena uma cópia dos índices para deixar de desenhar ornamentos pequenos a distância. Consulte `survey.landmark` para obter o índice da face na malha completa.
 
+### Materiais do visor
+
+O visor prepara em paralelo os programas gráficos das [famílias de materiais](../src/render/families.ts) enquanto carrega os dados da cidade. Cada malha mantém o mesmo conjunto de triângulos ao passar da sombra para a imagem colorida. O código de [acabamento](../src/render/finishes.ts) depende do material de cada face e o de [iluminação local](../src/render/local-lights.ts) depende da área. Os setores externos também recebem a luz que alcança passeios e vias.
+
+Ao acrescentar um local em `sites`, inclua sua chave em uma família e associe os materiais opacos usados pelo modelo. O teste dos marcos compara a lista com os dados dos vértices. `npm run thumbs` também confere as malhas de terreno, ruas, vizinhança e objetos próximos que aparecem nas vistas. `city.opaque` reúne os materiais opacos, inclusive os que recebem sombra. O uso de `createLagoaSanta()` com um renderizador próprio continua independente do pré-carregamento do visor.
+
 ## Sistema de coordenadas e colisão
 
 A origem horizontal corresponde a E 616448 m e N 7827712 m, WGS 84 / UTM 23S, EPSG 32723. A vertical usa uma cota local estimada de 738 m. A origem fica próxima da Lagoa Central. Uma câmera ou cápsula precisa receber sua altura acima do piso.

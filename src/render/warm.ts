@@ -1,5 +1,5 @@
 import { BoxGeometry, LinearSRGBColorSpace, Mesh, PerspectiveCamera, Scene, type WebGLRenderer } from 'three'
-import { solid } from './shaders.ts'
+import { surfaces } from './shaders.ts'
 
 /**
  * Only for the dedicated viewer. Its shaders already write their final display
@@ -9,15 +9,15 @@ import { solid } from './shaders.ts'
  */
 export function prepareViewer(renderer:WebGLRenderer){
   renderer.outputColorSpace=LinearSRGBColorSpace
-  const geometry=new BoxGeometry(),material=solid()
+  const geometry=new BoxGeometry(),materials=surfaces()
   const scene=new Scene()
-  scene.add(new Mesh(geometry,material))
+  for(const material of Object.values(materials))scene.add(new Mesh(geometry,material))
   // Scene data, image decoding, mesh construction and program compilation can
   // proceed together. This mesh is compiled only, so no textures are required.
   const ready=renderer.compileAsync(scene,new PerspectiveCamera())
-  return {ready,release(){
+  // The city takes ownership of the programs, including off-screen venues.
+  return {ready,materials,release(){
     scene.clear()
-    material.dispose()
     geometry.dispose()
   }}
 }

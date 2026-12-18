@@ -41,7 +41,7 @@ try {
     r.setSize(width,height)
     const gl=r.getContext(),scene=new T.Scene()
     const warm=prepareViewer(r)
-    const [city]=await Promise.all([createLagoaSanta({maxTextureSize:r.capabilities.maxTextureSize}),warm.ready,
+    const [city]=await Promise.all([createLagoaSanta({prepared:warm.materials,maxTextureSize:r.capabilities.maxTextureSize}),warm.ready,
       document.fonts.load('650 52px Grotesk'),document.fonts.load('760 22px Manrope')])
     scene.add(city.root)
     const nav=new Observer(city.world)
