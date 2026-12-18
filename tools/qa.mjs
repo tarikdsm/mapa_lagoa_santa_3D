@@ -140,7 +140,59 @@ try{
     }
     await click('home');await ready()
   }
-  if(mode==='facade'){
+  if(mode==='lights'){
+    const angle=310.03
+    await page.evaluate(yaw=>{
+      const {nav}=window.lsTest
+      nav.go({mode:'walk',x:133.41,z:-192.404,distance:1.72,yaw,pitch:4,fov:62},false)
+      window.lsTest.setHour(19.56)
+    },angle)
+    await page.waitForFunction(()=>window.lsTest.city.u.uViewOrigin.value.distanceTo(window.lsTest.nav.eye)<.001)
+    await ready()
+    const glow=()=>page.evaluate(()=>window.lsTest.city.root.getObjectByName('Brilho das luminárias').visible)
+    assert.equal(await glow(),true)
+    await snap('orla-noite')
+    for(const [width,height] of [[1512,888],[390,844]]){
+      await page.setViewportSize({width,height})
+      await ready()
+      const hit=await page.evaluate(()=>{
+        const {nav}=window.lsTest
+        const w=nav.world
+        const p=nav.survey.lighting.fixtures.find(p=>p.records&&p.road?.id===181362914&&
+          Math.hypot(p.x-133.41,p.z+192.404)<24)
+        if(!p)throw Error('Poste da orla não encontrado')
+        const x=p.x+p.dz*p.reach,z=p.z-p.dx*p.reach
+        const y=w.terrain.y(p.x,p.z)+p.armHeight-.071
+        const dx=x-nav.eye.x,dz=z-nav.eye.z
+        nav.go({...nav.view(),yaw:Math.atan2(dx,-dz)*180/Math.PI,pitch:Math.atan2(y-nav.eye.y,Math.hypot(dx,dz))*180/Math.PI},false)
+        return {x:p.x,z:p.z,records:p.records}
+      })
+      await ready()
+      await delay(180)
+      await page.mouse.click(width/2,height/2)
+      await page.waitForFunction(()=>window.lsTest.panel==='inspect')
+      const text=await page.locator('.inspection').innerText()
+      assert.match(text,/IP 04\/2024/)
+      assert.match(text,/Getúlio Vargas/)
+      await snap('poste-'+width)
+      const request=page.waitForEvent('download',{timeout:5500})
+      await click('point-file')
+      const file=await request
+      const {geometry,properties:p}=JSON.parse(await readFile(await file.path(),'utf8'))
+      assert.equal(geometry.type,'Point')
+      assert.equal(p.registros_ip,hit.records)
+      assert.deepEqual([p.xyz_local[0],p.xyz_local[2]],[hit.x,hit.z])
+      console.log('Poste',width,p.via,p.altura_m,p.registros_ip)
+      await click('close')
+    }
+    await page.evaluate(()=>window.lsTest.city.setSatellite(true))
+    await delay(310)
+    assert.equal(await glow(),false)
+    await page.evaluate(()=>{const c=window.lsTest.city;c.setSatellite(false);c.setHour(11)})
+    await ready()
+    assert.equal(await glow(),false)
+    assert.equal((await coords())[11],0)
+  }else if(mode==='facade'){
     for(const [width,height] of [[1512,888],[380,790]]){
       await page.setViewportSize({width,height})
       if(width<500){

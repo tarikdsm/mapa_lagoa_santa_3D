@@ -1,10 +1,11 @@
 import { Vector3 } from 'three'
 import { Ground, clamp, closest, lengths, along, rad, type XZ } from './geo.ts'
-import { pavingLifts, trunkRadius, type Paving, type World, type Road, type Building } from './data.ts'
+import { pavingLifts, trunkRadius, type World, type Road, type Building } from './data.ts'
 import { profile, roofAt, MATRIZ, iconicTop } from './roofs.ts'
 import { measureBuilding } from './metrics.ts'
 import { sites } from '../render/sites/index.ts'
 import { accessible, replaced } from './landmark-ids.ts'
+import { streetLighting } from './lighting.ts'
 import { hitsShop } from './frontage.ts'
 import { below, landmarkIndex } from './overhead.ts'
 
@@ -62,64 +63,21 @@ export function curvature(road:Road,s:number,leg=18){
   return {turn,radius,span:d*2}
 }
 
-type Bin={patch:Paving; start:number}
-type Patches={surfaces:Paving[]; bins?:Map<number,Bin[]>}
-
-function indexTriangles(cell:Patches){
-  const bins=cell.bins=new Map<number,Bin[]>()
-  for(const patch of cell.surfaces){
-    const {coords:p,indices:t}=patch
-    for(let i=0;i<t.length;i+=3){
-      const a=2*t[i],b=2*t[i+1],c=2*t[i+2]
-      const x=Math.min(31,Math.floor((p[a]+p[b]+p[c])/2400))
-      const z=Math.min(31,Math.floor((p[a+1]+p[b+1]+p[c+1])/2400))
-      const key=x+z*32
-      const bin=bins.get(key)
-      if(bin)bin.push({patch,start:i})
-      else bins.set(key,[{patch,start:i}])
-    }
-  }
-  return bins
-}
-
-function hit(x:number,z:number,patch:Paving,i:number){
-  const {coords:p,indices:t}=patch
-  const a=t[i]*2,b=t[i+1]*2,c=t[i+2]*2
-  const det=(u:number,v:number)=>(x-p[u])*(p[v+1]-p[u+1])-(z-p[u+1])*(p[v]-p[u])
-  return det(a,b)>=-1e-4 && det(b,c)>=-1e-4 && det(c,a)>=-1e-4
-}
-
-/** Re-usable walking surface. Triangles are indexed lazily by the 8 m terrain cell. */
+/** Reusable surface, obstacles and accessible floors of a single city. */
 export class Survey {
-  private pavement=new Map<number,Patches>()
   readonly access
   private readonly fairAccess
   fair=true
   private readonly overhead
+  readonly lighting
   constructor(readonly world:World) {
     const city=sites(world)
     this.access=city.access
     this.fairAccess=city.fairAccess
     this.overhead=landmarkIndex(city.models)
-    for(const p of world.paving)if(p.kind!==6){
-      const key=p.x+p.z*16384
-      const a=this.pavement.get(key)
-      if(a)a.surfaces.push(p)
-      else this.pavement.set(key,{surfaces:[p]})
-    }
+    this.lighting=streetLighting(world)
   }
-  pavingAt(x:number,z:number){
-    const {width,depth}=this.world.meta
-    const a=Math.floor((x+width*.5)/256)*256-width*.5,c=Math.floor((z+depth*.5)/256)*256-depth*.5
-    const sector=this.pavement.get(a+c*16384)
-    if(!sector)return -1
-    const bins=sector.bins??indexTriangles(sector)
-    const possible=bins.get(Math.floor((x-a)/8)+Math.floor((z-c)/8)*32)
-    if(possible)for(const k of possible){
-      if(hit((x-a)*100,(z-c)*100,k.patch,k.start))return k.patch.kind
-    }
-    return -1
-  }
+  pavingAt(x:number,z:number){return this.world.pavement.at(x,z)}
   floor(x:number,z:number,level='') {
     const y=this.world.terrain.y(x,z)
     const lift=pavingLifts[this.pavingAt(x,z)]??0
@@ -155,6 +113,9 @@ export class Survey {
     const level=channel.height(x,z)
     if(storey)return Number.isFinite(level)&&level>this.world.terrain.y(x,z)
     if(this.fair&&this.fairAccess.blocked(x,z,r))return false
+    for(const p of this.lighting.supports.near(x,z,r+.16)){
+      if((p.x-x)**2+(p.z-z)**2<(p.radius+r)**2)return false
+    }
     if(w.lake(x,z)&&!Number.isFinite(level))return false
     for(const id of w.forest.near(x,z,r+.57)){
       const t=w.tree(id)

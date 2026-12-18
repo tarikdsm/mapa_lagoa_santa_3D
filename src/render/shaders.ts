@@ -31,7 +31,7 @@ flat varying float vMaterial;
 uniform highp sampler2DArray uTiles;
 uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit, uBranches;
 uniform sampler2D uCover;
-uniform float uHasCover;
+uniform float uHasCover,uStreet;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -384,10 +384,14 @@ void main(){
   vec3 lit=light(n,shade);
   float spec=pow(max(dot(reflect(eye,n),uSun),0.),24.);
   vec3 outRgb=c*lit+glow+uKey*shade*spec*gloss;
-  if(m>=1. && m!=2. && m!=45. && uDay<.997){
+  if(m!=2. && m!=45. && uDay<.997 && uStreet>.5){
     vec2 uv=vec2(p.x,-p.y)/uSize+.5;
-    float lamps=texture2D(uLights,uv).r;
-    outRgb+=c*vec3(1.03,.735,.411)*(1.-uDay)*lamps;
+    vec4 field=texture2D(uLights,uv);
+    vec2 incoming=(field.gb*255.-128.)/max(12.,125.*field.r);
+    float facing=clamp(n.y+dot(incoming,n.xz)*.94,0.,1.);
+    float low=1.-smoothstep(5.4,10.9,vPos.y-(field.a*255.-32.));
+    float lamps=field.r*low*(.32+.68*facing);
+    outRgb+=c*vec3(1.03,.755,.484)*(1.-uDay)*lamps;
   }
   if(m==53.){
     vec3 r=reflect(eye,n);

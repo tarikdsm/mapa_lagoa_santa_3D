@@ -6,6 +6,7 @@ import { measureBuilding } from '../src/world/metrics.ts'
 import { frontage, facadeView, activities } from '../src/world/frontage.ts'
 import { Survey } from '../src/world/survey.ts'
 import { site } from '../src/navigation/links.ts'
+import { postInfo } from '../src/world/lighting.ts'
 import { StreetKit } from '../src/render/streets.ts'
 
 const world=await localWorld()
@@ -21,6 +22,9 @@ for(const b of world.buildings){
 mkdirSync('output/GIS',{recursive:true})
 writeFileSync('output/GIS/volumes.csv',lines.join('\n')+'\n')
 const survey=new Survey(world),fronts=[],streets=new StreetKit(world)
+const posts=survey.lighting.fixtures.map(p=>postInfo(world,p))
+writeFileSync('output/GIS/postes.json',JSON.stringify(posts)+'\n')
+console.log(posts.length,'postes do cenário, incluindo',posts.filter(p=>p.records).length,'ajustados pelo cadastro de iluminação')
 for(const b of world.buildings){
   const f=frontage(world,b)
   if(!f)continue

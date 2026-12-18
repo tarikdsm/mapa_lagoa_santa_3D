@@ -1,6 +1,7 @@
 import { Coordinates, Ground, Spatial, area, closest, extent, inside, lengths, type Bounds, type Ring } from './geo.ts'
 import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
 import { planted, plannedGarden } from './landmark-ids.ts'
+import { PavingIndex } from './paving.ts'
 import { trailCanopy } from './olhos.ts'
 import { GroundCover } from './cover.ts'
 import type { Front, PackedFront } from './frontage.ts'
@@ -38,6 +39,8 @@ export type Paving={x:number;z:number;kind:number;coords:Uint16Array;indices:Uin
 export const pavingLifts=[.043,.16,.035,.10,.087,.048,.16]
 export type Panorama={x:number;z:number;id:string;yaw:number;opticalOffset:number;author:string;license:string;date:string;source:string;collection:string}
 export type Packed = {
+  /** Road index, station in decimetres, bank in XZ, associated light records. */
+  lights?:[number,number,-1|1,number][]
   circuit:Ring
   olhos?:Ring
   buildings:[Ring,number,number,number,number,number,number,string,string,Ring[]][]
@@ -65,6 +68,7 @@ export class World {
   readonly horizon:Ground
   readonly buildings:Building[]
   readonly roads:Road[]
+  readonly lightHints:NonNullable<Packed['lights']>
   readonly lakes:Lake[]
   readonly points:Feature[]
   readonly zones:Zone[]
@@ -74,6 +78,7 @@ export class World {
   readonly waters=new Spatial<Lake>(128)
   readonly forest=new Spatial<number>(28)
   readonly paving:Paving[]=[]
+  readonly pavement:PavingIndex
   readonly circuit:Ring
   readonly olhos:Ring
   readonly plantings:typeof planted
@@ -83,6 +88,7 @@ export class World {
     if(meta.format!==1 || trees.length!==meta.stats.trees*4) throw Error('Formato de cidade incompatível ou arquivo incompleto.')
     this.coords=new Coordinates(meta.origin)
     this.circuit=unpack(raw.circuit)
+    this.lightHints=raw.lights??[]
     this.olhos=unpack(raw.olhos??[])
     this.bounds={minX:-meta.width/2,maxX:meta.width/2,minZ:-meta.depth/2,maxZ:meta.depth/2}
     this.terrain=new Ground(heights,meta.width,meta.depth,meta.step)
@@ -139,6 +145,7 @@ export class World {
       if(i>pavement.length || kind>6) throw Error('Malha de pavimentação truncada.')
       this.paving.push({x,z,kind,coords,indices})
     }
+    this.pavement=new PavingIndex(this.paving,meta.width,meta.depth)
   }
   tree(i:number){
     if(i<0)return this.plantings[-1-i]

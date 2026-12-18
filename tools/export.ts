@@ -11,7 +11,9 @@ import { Batch, type V } from '../src/render/batch.ts'
 import { sectors, type Sector } from '../src/render/city.ts'
 import { house,dress } from '../src/render/houses.ts'
 import { leisure,pavement,terrain,water } from '../src/render/surface.ts'
-import { StreetKit } from '../src/render/streets.ts'
+import { place, StreetKit } from '../src/render/streets.ts'
+import { streetPole } from '../src/render/furniture.ts'
+import { streetLighting } from '../src/world/lighting.ts'
 import { landmarks } from '../src/render/landmarks.ts'
 import { sites } from '../src/render/sites/index.ts'
 import { guide } from '../src/navigation/guide.ts'
@@ -50,6 +52,7 @@ const cameras=cityViews(w)
 const tracks=walkTracks(w)
 for(const {x,z} of sites(w).models)if(!nearLandmark({x,z}))keyAreas.push([x,z,98])
 const kit=compact?undefined:new StreetKit(w)
+const posts=kit?streetLighting(w).fixtures:[]
 const doc=new GLB(images,w)
 const items=[]
 const suffix=compact?'-compacto':''
@@ -89,9 +92,19 @@ function exportSector(t:Sector,n:number){
     }
     add('Fachadas próximas',b)
     b=new Batch()
+    const groups=[{name:'Postes ajustados',batch:new Batch(),count:0},{name:'Postes estimados',batch:new Batch(),count:0}]
     for(const p of kit.items.near(x+width/2,z+depth/2,Math.max(width,depth)/2)){
-      if(p.x<x||p.x>=x+width||p.z<z||p.z>=z+depth||!nearLandmark(p))continue
-      p.draw(b)
+      if(p.x<x||p.x>=x+width||p.z<z||p.z>=z+depth)continue
+      if(p.post){
+        const g=groups[p.post.records?0:1]
+        g.count++
+        streetPole(place(g.batch,w,p.post),p.post,!nearLandmark(p))
+      }else if(nearLandmark(p))p.draw(b)
+    }
+    for(const g of groups)if(g.count){
+      const info={id,posts:g.count}
+      doc.add(g.name,g.name+label,g.batch,undefined,info)
+      local?.add(g.name,g.name+label,g.batch,undefined,info)
     }
     add('Mobiliário dos destaques',b)
   }
@@ -126,5 +139,6 @@ const stats=doc.save(dir+'/Lagoa-Santa'+suffix+'.glb')
 writeFileSync(dir+'/cena'+suffix+'.json',JSON.stringify({
   ...w.meta,model:stats,axes:['east','up','south'],units:'m',sectors:items,
   detailCirclesXZRadius:compact?[]:keyAreas,split,cameras,walks:tracks.map(t=>t.info),
+  lights:{posts:posts.length,adjusted:posts.filter(p=>p.records).length,records:posts.reduce((n,p)=>n+p.records,0)},
   source:'https://github.com/tarikdsm/mapa_lagoa_santa_3D'
 },null,2)+'\n')

@@ -156,6 +156,12 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 
 Há 22.728 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
+## À noite
+
+[Caminhar pela Avenida Getúlio Vargas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.640640&lon=-43.888067&rumo=310.03&inclinacao=4&campo=62&hora=19.56) · [Voar sobre a Avenida Prefeito João Daher](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=voo&lat=-19.631308&lon=-43.901091&rumo=181.302&inclinacao=-21&distancia=24&campo=47&hora=19.26)
+
+Clique na haste ou no braço de um poste para consultar a origem da posição, a altura e a direção da luminária. **GeoJSON** salva a base do poste. Dos 9.812 postes viários, 8.273 foram ajustados a partir de pontos de luz registrados pela Prefeitura e 1.539 completam a cena por estimativa. A altura e os braços são aproximações visuais. Veja o [método](docs/pesquisa.md#iluminação-das-vias) e os [dados e colisões para jogos](docs/integracao.md#postes).
+
 ## Solo e vegetação
 
 [Caminhar sob as árvores perto do Ninho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.62377204&lon=-43.88338063&rumo=-31&inclinacao=-5&hora=15.46) · [Ver o terreno avermelhado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.62392719&lon=-43.88508648&rumo=143&inclinacao=-12&hora=13.21)
@@ -209,5 +215,6 @@ A [base processada](public/data/) está incluída. Mantenha as atribuições e o
 - Altura e presença estimadas com [Open Buildings Temporal V1](https://sites.research.google/gr/open-buildings/temporal), Google Research, 2023. Uso aproximado com agregações do [CNEFE 2022, IBGE](https://www.ibge.gov.br/estatisticas/sociais/populacao/38734-cadastro-nacional-de-enderecos-para-fins-estatisticos.html).
 - Relevo [GEDTM30](https://doi.org/10.5069/G9BV7DT1), Y.-F. Ho e T. Hengl, 2025, OpenTopography. Cena orbital [CBERS-4A WPM, INPE](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/CBERS4A_WPM_PCA_RGB321_20260723_200_138) de 23/07/2026, com registro e cor ajustados. Altura de copa [High Resolution Canopy Height Maps v2](https://registry.opendata.aws/dataforgood-fb-forestsv2/), Meta e World Resources Institute, 2026, consulta em 17/12/2026. Source imagery for CHM © 2016 Vantor. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Horizon produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- [Pontos de iluminação pública](https://www.lagoasanta.mg.gov.br/attachments/article/10487/ANEXO%207%20-%20Resumo%20cadastro%20IP%20L%20Sta%2004-2024.pdf) da Prefeitura de Lagoa Santa, abril de 2024. A cidade usa posições estimadas nas margens das ruas modeladas.
 - [16 fotos de rua](public/data/360/index.json) © Túllio, 18/01/2026, via [Panoramax](https://panoramax.openstreetmap.fr/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Cobrem um trecho rodoviário no sudoeste. O Street View abre em link externo.
 - Materiais, árvores e céus de [Poly Haven](https://polyhaven.com/license), CC0. [Lista de autores](docs/materiais.md). [Avisos de Three.js, Proj4js, dependências e fontes](public/LICENCAS.txt).

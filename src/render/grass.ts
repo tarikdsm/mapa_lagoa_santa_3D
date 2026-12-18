@@ -43,6 +43,7 @@ ${shadowRead}
 varying vec3 vPos;
 varying vec3 vColour;
 uniform sampler2D uLights;
+uniform float uStreet;
 uniform vec2 uSize;
 void main(){
   #include <logdepthbuf_fragment>
@@ -51,7 +52,7 @@ void main(){
   vec3 eye=normalize(vPos-cameraPosition);
   float through=pow(max(0.,dot(eye,uSun)),4.);
   vec3 c=vColour*(light(up,shade)+shade*uKey*.38*through);
-  if(uDay<.997)c+=vColour*vec3(1.03,.735,.411)*(1.-uDay)*texture2D(uLights,vec2(vPos.x,-vPos.z)/uSize+.5).r;
+  if(uDay<.997&&uStreet>.5)c+=vColour*vec3(1.03,.735,.411)*(1.-uDay)*texture2D(uLights,vec2(vPos.x,-vPos.z)/uSize+.5).r;
   gl_FragColor=vec4(finishColor(c),1.);
 }`
 

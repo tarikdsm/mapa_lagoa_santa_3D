@@ -1,10 +1,11 @@
 import {
-  BoxGeometry, CanvasTexture, Group, Mesh, Vector3, type Material, type BufferGeometry, type WebGLRenderer,
+  BoxGeometry, Group, Mesh, Vector3, type Material, type BufferGeometry, type WebGLRenderer,
   DataTexture, RGFormat, LinearFilter, LinearMipmapLinearFilter, type PerspectiveCamera
 } from 'three'
 import { loadWorld, type Building, type FileSource, type Paving, type Quality, type World, type Zone } from '../world/data.ts'
 import { clamp, extent, type XZ } from '../world/geo.ts'
 import { assets, fileReader, type Assets } from './assets.ts'
+import { lightTexture, lampGlows } from './night.ts'
 import { lighting, sunlight } from './light.ts'
 import { solid, stillWater, skyMaterial, glassMaterial } from './shaders.ts'
 import { Batch, Mat, type MeshData } from './batch.ts'
@@ -17,6 +18,7 @@ import { rigFlag } from './flag.ts'
 import { branches } from './crowns.ts'
 import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
+import type { StreetLight } from '../world/lighting.ts'
 import { landmarks } from './landmarks.ts'
 import { sites } from './sites/index.ts'
 import { plannedGarden } from '../world/landmark-ids.ts'
@@ -25,26 +27,6 @@ export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'|'fair'
 type Progress=(amount:number,step:string)=>void
 const next=()=>new Promise<void>(r=>setTimeout(r))
 const solidList=['terrain','buildings','roads','trees','lakes','details','fair'] as Layer[]
-
-function lightTexture(w:World,kit:StreetKit,limit:number){
-  const a=document.createElement('canvas')
-  const halfSize=Math.max(3,w.meta.width/limit,w.meta.depth/limit)
-  a.width=Math.ceil(w.meta.width/halfSize);a.height=Math.ceil(w.meta.depth/halfSize)
-  const c=a.getContext('2d')!
-  c.fillStyle='#000';c.fillRect(0,0,a.width,a.height)
-  const s=document.createElement('canvas')
-  s.width=s.height=64
-  const g=s.getContext('2d')!
-  const f=g.createRadialGradient(32,32,0,32,32,32)
-  f.addColorStop(0,'#fff');f.addColorStop(.25,'#ababab');f.addColorStop(.7,'#212121');f.addColorStop(1,'#000')
-  g.fillStyle=f;g.fillRect(0,0,64,64)
-  c.globalCompositeOperation='lighter'
-  for(const {x,z,r} of kit.lamps){
-    const k=r/halfSize
-    c.drawImage(s,a.width*.5+x/halfSize-k,a.height*.5+z/halfSize-k,k*2,k*2)
-  }
-  return new CanvasTexture(a)
-}
 
 export interface Sector {
   x:number;z:number;width:number;depth:number
@@ -98,6 +80,7 @@ export class LagoaSanta {
   readonly poolMat
   readonly pools:Mesh[]=[]
   readonly skyMat
+  private readonly glows
   readonly streets
   readonly passes
   readonly blocks:Mesh[]=[]
@@ -131,7 +114,9 @@ export class LagoaSanta {
     this.u.uSize.value.set(world.meta.width,world.meta.depth)
     this.u.uDatum.value=world.meta.origin[2]
     this.streets=new StreetKit(world)
-    this.u.uLights.value=lightTexture(world,this.streets,limit)
+    this.u.uLights.value=lightTexture(world,this.streets.lamps,limit)
+    this.glows=lampGlows(world,this.u)
+    this.root.add(this.glows)
     this.solids=solid(this.u)
     this.foliage=foliage(this.u)
     this.foliageDepth=foliage(this.u,true)
@@ -231,6 +216,7 @@ export class LagoaSanta {
   setHour(hour:number){
     this.hour=hour
     sunlight(this.u,hour,this.storm)
+    this.streetLights()
     this.passes.invalidate()
   }
   setWeather(storm:number,night:number){
@@ -247,8 +233,13 @@ export class LagoaSanta {
     this.u.uContours.value=on?1:0
   }
   private refresh(){
+    this.streetLights()
     this.passes.invalidate()
     this.previous.set(Infinity,Infinity,Infinity)
+  }
+  private streetLights(){
+    this.u.uStreet.value=this.u.uPhotoMix.value===0&&this.layers.roads?1:0
+    this.glows.visible=!!this.u.uStreet.value&&this.layers.details&&this.u.uDay.value<.997
   }
   private detailBlock(x:number,z:number,span:number,tier:number,key:number):Detail {
     const w=this.world,b=new Batch()
@@ -273,9 +264,17 @@ export class LagoaSanta {
       }
       if(tier===1){
         const roads=new Batch()
-        for(const p of this.streets.items.near(x+span*.5,z+span*.5,span*.5))if(inside(p))p.draw(roads)
+        const posts:{start:number;end:number;post:StreetLight}[]=[]
+        for(const p of this.streets.items.near(x+span*.5,z+span*.5,span*.5))if(inside(p)){
+          const start=roads.indices.length/3
+          p.draw(roads)
+          if(p.post)posts.push({start,end:roads.indices.length/3,post:p.post})
+        }
         const furniture=this.compile(roads,'Mobiliário')
-        if(furniture)meshes.push(furniture)
+        if(furniture){
+          if(posts.length)furniture.userData.posts=posts
+          meshes.push(furniture)
+        }
       }
     }
     return {key,x,z,span,tier,d:0,meshes,used:this.serial}
@@ -388,6 +387,8 @@ export class LagoaSanta {
     this.flag=undefined
     this.passes.dispose()
     this.grass.dispose()
+    this.glows.geometry.dispose()
+    this.glows.material.dispose()
     for(const a of Object.values(this.graphics))a.dispose()
     this.u.uLights.value?.dispose()
     this.u.uCover.value?.dispose()

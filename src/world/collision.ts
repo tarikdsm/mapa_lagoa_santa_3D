@@ -7,11 +7,12 @@ import { extent } from './geo.ts'
 import { sites } from '../render/sites/index.ts'
 import { frontage, shopPlan } from './frontage.ts'
 import { profile } from './roofs.ts'
+import { streetLighting } from './lighting.ts'
 
-export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'water'
+export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'post'|'water'
 export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
 export type CollisionOptions={
-  terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;trunks?:boolean;water?:boolean;fair?:boolean
+  terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;trunks?:boolean;posts?:boolean;water?:boolean;fair?:boolean
   /** Store XZ relative to the centre of this sector before rounding to Float32. */
   relative?:boolean
 }
@@ -87,6 +88,14 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
       }
     }
     end('landmark',site.key)
+  }
+  if(options.posts){
+    for(const p of streetLighting(w).supports.near(x+width*.5,z+depth*.5,Math.max(width,depth)*.5)){
+      if(p.x<x||p.x>=x+width||p.z<z||p.z>=z+depth)continue
+      const h=w.terrain.y(p.x,p.z)
+      b.rod([p.x,h-.17,p.z],[p.x,h+p.height,p.z],p.radius,0,8,p.power?.098:.064,Mat.Plain,true)
+    }
+    end('post')
   }
   if(options.trunks){
     const {access}=sites(w)

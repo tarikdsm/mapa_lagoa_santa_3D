@@ -4,6 +4,7 @@ import { activities, facadeView, frontage } from '../world/frontage.ts'
 import { guide } from '../navigation/guide.ts'
 import { closest, inside, rad, type XZ } from '../world/geo.ts'
 import { section } from '../world/survey.ts'
+import { inventoryURL, postInfo, type StreetLight } from '../world/lighting.ts'
 import type { Observer } from '../navigation/observer.ts'
 import type { LagoaSanta } from '../render/city.ts'
 import { canvasSize } from './atlas.ts'
@@ -32,7 +33,7 @@ export function download(name:string,data:string,type='application/geo+json'){
 const dirs=['N','NE','L','SE','S','SO','O','NO']
 const cardinal=(angle:number)=>dirs[Math.round(angle/45)%8]
 const pavement=['Asfalto','Calçada','Estrada de terra','Passeio','Ciclovia','Pista']
-type Selection=XZ & {site?:string;y?:number;angle?:number;azimuth?:number}
+type Selection=XZ & {site?:string;y?:number;angle?:number;azimuth?:number;post?:StreetLight}
 export class Inspector {
   private ray=new Raycaster()
   private projection=new Vector3()
@@ -54,6 +55,8 @@ export class Inspector {
     // Keep triangle ownership when batching, even on an oblique pick.
     const owners=hit.object.userData.owners as {end:number;id:number}[]|undefined
     const triangle=hit.faceIndex
+    const posts=hit.object.userData.posts as {start:number;end:number;post:StreetLight}[]|undefined
+    if(posts&&triangle!=null)p.post=posts.find(q=>triangle>=q.start&&triangle<q.end)?.post
     const owner=triangle!=null&&owners?.find(v=>triangle<v.end)
     if(owner){
       const b=this.city.world.buildings[owner.id-1]
@@ -83,6 +86,9 @@ export class Inspector {
   }
   inspect(p:Selection) {
     const {nav}=this
+    // A ray may strike a projecting luminaire. Inspection refers to the base.
+    // A measurement that bypasses the inspector still uses the exact click.
+    if(p.post)p={post:p.post,x:p.post.x,z:p.post.z}
     this.target=p
     const {x,z}=p
     const {gps:g,structure:b,street,water,ground,floor,road,roof,paving,cover,shape,bend}=nav.survey.inspect(x,z)
@@ -93,12 +99,21 @@ export class Inspector {
     const view=this.frontView=b&&front?facadeView(nav.survey,b,nav.camera.aspect,this.city.streets.poles):undefined
     const at=view?w.coords.gps(view.x,view.z):g
     const heading=view?w.coords.trueBearing(view.x,view.z,view.yaw):w.coords.trueBearing(x,z,nav.bearing)
-    const tag=landmark?'Visita · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
+    const lamp=p.post&&postInfo(w,p.post)
+    const tag=lamp?'Iluminação viária':landmark?'Visita · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
     const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
     const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
     const surface=cover?(cover.vegetation>.55?'Vegetação':cover.earth>.55?'Terra exposta':
       cover.paving>.55?'Piso construído':'Mista'):undefined
-    const feature=b&&roof&&shape?[
+    const feature=lamp?[
+      row('Posição da base',lamp.source),
+      lamp.records?row('Registros agrupados',String(lamp.records)):'',
+      row('Altura no modelo',num(lamp.height,2)+' m'),
+      row('Altura da luminária',num(lamp.armHeight,2)+' m'),
+      row('Alcance do braço',num(lamp.reach,2)+' m'),
+      row('Azimute',num(lamp.bearing)+'°'+(lamp.dual?' e '+num((lamp.bearing+180)%360)+'°':'')),
+      lamp.records?`<a class="link" target="_blank" rel="noopener" href="${inventoryURL}">Cadastro municipal de 2024 ${icon('external',15)}</a>`:''
+    ].join(''):b&&roof&&shape?[
       view?`<div class="row action">${button('facade','walk','Ver fachada','control')}</div>`:'',
       row('Uso provável',styles[b.kind]),
       front?.activity?row('Indício em 2022 · IBGE',activities[front.activity]):'',
@@ -128,8 +143,8 @@ export class Inspector {
     const coords=g.lat.toFixed(6)+', '+g.lon.toFixed(6)
     const h=water?water.level+w.meta.origin[2]:floor
     return `<div class="inspection"><div class="header"><span class="mini-kicker">${tag}</span>${close}</div>
-      <h2>${esc(landmark?.name??title)}</h2>
-      ${address&&b?`<p>${esc(address)}</p>`:''}
+      <h2>${esc(lamp?lamp.dual?'Poste de dois braços':'Poste de iluminação':landmark?.name??title)}</h2>
+      ${lamp?.road?`<p>${esc(lamp.road)}</p>`:address&&b?`<p>${esc(address)}</p>`:''}
       <button class="gps-copy" data-act="copy" title="Copiar coordenadas">${coords} ${icon('copy',14)}</button>
       ${metrics(water?'Cota da água':'Altitude do solo',num(h)+' m',water?'Superfície':'Inclinação do solo',water?'Plana':num(ground.degrees)+'°')}
       ${water?'':row('Declive do terreno',num(ground.slope)+'%'+score)}
@@ -142,7 +157,7 @@ export class Inspector {
         ${row('Acesso no modelo',esc(landmark.access))}
         <a target="_blank" rel="noopener" class="link" href="${landmark.source}">Consultar referência ${icon('external',14)}</a>`:feature}
       <div class="rule"></div>
-      <p>${landmark?esc(landmark.description):b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
+      <p>${lamp?'As coordenadas indicam a base no mapa. Altura, braço e tipo de luminária são estimativas para a cena.':landmark?esc(landmark.description):b?'Medidas do modelo. O volume considera o terreno inclinado, os pátios e o telhado. Alturas e acabamentos são aproximados.':water?'A superfície é nivelada pelo contorno. A profundidade do lago não foi medida.':'Relevo de ~30 m, interpolado em malha de 8 m. Rampas e curvas estimadas no sentido do eixo mapeado.'}</p>
       ${landmark?`<div class="row action">${button('stop-at:'+landmark.stops[0],'book','Visitar no roteiro','control')}</div>`:''}
       <div class="row action">${button('stand','walk','A pé aqui','control')}${button('around','orbit','Orbitar')}</div>
       <div class="row action">${button('start-line','ruler','Medir daqui')}${button('point-file','download','GeoJSON')}</div>
@@ -208,6 +223,15 @@ export class Inspector {
       download('perfil-lagoa-santa.geojson',JSON.stringify(feature))
     }else if(this.target){
       const p=this.target,info=this.nav.survey.inspect(p.x,p.z)
+      if(p.post){
+        const q=postInfo(w,p.post)
+        const properties={via:q.road,origem:q.source,registros_ip:q.records,altura_m:q.height,altura_luz_m:q.armHeight,
+          cota_base_m:q.y+w.meta.origin[2],alcance_m:q.reach,azimute_braco:q.bearing,bracos:q.dual?2:1,
+          xyz_local:[q.x,q.y,q.z],referencia:q.records?inventoryURL:undefined,
+          atribuicao:'Lagoa Santa em 3D · representação virtual estimada · © OpenStreetMap contributors · ODbL 1.0'}
+        download('lagoa-santa-poste.geojson',JSON.stringify({type:'Feature',geometry:{type:'Point',coordinates:gps(p)},properties}))
+        return
+      }
       const landmark=p.site?guide[p.site]:undefined
       if(landmark&&p.y!==undefined){
         // Preserve WGS84 longitude/latitude. Model elevations have a local

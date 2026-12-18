@@ -1,5 +1,6 @@
 import { Batch, Frame, Mat, tint, type V } from './batch.ts'
 import type { World } from '../world/data.ts'
+import type { StreetLight } from '../world/lighting.ts'
 import { random } from '../world/geo.ts'
 
 export const iron=0x475355
@@ -60,8 +61,25 @@ export function bench(f:Frame){
   for(let i=0;i<3;i++)f.box(0,.594+i*.142,-.178,2.07,.117,.065,wood,Mat.Wood)
 }
 
-export function lightPole(f:Frame,h:number,dual=false,power=false){
+export function lampShape(height:number,dual=false,power=false){
+  return {height,dual,power,radius:.159,armHeight:height-(power?2.77:.12),reach:power?1.72:height>8?2.23:.89}
+}
+
+export function lightPole(f:Frame,h:number,dual=false){
+  streetPole(f,lampShape(h,dual))
+}
+
+export function streetPole(f:Frame,p:Pick<StreetLight,'height'|'dual'|'power'|'armHeight'|'reach'|'radius'>,simple=false){
+  const {height:h,dual,power,armHeight:k}=p
   const c=power?0xa4a393:0x747c7b
+  if(simple){
+    f.upright(0,-.17,0,h+.17,p.radius,c,5,power?.098:.064)
+    for(const s of dual?[1,-1]:[1]){
+      f.b.rod(f.at(0,k-.57,0),f.at(0,k,p.reach*s),.052,c,4,.04)
+      f.box(0,k-.04,p.reach*s,.302,.129,.694,0xffefcb,Mat.Lamp)
+    }
+    return
+  }
   f.upright(0,-.17,0,h+.17,power?.157:.106,c,7,power?.098:.064,power?Mat.Plaster:0)
   f.upright(0,.09,0,.4,.159,0x73766d,7,.136)
   if(power){
@@ -72,9 +90,8 @@ export function lightPole(f:Frame,h:number,dual=false,power=false){
     }
     for(let i=0;i<3;i++)f.box(0,h-2.45+.21*i,0,.267,.083,.403,iron)
   }
-  const k=h-(power?2.77:.12)
   for(let i=0;i<(dual?2:1);i++){
-    const s=i?-1:1,reach=(power?1.72:h>8?2.23:.89)*s
+    const s=i?-1:1,reach=p.reach*s
     const a=f.at(0,k-.57,0),q=f.at(0,k-.029,reach*.65)
     f.b.rod(a,q,.044,c,5,.035)
     f.b.rod(q,f.at(0,k,reach),.035,c,5,.035)

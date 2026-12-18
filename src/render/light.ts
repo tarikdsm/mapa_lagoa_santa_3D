@@ -16,7 +16,7 @@ export function lighting(a:Assets){
     uShadows:{value:0},uPhotoMix:{value:0},uMirror:{value:0},uReflect:{value:0},uPlane:{value:0},
     uReflection:{value:null as Texture|null},uProjection:{value:new Matrix4()},
     uViewOrigin:{value:new Vector3()},uContours:{value:0},uDatum:{value:738},
-    uSize:{value:new Vector2()},uLights:{value:null as Texture|null}
+    uSize:{value:new Vector2()},uStreet:{value:1},uLights:{value:null as Texture|null}
   }
 }
 export type Lighting = ReturnType<typeof lighting>

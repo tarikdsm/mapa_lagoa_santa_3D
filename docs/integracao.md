@@ -8,7 +8,7 @@ Execute `npm run kit` na raiz do repositório. O comando cria a pasta `output/Th
 
 ## Usar com um projeto existente
 
-Instale o pacote local com `npm install ./lagoa-santa-3d-0.9.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
+Instale o pacote local com `npm install ./lagoa-santa-3d-0.10.0.tgz`. Copie a pasta `public` do pacote para uma pasta estática como `public/lagoa/` do projeto de destino. Sirva os arquivos mantendo os nomes e as subpastas. O JavaScript usa a cópia de Three.js do projeto que recebe a cidade.
 
 ```ts
 import * as THREE from 'three'
@@ -95,6 +95,27 @@ if (b) {
 A camada `frentes` no GeoPackage usa segmentos em UTM 23S. `frentes.geojson` contém as mesmas linhas em longitude e latitude. A coluna `identificador` liga cada segmento a `edificacoes`. Os atributos incluem a orientação da face, a atividade provável em 2022 quando disponível e a URL de visita. As coordenadas `camera_E`, `camera_N` e `camera_H` são métricas. O azimute aponta para o norte geográfico a 0° e a inclinação positiva olha para cima. Em pátios a câmera fica em branco. `frentes.json` mantém os extremos e poses em coordenadas locais. O enquadramento de referência usa a proporção 1,6 e o visualizador recalcula a vista para a tela em uso.
 
 `world.terrain.range(building)` fornece as cotas locais mínima e máxima sob a planta, inclusive ao longo de cada diagonal do relevo. A coluna `solo_alto_m` guarda a cota máxima já acrescida da altitude de origem. A exportação completa usa o módulo de geometria com Node.js. Ao executar só a etapa Python, os cálculos de fundação e topo usam os vértices exteriores e os dados de câmera ficam ausentes.
+
+## Postes
+
+Use `streetLighting(world)` ou `survey.lighting` para obter a disposição usada pelo visualizador. As posições e os colisores aparecem mesmo com a câmera longe. A geometria de detalhe é carregada por proximidade. Os postes ornamentais feitos junto com as praças continuam nos marcos locais.
+
+```ts
+import { streetLighting, postInfo } from 'lagoa-santa-3d'
+
+const lights = streetLighting(city.world)
+const adjusted = lights.fixtures.filter(p => p.records > 0)
+const example = postInfo(city.world, adjusted[0])
+const posts = collisionTile(city.world, tile, {
+  terrain: false, roads: false, buildings: false, posts: true, relative: true
+})
+```
+
+- `fixtures` tem uma entrada por base. `records` conta quantos pontos municipais contribuíram para a posição ajustada. Zero identifica uma estimativa em lacuna ou caminho. `supports.near(x,z,r)` filtra por células. Teste a distância para recortar um raio exato.
+- `postInfo(world,p)` devolve a base local em `x,y,z`, a altura da haste em `height`, a altura do braço em `armHeight`, o alcance horizontal em `reach` e o azimute geográfico em `bearing`. O segundo braço de um poste `dual` aponta na direção oposta. Os valores são estimativas da cena. A distância `station` é medida a partir do início do trecho modelado e `bank` representa o lado na direção dessa linha.
+- `survey.canStand` bloqueia a base de cada poste. Na malha do jogo, a opção `posts: true` acrescenta a camada `post` de hastes tronco-cônicas. Braços, luminárias e fios ficam de fora. A malha de postes é opcional, como a de troncos de árvores.
+- O GLB completo separa **Postes ajustados** e **Postes estimados** em grupos. Os modelos distantes dos marcos têm menos faces. O arquivo `cena.json` contém os totais em `lights`. A versão compacta omite os dois grupos. A simulação noturna está disponível no módulo para Three.js.
+- A camada `postes` no GeoPackage traz a origem de cada base em `origem`, a contagem em `registros_ip`, a posição em UTM 23S e a cota estimada com a referência de altitude da cidade. Os mesmos postes estão em `postes.geojson` e em coordenadas locais em `postes.json`. Veja o [método](pesquisa.md#iluminação-das-vias).
 
 ## Cobertura do solo
 

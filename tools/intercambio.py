@@ -109,6 +109,14 @@ def vectors():
         assert [b[8] for b in roofs]==[r['identificador'] for r in entries]
         measurements = {k:[float(r[k]) for r in entries] for k in entries[0] if k!='identificador'}
         measurements.update(frontage(roofs))
+        posts = load(DEST/'postes.json')
+        layer('postes','Point',[sh.Point(v['x'],v['z']) for v in posts],{
+            'origem':[v['source'] for v in posts], 'registros_ip':[v['records'] for v in posts],
+            'via':[v['road'] for v in posts], 'cota_base_m':[round(v['y']+ZERO,3) for v in posts],
+            'altura_m':[v['height'] for v in posts], 'altura_luz_m':[round(v['armHeight'],2) for v in posts],
+            'alcance_m':[v['reach'] for v in posts], 'azimute_braco':[round(v['bearing'],3) for v in posts],
+            'bracos':[2 if v['dual'] else 1 for v in posts]
+        },credit=BASE+' · Prefeitura de Lagoa Santa, cadastro IP de abril de 2024 · representação virtual estimada',geojson=True)
         views = load(DEST/'vistas.json')
         layer('vistas','Point',[sh.Point(p['focusXZ']) for p in views],{
             'id':[v['id'] for v in views], 'nome':[v['name'] for v in views],

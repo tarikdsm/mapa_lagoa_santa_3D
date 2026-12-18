@@ -1,6 +1,6 @@
 # Lagoa Santa em 3D · fontes, método e precisão
 
-Pesquisa e consulta de dados em 17 de dezembro de 2026. [Abrir o mapa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/) e [ver o trecho da MG-010](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg).
+Pesquisa e consulta de dados em 17 e 18 de dezembro de 2026. [Abrir o mapa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/) e [ver o trecho da MG-010](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=mg).
 
 ## A área representada
 
@@ -65,6 +65,16 @@ Os registros residenciais ajudam a escolher o lado da entrada e evitar vitrines 
 
 **Como o relevo afeta o telhado?** Os extremos da implantação incluem os cantos dos anéis, os vértices da malha no interior e os cruzamentos das bordas com as três direções das arestas do terreno. O modelo situa a fundação 70 cm abaixo da cota mínima. Para coberturas comuns, o topo fica na altura de referência sobre o centro ou pelo menos 2,18 m acima da cota mais alta. Ao escolher a inclinação, o gerador reserva 2,26 m sob o beiral das coberturas inclinadas. Onde falta altura, reduz a inclinação até usar um plano. Essas folgas fazem parte da construção do cenário.
 
+## Iluminação das vias
+
+O [cadastro de iluminação de abril de 2024](https://www.lagoasanta.mg.gov.br/attachments/article/10487/ANEXO%207%20-%20Resumo%20cadastro%20IP%20L%20Sta%2004-2024.pdf) relaciona 17.050 pontos de luz no município. O [estudo do projeto Lagoa Santa 360, seção 3.1](https://projeto360.lagoasanta.mg.gov.br/storage/documentos/wVvrZf2YMCo4yx8jGQgBhsPm5U4EGake7WRKUuGJ.pdf#page=30) já considera 19.063. O cenário usa a edição com coordenadas por rua de 2024. Uma luminária pode compartilhar suporte com outra. A distância entre o ponto cadastrado e o eixo de uma rua também depende da precisão do GPS e do traçado no OpenStreetMap.
+
+1. [A extração](../tools/luzes.py) verifica a soma SHA-256 do PDF e a presença das 17.050 linhas. Normaliza os separadores decimais e os sinais das coordenadas no quadrante sudoeste e aplica o recorte em UTM. Restam 10.344 registros.
+2. A associação considera o nome da rua e a distância à margem estimada de uma pista próxima. Em 9.318 casos foi possível escolher uma via. Nas posições ambíguas próximas do eixo, a distribuição local ajuda a escolher a margem. Os registros da mesma margem em até 4,15 m de extensão formam 8.859 bases candidatas. A cena recebe o índice da via, a distância ao longo dela em decímetros, o lado e o número de registros associados.
+3. [A montagem](../src/world/lighting.ts) ajusta as bases às calçadas e aos canteiros. Se houver conflito com uma pista, parede, vitrine, tronco, passagem, marco ou outro poste, tenta mover a base até 2,85 m ao longo da mesma margem. As posições ainda incompatíveis são descartadas. Restam 8.273 bases associadas a 8.700 registros. Outras 1.539 são estimativas em lacunas e caminhos. A contagem exclui os ornamentos específicos das praças, como os oito postes de jardim da Praça da Bíblia.
+
+O tom quente se inspira na premissa de 3.000 K da seção 3.3.4 do [estudo de engenharia](https://projeto360.lagoasanta.mg.gov.br/storage/documentos/wVvrZf2YMCo4yx8jGQgBhsPm5U4EGake7WRKUuGJ.pdf). O efeito no [visualizador](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.640640&lon=-43.888067&rumo=310.03&inclinacao=4&campo=62&hora=19.56) usa a tangente da via, a altura sobre o terreno, a direção da superfície e a distância aos pontos de luz. Formatos, braços, cores, alturas e fios são ilustrativos. A iluminação serve à exploração virtual e não expressa iluminância medida ou condições atuais de uma via.
+
 ## Cobertura do solo
 
 O [gerador](../tools/cobertura.py) combina a imagem colorida da cena de 23/07/2026 com as [bandas 3 e 4 da mesma passagem do CBERS-4A WPM](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items/CBERS_4A_WPM_20260723_200_138_L4). A [câmera WPM](https://data.inpe.br/dados/cbers-4a/) oferece dados multiespectrais a 8 m. A imagem RGB usada no mapa resulta da fusão com a banda pancromática a 2 m.
@@ -119,7 +129,7 @@ Para elevar a precisão física, o insumo mais relevante seria o MDT municipal g
 
 ## Como refazer o processamento
 
-A distribuição inclui os dados compactados. Para executar o mapa, basta seguir o [guia inicial](../README.md). Para reconstruir as bases a partir das fontes use Python 3.11, Node.js 26, Chrome ou Chromium e internet. A partir da raiz, em um ambiente virtual, execute na ordem a seguir.
+A distribuição inclui os dados compactados. Para executar o mapa, basta seguir o [guia inicial](../README.md). Para reconstruir as bases a partir das fontes use Python 3.11, Node.js 26, Chrome ou Chromium e internet. Disponibilize também o comando `pdftotext` no PATH para extrair a tabela de iluminação com `-layout -enc UTF-8`. A partir da raiz, em um ambiente virtual, execute na ordem a seguir.
 
 ```sh
 npm ci

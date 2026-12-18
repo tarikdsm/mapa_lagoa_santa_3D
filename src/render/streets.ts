@@ -1,6 +1,7 @@
 import { Batch, Frame, Mat, type V } from './batch.ts'
-import { bench, bin, bus, cables, car, iron, lightPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
+import { bench, bin, bus, cables, car, iron, streetPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
 import type { Road,World } from '../world/data.ts'
+import { median, offset, streetLighting, type StreetLight } from '../world/lighting.ts'
 import { hitsShop } from '../world/frontage.ts'
 import { fairPlan, getulio } from '../world/fair.ts'
 import { gardenLights } from './sites/biblia.ts'
@@ -8,31 +9,11 @@ import { planeLights } from './sites/aviaozinho.ts'
 import { Spatial, along, closest, lengths, random, type XZ } from '../world/geo.ts'
 
 type Anchor = XZ & {dx:number,dz:number}
-type Drawable = XZ & {draw:(b:Batch)=>void}
-export type Lamp = XZ & {r:number}
-
-function offset(a:Anchor,t:number):Anchor {
-  return {...a,x:a.x-a.dz*t,z:a.z+a.dx*t}
-}
+type Drawable = XZ & {draw:(b:Batch)=>void;post?:StreetLight}
+export type Lamp = XZ & {r:number;direction?:number}
 
 export function place(b:Batch,w:World,a:Anchor){
   return new Frame(b,a.x,w.terrain.y(a.x,a.z),a.z,a.dx,a.dz)
-}
-
-function median(w:World,r:Road,s:number){
-  const p=along(r.xy,r.distance,s)
-  let best=16, mid:Anchor|undefined, gap=0
-  for(const o of w.streets.near(p.x,p.z,19)){
-    if(o===r||o.kind!==0||!(o.flags&1))continue
-    const k=closest(p.x,p.z,o.xy)
-    if(k.distance<best && k.dx*p.dx+k.dz*p.dz<-.84 && (k.x-p.x)*p.dz-(k.z-p.z)*p.dx>7.7){
-      best=k.distance
-      mid={...p,x:(p.x+k.x)*.5,z:(p.z+k.z)*.5}
-      gap=k.distance-.5*(r.width+o.width)
-    }
-  }
-  if(!mid||gap<1.22||gap>5.92)return
-  return {mid,gap}
 }
 
 function roadway(b:Batch,w:World,r:Road,start:number,end:number){
@@ -107,6 +88,18 @@ export class StreetKit {
     const fair=fairPlan(w)
     this.lamps.push({x:110.4,z:-1510.5,r:11},{x:97.5,z:-1511.1,r:14})
     this.lamps.push(...gardenLights,{x:-963,z:-1603,r:11.3},...planeLights)
+    const {fixtures,spans}=streetLighting(w)
+    for(const p of fixtures){
+      this.poles.addPoint(p,p.x,p.z)
+      this.add(p,b=>streetPole(place(b,w,p),p),p)
+      const r=p.road?p.road.kind<=1?23:18.7:12.7
+      for(const s of p.dual?[-1,1]:[1]){
+        // The local positive Z face of a Frame points back toward the street.
+        const reach=(p.reach+(p.road?1.044:.48))*s
+        this.lamps.push({x:p.x+reach*p.dz,z:p.z-reach*p.dx,r,direction:Math.atan2(p.dz,p.dx)})
+      }
+    }
+    for(const [first,last] of spans)this.add(last,b=>cables(place(b,w,first),place(b,w,last),first.height))
     for(const r of w.roads) {
       const orla=r.name.includes('Getúlio Vargas')
       const main=r.kind<=1
@@ -125,55 +118,15 @@ export class StreetKit {
           this.add(a,b=>car(b,w,a.x,a.z,-a.dx,-a.dz,c,s))
         }
       }
-      if(r.kind>2||r.length<18||r.flags&2) continue
-      const step=main?35:38
-      const count=Math.ceil((r.length-12)/step)
-      const rng=random(r.id)
-      let last:Anchor|undefined
-      const power=!orla && !(r.flags&8)
-      const h=power?10.29:7.4
-      for(let j=0;j<count;j++) {
-        let s=r.length*(j+.5)/count
-        let at=along(r.xy,r.distance,s)
-        // Keep the open span of the display Texan clear of utility poles.
-        if(Math.hypot(at.x+2065.23,at.z-1898.93)<12&&r.id===91363161){
-          s-=9.67
-          at=along(r.xy,r.distance,s)
-        }
-        // Keep the real school approach clear of automatic utility poles.
-        if(r.id===680217750&&Math.hypot(at.x+191.42,at.z+1626.58)<3.4){
-          s-=3.792
-          at=along(r.xy,r.distance,s)
-        }
-        const side=orla&&((at.x+470)*-at.dz+(at.z+516)*at.dx)<0?-1:1
-        const cross=side*(r.width*.5+(main?.58:.475))
-        let pole=offset(at,cross)
-        if(this.atShop(pole)){
-          for(const adjust of [2.7,-2.7,5.4,-5.4,8.1,-8.1]){
-            if(s+adjust<1||s+adjust>r.length-1)continue
-            const candidate=along(r.xy,r.distance,s+adjust),p=offset(candidate,cross)
-            if(this.atShop(p)||!this.free(p,6,r))continue
-            pole=p;at=candidate;s+=adjust;break
-          }
-        }
-        pole.dx*=side; pole.dz*=side
-        if(Math.hypot(pole.x+1289.92,pole.z+1768.92)<4.2||!this.free(pole,6,r)){
-          last=undefined;continue
-        }
-        this.poles.addPoint(pole,pole.x,pole.z)
-        this.lamps.push({x:at.x,z:at.z,r:main?23:18.7})
-        this.add(pole,b=>lightPole(place(b,w,pole),h,false,power))
-        if(last && power && Math.hypot(last.x-pole.x,last.z-pole.z)<48){
-          const prior=last
-          this.add(pole,b=>cables(place(b,w,prior),place(b,w,pole),h))
-        }
-        last=pole
-        if(r.kind===2&&r.width>=6.25&&s>10&&rng()<.24){
-          const pos=offset(along(r.xy,r.distance,s-5.58),r.width*.5-1.011)
-          const seed=Math.floor(rng()*65535)
-          if(r.id===getulio&&s-5.58>=fair.start&&s-5.58<=fair.end)continue
-          if(w.road(pos.x,pos.z,4,true)?.road===r)this.add(pos,b=>car(b,w,pos.x,pos.z,pos.dx,pos.dz,autoPaint[seed%10],seed))
-        }
+      if(r.kind!==2||r.length<18||r.flags&2||r.width<6.25)continue
+      const count=Math.ceil((r.length-12)/38),rng=random(r.id)
+      for(let j=0;j<count;j++){
+        const s=r.length*(j+.5)/count-5.58
+        if(s<=4.42||rng()>=.24)continue
+        const pos=offset(along(r.xy,r.distance,s),r.width*.5-1.011)
+        const seed=Math.floor(rng()*65535)
+        if(r.id===getulio&&s>=fair.start&&s<=fair.end)continue
+        if(w.road(pos.x,pos.z,4,true)?.road===r)this.add(pos,b=>car(b,w,pos.x,pos.z,pos.dx,pos.dz,autoPaint[seed%10],seed))
       }
     }
     this.olhos()
@@ -197,8 +150,8 @@ export class StreetKit {
     }
     return true
   }
-  private add(p:XZ,draw:(b:Batch)=>void) {
-    this.items.addPoint({x:p.x,z:p.z,draw},p.x,p.z)
+  private add(p:XZ,draw:(b:Batch)=>void,post?:StreetLight) {
+    this.items.addPoint({x:p.x,z:p.z,draw,post},p.x,p.z)
   }
   private avenue(r:Road) {
     const w=this.w
@@ -214,15 +167,10 @@ export class StreetKit {
           strip(b,w,q.x,q.z,q.dx,q.dz,2.035,.192,0xc2bcae,.201,Mat.Plaster)
         }
       })
-      if(s-prev<14||s>r.length-6||!this.free(p,5.8,r))continue
+      if(s-prev<14||s>r.length-6||Math.floor(s/14)%3===0||!this.free(p,5.8,r))continue
       prev=s
       this.poles.addPoint(p,p.x,p.z)
-      if(Math.floor(s/14)%3===0){
-        this.add(p,b=>lightPole(place(b,w,p),9.35,true))
-        this.lamps.push({...p,r:21})
-      }else {
-        this.add(p,b=>palm(b,p.x,w.terrain.y(p.x,p.z),p.z,6.4+(s%11)*.237,r.id+s))
-      }
+      this.add(p,b=>palm(b,p.x,w.terrain.y(p.x,p.z),p.z,6.4+(s%11)*.237,r.id+s))
     }
   }
   private olhos(){
@@ -231,12 +179,6 @@ export class StreetKit {
     const n=Math.round(d.at(-1)!/24.3),step=d.at(-1)!/n,rng=random(719)
     for(let i=0;i<n;i++){
       const s=(i+.071)*step,a=along(w.olhos,d,s)
-      const p=offset(a,-1.554)
-      if(this.free(p,3.1)){
-        this.lamps.push({...a,r:10.37})
-        this.poles.addPoint(p,p.x,p.z)
-        this.add(p,b=>lightPole(place(b,w,{...p,dx:-p.dx,dz:-p.dz}),5.27))
-      }
       // Precast concrete joints and scattered leaves close to each side.
       const marks=Array.from({length:11},(_,j)=>along(w.olhos,d,(s+step*j/11)%d.at(-1)!))
       const leaves=marks.flatMap(q=>{
@@ -269,11 +211,8 @@ export class StreetKit {
       if(p.x>-1216&&p.x< -1152&&p.z>=-429&&p.z< -341)continue
       if(!this.free(p,2.1))continue
       const facing={...p,dx:-p.dx,dz:-p.dz}
-      if(i%2===0){
-        this.add(p,b=>lightPole(place(b,w,p),5.47))
-        this.lamps.push({...offset(a,2),r:14})
-        this.poles.addPoint(p,p.x,p.z)
-      }else if(i%5===0){
+      if(i%2===0)continue
+      if(i%5===0){
         this.add(p,b=>bench(place(b,w,facing)))
         const trash=offset(along(w.circuit,l,s+1.77),3.56)
         this.add(trash,b=>bin(place(b,w,trash)))
