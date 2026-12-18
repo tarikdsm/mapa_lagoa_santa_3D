@@ -29,7 +29,7 @@ export function controls(controller=false){
     <h3>Mouse e teclado</h3>`+
     actions.map(([t,k])=>`<div class="detail"><span>${t}</span><b>${k.length>12&&!k.includes('|')?k:k.split('|').map(x=>`<kbd>${x}</kbd>`).join('')}</b></div>`).join('')+`
     <h3>Celular e controle</h3>
-    <p>Use dois dedos para aproximar e mover o mapa. Para voar ou andar, arraste no canto inferior esquerdo para se deslocar e no lado direito para olhar.</p>
+    <p>Use dois dedos para aproximar e mover o mapa. Para voar ou andar, arraste no canto inferior esquerdo para se deslocar e no lado direito para olhar. Com o celular na vertical, toque no olho sob a bússola para ocultar os controles. Toque no olho do canto superior para voltar.</p>
     <p>Para usar um controle padrão, ative-o com U e solte os botões e analógicos. Use os analógicos para andar e olhar, os gatilhos para mudar a altura, A para pular, X para usar o elevador e Y para trocar de modo.</p>
     <div class="row action">${button('controller','detail',controller?'Desativar controle':'Ativar controle')}</div>
     <h3>O que é estimado</h3>

@@ -31,9 +31,12 @@ import { exercisePoint } from '../src/render/sites/recanto.ts'
 import { spaPoint } from '../src/render/sites/esuites.ts'
 import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
-import { Batch, Mat } from '../src/render/batch.ts'
+import { Batch, Frame, Mat } from '../src/render/batch.ts'
 import { flag,rigFlag } from '../src/render/flag.ts'
 import { biblePoint } from '../src/render/sites/biblia.ts'
+import { planePoint, planeInset } from '../src/render/sites/aviaozinho.ts'
+import { displayHeight, displayPitch, texan } from '../src/render/sites/texan.ts'
+import { Access, Site } from '../src/render/sites/site.ts'
 import { detailRanges } from '../src/render/visibility.ts'
 import { Survey } from '../src/world/survey.ts'
 import { along, Spatial } from '../src/world/geo.ts'
@@ -60,6 +63,59 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('o T-6 tem 12,9 m de envergadura, fica no canteiro e libera passagem sob a asa',()=>{
+  const [x,,z]=planePoint(0,planeInset)
+  const [u,,v]=planePoint(1,planeInset)
+  const b=new Site(w,new Access(),'display','Ensaio de dimensões',x,z)
+  const f=new Frame(b,x,w.terrain.y(x,z),z,u-x,v-z)
+  texan(b,f)
+  let first=Infinity,last=-Infinity,left=Infinity,right=-Infinity,clear=Infinity
+  for(let i=0;i<b.positions.length;i+=3){
+    const a=b.positions[i],h=b.positions[i+1],d=b.positions[i+2]
+    const t=(a-x)*f.dz-(d-z)*f.dx
+    const q=((a-x)*f.dx+(d-z)*f.dz)*Math.cos(displayPitch)+(h-f.y-displayHeight)*Math.sin(displayPitch)
+    first=Math.min(first,q);last=Math.max(last,q)
+    left=Math.min(left,t);right=Math.max(right,t)
+    clear=Math.min(clear,h-s.floor(a,d))
+    assert.equal(s.pavingAt(a,d),-1)
+  }
+  assert.ok(Math.abs(last-first-8.8)<.005)
+  assert.ok(Math.abs(right-left-12.9)<.002)
+  assert.ok(clear>2.93&&b.glass.count>120)
+  const point=(u:number,v:number)=>planePoint(u,planeInset+v)
+  const axis=Array.from({length:121},(_,i)=>point(0,2-i*.065))
+  route(axis,.12)
+  const pole=point(1.617,0)
+  assert.equal(s.canStand(pole[0],pole[2]),false)
+  assert.equal(s.landmark(x,z)?.key,'aviaozinho')
+  const ride=circuits(w).find(r=>r.id==='aviaozinho')!
+  assert.ok(ride.length>47&&ride.length<49)
+  for(let t=0;t<ride.length;t+=.05){
+    const p=along(ride.path,ride.distance,t)
+    assert.ok(s.canStand(p.x,p.z,.285))
+    assert.notEqual(s.pavingAt(p.x,p.z),0)
+  }
+})
+
+test('a vista frontal enquadra o T-6 ao girar a tela e respeita o zoom manual',()=>{
+  const nav=new Observer(w),view=featured.find(q=>q.id==='motort6')!.view
+  nav.go(view,false)
+  const point=new Vector3()
+  for(const [width,height] of [[1440,800],[375,812],[320,720],[844,390]]){
+    nav.resize(width,height)
+    for(const k of [-1,1]){
+      const [x,,z]=planePoint(1.1,planeInset+6.45*k)
+      point.set(x,62.97,z).project(nav.camera)
+      assert.ok(Math.abs(point.x)<.995&&Math.abs(point.y)<1&&point.z<1)
+    }
+  }
+  assert.equal(nav.camera.fov,view.fov)
+  nav.zoom(-1)
+  const chosen=nav.camera.fov
+  nav.resize(375,812)
+  assert.equal(nav.camera.fov,chosen)
+})
 
 test('Praça da Bíblia mantém a rotatória asfaltada e os quatro passeios acessíveis',()=>{
   const polar=(r:number,a:number)=>biblePoint(r*Math.sin(a),r*Math.cos(a))

@@ -73,6 +73,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
 | [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
+| [Aviãozinho T-6 · volta pelo canteiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=aviaozinho&hora=16.33) | 48 m | 44 s |
 | [Boeing 737 · escada e cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ppsma&hora=15.47) | 27 m | 28 s |
 | [Iate Clube · píer do Joá](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=iate&hora=14.4) | 145 m | 82 s |
 | [Praça Felipe Rodrigues · travessia até o píer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=felipe&hora=10.67) | 134 m | 72 s |
@@ -107,6 +108,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 
 - [Torre UAIffel](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=uaiffel&hora=16.7) · atravesse os arcos e suba ao terraço em frente à lagoa.
 
+- [Aviãozinho da entrada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=aviaozinho&hora=16.45) · passe sob a asa do 1378 e veja de perto o motor e a cabine do T-6.
 - [Boeing 737-200 PP-SMA](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=ppsma&hora=14.6) · explore o pátio do Mercadão e suba à cabine virtual.
 
 - [Mercadão Internacional](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=mercadao) · casario, bancas, exposição de arte e Maria Fumaça.
@@ -152,7 +154,7 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 - [Avenida Álvaro José dos Santos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0b86749f-73d2-4ba6-b69b-3996543ea7fb&hora=19.6) · restaurante ilustrativo em uma ladeira, com toldo e iluminação noturna.
 - [Rua Conde Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0cf26ef3-39d2-4a64-a14d-253b10db8be8&hora=10.3) · fachada comercial sob as janelas do segundo piso.
 
-Há 22.730 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
+Há 22.728 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
 ## Solo e vegetação
 

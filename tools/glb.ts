@@ -65,6 +65,7 @@ const specs:Record<number,Spec>={
   [Mat.Lining]:{name:'Revestimento interno',rough:.824},
   [Mat.Enamel]:{name:'Esmalte',rough:.312,metal:.12},
   [Mat.Airskin]:{name:'Alumínio pintado',rough:.476,metal:.28},
+  [Mat.Aluminium]:{name:'Alumínio acetinado',rough:.379,metal:.407},
   [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
   [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
   [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712},

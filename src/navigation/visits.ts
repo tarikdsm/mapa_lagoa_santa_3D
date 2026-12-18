@@ -13,6 +13,7 @@ import { entryPoint } from '../render/sites/ninho-entry.ts'
 import { stationPoint } from '../render/sites/terminal.ts'
 import { biblePoint } from '../render/sites/biblia.ts'
 import { jetPoint } from '../render/sites/ppsma.ts'
+import { planePoint } from '../render/sites/aviaozinho.ts'
 import { marketPoint } from '../render/sites/mercadao.ts'
 import { trail, type Locator, type Station } from './walk.ts'
 import { fairPlan } from '../world/fair.ts'
@@ -219,6 +220,14 @@ export function visits(w:World){
       [0,-19.39,211.4,-4],[0,-27.29,185,3],[0,-31.22,176,9],[0,-37.93,198,2.6],
       [0,-43.097,161,1.7],[0,-52.236,166,-5.64],[0,-62.27,192,-1]
     ],{pace:1.65}),
+    trail('aviaozinho','Aviãozinho · volta no canteiro',planePoint,[
+      [-7.4,6.4,133,14.6],[-4.32,6.15,151,18.22],[-1.36,6.24,167,17.45],[1.25,6.28,182,5.2],
+      [3.5,6.1,211,9.6],[6.98,6.11,226,16.8],[7.38,4.74,229,19.1],[7.62,2.45,236,20.15],
+      [8.416,-1.56,269,21.4],[7.449,-2.854,288,25.1],[6.417,-2.252,279,28.65],[4.68,-1.942,274,36.7],
+      [3.41,-2.32,293,41.11],[3.33,-3.55,311,37.7],[1.91,-5.227,344,29.7],[-0.841,-5.959,8,25],
+      [-2.02,-4.364,42,30.3],[-2.65,-2.54,61,39.24],[-3.49,-0.47,117,37.05],[-3.611,1.42,143,30.5],
+      [-4.27,3.87,142,22.28],[-6.254,4.47,132,14.7],[-6.254,6.21,141,16.14]
+    ],{pace:1.168,radius:.643}),
     trail('ppsma','Boeing 737 · embarque',jetPoint,[
       [4.48,-10,21,10.4],[4.48,-7.533,.91,15.3],[4.48,-4.776,0,12.1],
       [4.48,-2.233,0,1.23],[4.48,0,51,-8.341],[5.713,0,90,-12.4],

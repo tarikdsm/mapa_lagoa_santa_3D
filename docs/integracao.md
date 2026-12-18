@@ -120,6 +120,8 @@ A biblioteca expõe `featured`, `itinerary`, `guide` e `nearestStop`. Para posic
 
 O GLB contém câmeras de perspectiva no grupo **Câmeras**. Cada nó traz `id`, `key`, `order`, `mode`, `access`, `link` e `source` em `extras`. O arquivo `GLB/cena.json` e a lista `GIS/vistas.json` guardam as mesmas poses, com posição local `eye`, rotação em quaternion na ordem XYZW e campo de visão vertical em graus. As câmeras olham no sentido do eixo −Z local. A camada `vistas` do GeoPackage e o arquivo `vistas.geojson` contêm os pontos visitados. Em órbita, esse ponto é o foco, enquanto `camera_E`, `camera_N` e `camera_H` dão a posição do observador. A ordem 0 identifica uma vista fora da sequência automática.
 
+O parâmetro opcional `minHFov` de `View` define uma largura angular mínima em graus. Chame `observer.resize(largura, altura)` na montagem e sempre que o tamanho mudar. Em telas estreitas, o observador amplia o campo vertical até 99°. O ajuste termina quando o visitante muda manualmente o ângulo de visão. O GLB usa o campo vertical original.
+
 ### Caminhadas contínuas
 
 `circuits(world)` retorna os circuitos das orlas e os trajetos guiados. Em cada `Ride`, `path` e `distance` descrevem a linha horizontal no sistema local e a sua distância acumulada em metros. Nos trajetos com `walk`, use `walkPose(ride, survey, metros)` para obter a posição dos olhos e a orientação `yaw, pitch` em radianos. O piso, as curvas e as rotações do olhar podem ser examinados sem WebGL.

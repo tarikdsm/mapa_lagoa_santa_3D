@@ -359,6 +359,15 @@ void main(){
     glow+=(.17*c+play*vec3(.058,.149,.166))*uDay+vec3(.0,.098,.241)*(1.-uDay);
     gloss=.16;
   }
+  if(m==59.){
+    vec3 r=reflect(eye,n);
+    float a=dot(p,vec2(.74214,.67025));
+    float grain=noise(vec2(a*17.5,vPos.y*28.1));
+    float stain=noise(vec2(a*4.12,vPos.y*.77));
+    c*=.921+.072*grain+.052*stain;
+    glow=c*(.071+.104*smoothstep(-.4,.83,r.y))*uDay;
+    gloss=.386;
+  }
   if(m==46.){
     vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
     float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;

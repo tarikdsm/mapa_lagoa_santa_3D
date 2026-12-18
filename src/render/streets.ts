@@ -4,6 +4,7 @@ import type { Road,World } from '../world/data.ts'
 import { hitsShop } from '../world/frontage.ts'
 import { fairPlan, getulio } from '../world/fair.ts'
 import { gardenLights } from './sites/biblia.ts'
+import { planeLights } from './sites/aviaozinho.ts'
 import { Spatial, along, closest, lengths, random, type XZ } from '../world/geo.ts'
 
 type Anchor = XZ & {dx:number,dz:number}
@@ -105,7 +106,7 @@ export class StreetKit {
     this.w=w
     const fair=fairPlan(w)
     this.lamps.push({x:110.4,z:-1510.5,r:11},{x:97.5,z:-1511.1,r:14})
-    this.lamps.push(...gardenLights,{x:-963,z:-1603,r:11.3})
+    this.lamps.push(...gardenLights,{x:-963,z:-1603,r:11.3},...planeLights)
     for(const r of w.roads) {
       const orla=r.name.includes('Getúlio Vargas')
       const main=r.kind<=1
@@ -134,6 +135,11 @@ export class StreetKit {
       for(let j=0;j<count;j++) {
         let s=r.length*(j+.5)/count
         let at=along(r.xy,r.distance,s)
+        // Keep the open span of the display Texan clear of utility poles.
+        if(Math.hypot(at.x+2065.23,at.z-1898.93)<12&&r.id===91363161){
+          s-=9.67
+          at=along(r.xy,r.distance,s)
+        }
         // Keep the real school approach clear of automatic utility poles.
         if(r.id===680217750&&Math.hypot(at.x+191.42,at.z+1626.58)<3.4){
           s-=3.792

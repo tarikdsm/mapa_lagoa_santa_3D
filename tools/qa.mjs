@@ -17,7 +17,7 @@ const frontId='00e03df9-09a8-41de-a005-dccf89c8b20e'
 if(mode==='facade')url.searchParams.set('fachada',frontId)
 const action=(s)=>`[data-act="${s}"]:visible`
 try{
-  const page=await browser.newPage({viewport:{width:1512,height:888},acceptDownloads:true})
+  const page=await browser.newPage({viewport:{width:1512,height:888},hasTouch:mode==='mobile',acceptDownloads:true})
   page.on('console',m=>{
     if(['error','warning'].includes(m.type()))console.log(m.type(),m.text().slice(0,900))
     if(m.type()==='error')problems.push(m.text().slice(0,130))
@@ -284,6 +284,61 @@ try{
     assert.ok(Math.abs(dome[4]-control[4])<.38)
     assert.equal(await page.locator('#hud').isVisible(),true)
     console.log('Controle manual',control.slice(2,7))
+  }else if(mode==='mobile'){
+    const phone=async (state,width,height)=>{
+      await page.setViewportSize({width,height})
+      await ready()
+      await snap('celular-'+state+'-'+width)
+      const blocked=await page.evaluate(()=>{
+        const items=[]
+        for(const el of document.querySelectorAll('#hud button,#hud select,#seek')){
+          const r=el.getBoundingClientRect()
+          if(!r.width||!r.height||getComputedStyle(el).visibility==='hidden')continue
+          const other=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+          if(!el.contains(other)||r.x<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5||r.y<-.5)
+            items.push([el.dataset.act||el.id,other?.id||other?.className])
+        }
+        for(const x of [.1,.5,.9]){
+          const element=document.elementFromPoint(innerWidth*x,innerHeight*.5)
+          if(element?.id!=='world')items.push(['horizonte '+x,element?.className])
+        }
+        return items
+      })
+      assert.deepEqual(blocked,[],state+' '+width+' '+JSON.stringify(blocked))
+    }
+    await page.setViewportSize({width:390,height:844})
+    await click('library')
+    await click('stop-at:aviaozinho')
+    for(const [w,h] of [[390,844],[320,568],[610,694],[680,960]])await phone('entrada',w,h)
+    await click('next-stop')
+    await click('next-stop')
+    await phone('motor',360,800)
+    const angle=()=>page.evaluate(()=>window.lsTest.nav.camera.fov)
+    const fov=await angle()
+    await page.locator(action('in')).tap()
+    assert.ok(await angle()<fov)
+    await page.locator(action('hide')).tap()
+    assert.equal(await page.locator('#hud').isVisible(),false)
+    await page.locator(action('show')).tap()
+    await click('end-route')
+    await click('tour')
+    await page.locator('#ride').selectOption('topo')
+    await click('pause')
+    await phone('perfil',320,568)
+    await click('stop')
+    await click('photo')
+    await page.waitForFunction(()=>!window.lsTest.photos.loading)
+    await phone('panorama',320,568)
+    await click('close-photo')
+    await page.evaluate(()=>{
+      const n=window.lsTest.nav
+      const {from}=n.survey.access.lifts[0]
+      n.go({mode:'walk',level:from.level,x:from.at[0],z:from.at[2],distance:1.72,yaw:from.yaw,pitch:0},false)
+    })
+    await page.waitForSelector('#lift:visible')
+    await phone('elevador',360,724)
+    await page.locator(action('lift')).tap()
+    assert.equal((await coords())[11],0)
   }else if(mode==='walks'){
     const ride=page.locator('#ride')
     if(!await ride.isVisible())await click('tour')
@@ -310,7 +365,7 @@ try{
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
       ['floriano',360,800],['estadio',393,852],['areiao',375,812],['peteca',390,800],
       ['ninho',390,868],['rodoviaria',360,800],['biblia',390,844],['topo',320,668],['crista',1186,725],
-      ['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['aviaozinho',390,844],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()

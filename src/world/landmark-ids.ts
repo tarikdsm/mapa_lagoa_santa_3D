@@ -14,6 +14,8 @@ const varzea=['efaf6932-14b4-41d1-905c-fe602907e4c0','5e107bf3-5396-44ea-a77d-d6
 // Three apparent roofs fit the fuselage and both wings of the PP-SMA.
 const plane=['4928b121-bf04-434d-a54c-fb4bc69dfd46','65e766e3-3f13-4c64-b802-5eca469a0f0e',
   'e1c9675f-6cb4-49a4-9951-946a23163a73']
+// Two short automatic roof traces occupy the aircraft display on the MG-010 island.
+const texan=['be723b70-ef83-424a-bdb0-63f626c48f94','822c68f4-0350-484b-a59f-4b4ee26a29e6']
 const market=['cb2e7830-aadf-4d14-91b7-38296f11eb03']
 const CAALE='a85eaee0-ece0-4fe7-92ab-ee057cb7bd50'
 const RODOVIARIA='27ac6f50-9efd-412b-947d-f5f6b9a192b7'
@@ -37,7 +39,7 @@ const ninho=['639bb202-dc70-4c51-b313-4c4c065b2bd1','88d78189-85f4-40bc-94c4-d47
   '94f9f231-309c-4914-8973-8377cda8df48','97923bbb-5e3e-4d6a-8b7f-b917eeae74d7',
   'c83e87d0-9b44-4e83-9148-09dd391edf9d','c94e56a0-b105-4cd8-ba53-3ff47126d3a8',
   'f89d221f-35c3-4fbd-a8aa-72cd0427b03f']
-export const accessible=new Set([RODOVIARIA,...ninho,...stadium,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+export const accessible=new Set([RODOVIARIA,...ninho,...stadium,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...texan,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while

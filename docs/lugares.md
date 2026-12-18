@@ -82,6 +82,16 @@ O [Estado de Minas](https://www.em.com.br/app/noticia/gerais%2C1462946/amp.html)
 
 A [ortofoto municipal da quadra em obras](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7827_616_Rev_01/MapServer), os contornos da edificação lateral e o CBERS-4A orientam a implantação. A base da torre é estimada. A areia, mesas, terraço, escadas, pórtico e vegetação representam uma configuração possível de evento. Os pavimentos altos da réplica são visíveis em voo. A visita a pé no mapa não indica abertura nem condições de acesso físico à propriedade.
 
+## Aviãozinho da entrada · T-6 1378
+
+[Volta a pé pelo canteiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=aviaozinho&hora=16.33) · [Vista de frente](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=motort6&hora=16.35) · [Cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=capotat6&hora=16.5) · [Desenho da asa](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=altot6&hora=14)
+
+A [Prefeitura de Lagoa Santa](https://www.lagoasanta.mg.gov.br/contratos/termos-diversos/5510-2017-termo-de-cooperacao-tecnica-004-2017) situa o Aviãozinho na altura da entrada do Parque Aeronáutico, na MG-010. O [mapa do termo de adoção, anexo IV](https://www.lagoasanta.mg.gov.br/attachments/article/9092/TERMO%20DE%20ADOCAO%20%20002-2022.pdf#page=16) localiza placas no canteiro. Estimei o centro e a orientação do pedestal pelos dois contornos ali detectados na base de edificações. Ambos continuam no levantamento original. A [relação de aeronaves preservadas](https://abrapac2015.wordpress.com/wp-content/uploads/2019/08/aeronaves-preservadasago19.pdf#page=3) associa o T-6 1378 a Lagoa Santa.
+
+A [ficha do Museu Aeroespacial](https://www2.fab.mil.br/musal/index.php/aeronaves-em-exposicao?catid=55&id=347&view=article) descreve outro exemplar do T-6D. Dela vêm os 8,8 m de comprimento, os 12,9 m de envergadura e os nove cilindros do motor radial. O [desenho em três vistas do AT-6](https://www.mnvdet.com/PAOWWIIACWTS/North_American_Trainers.html) orientou a seção central plana e o diedro de cerca de 5,7° nas partes externas das asas.
+
+As fotos do [Vetor Norte Notícias](https://vetornortenoticias.com/aeronautica-de-lagoa-santa-tera-alistamento-militar-feminino-no-proximo-ano/) e do [Hangar 22](https://aeronaves2014.blogspot.com/2014/08/pama-ls-forca-aerea-brasileira.html) orientam a pintura, o nariz sem pás de hélice, a cauda, a placa e o jardim. A inclinação de 7,2° para cima, a altura do apoio, a disposição dos bancos e a vegetação são aproximações. A caminhada virtual fica no jardim externo. O traçado pode diferir das [obras de revitalização da entrada da cidade](https://www.lagoasanta.mg.gov.br/sdu-noticias/11859-prefeitura-inicia-obras-de-revitalizacao-da-entrada-de-lagoa-santa).
+
 ## Mercadão Internacional · avião PP-SMA
 
 [Pátio do avião](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=ppsma&hora=14.6) · [Escada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=escada737) · [Cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=cabine)

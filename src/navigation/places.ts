@@ -2,7 +2,7 @@ import { along, rad, type XZ } from '../world/geo.ts'
 import type { World } from '../world/data.ts'
 
 export type Mode='orbit'|'fly'|'walk'|'tour'|'photo'
-export type View={mode:'orbit'|'fly'|'walk';x:number;z:number;yaw:number;pitch:number;distance:number;fov?:number;level?:string}
+export type View={mode:'orbit'|'fly'|'walk';x:number;z:number;yaw:number;pitch:number;distance:number;fov?:number;minHFov?:number;level?:string}
 export type Place = {name:string;topic:string;view:View;id?:string;key?:string;aliases?:string[]}
 
 export const home:View={mode:'orbit',x:-500,z:-447,yaw:12.4,pitch:-30,distance:2190,fov:58}
@@ -47,6 +47,12 @@ export const featured:Place[]=[
   {id:'uaiffel',name:'Torre UAIffel',topic:'Av. Getúlio Vargas · Várzea',view:{mode:'fly',x:307.94,z:-131.691,yaw:247.4,pitch:8.8,distance:7.63,fov:48}},
   {id:'trelica',name:'Sob a torre',topic:'Arcos e treliças · UAIffel',view:{mode:'walk',x:257.077,z:-110.347,yaw:66.42,pitch:26,distance:1.72,fov:80}},
   {id:'terraco',name:'Terraço da Várzea',topic:'UAIffel · Vista para a lagoa',view:{mode:'walk',x:289.051,z:-101.984,yaw:291.7,pitch:14.3,distance:1.72,fov:62}},
+  {id:'aviaozinho',name:'Aviãozinho da entrada',topic:'MG-010 · T-6 1378',aliases:['T6','Texan','Avenida Salgado Filho','Parque Aeronáutico','PAMA-LS'],view:{mode:'walk',x:-2074.931,z:1912.402,yaw:32.109,pitch:8.6,distance:1.72,fov:31.5,minHFov:40}},
+  {id:'painelt6',name:'Placa do Parque Aeronáutico',topic:'Aviãozinho · canteiro',view:{mode:'walk',x:-2066.687,z:1905.645,yaw:18.154,pitch:16.9,distance:1.72,fov:59,minHFov:46}},
+  {id:'motort6',name:'Nariz vermelho do T-6',topic:'Aviãozinho · vista de frente',view:{mode:'walk',x:-2077.807,z:1885.388,yaw:132.086,pitch:9.3,distance:1.72,fov:31,minHFov:45}},
+  {id:'asast6',name:'Asas do T-6',topic:'Aviãozinho · perspectiva lateral',view:{mode:'fly',x:-2074.262,z:1901.687,yaw:65.728,pitch:-10,distance:6.4,fov:43,minHFov:59}},
+  {id:'capotat6',name:'Cabine de dois lugares',topic:'Aviãozinho · detalhe do T-6',view:{mode:'fly',x:-2069.617,z:1900.506,yaw:56.099,pitch:-13,distance:5.81,fov:34,minHFov:44}},
+  {id:'altot6',name:'T-6 visto de cima',topic:'Aviãozinho · desenho das asas',view:{mode:'fly',x:-2064.951,z:1898.562,yaw:222.086,pitch:-89.92,distance:25.2,fov:46,minHFov:39}},
   {id:'ppsma',name:'Boeing 737-200 · PP-SMA',topic:'Mercadão Internacional · antigo avião da VASP',view:{mode:'walk',x:-2498.879,z:1443.658,yaw:14,pitch:8.57,distance:1.72,fov:50}},
   {id:'escada737',name:'Escada do PP-SMA',topic:'Mercadão · acesso à cabine',view:{mode:'walk',x:-2494.825,z:1430.922,yaw:-29.431,pitch:16.99,distance:1.72,fov:59}},
   {id:'cabine',name:'Cabine do PP-SMA',topic:'Mercadão · interior interpretativo',view:{mode:'walk',x:-2498.706,z:1422.893,yaw:60.57,pitch:-16.2,distance:1.72,fov:86}},

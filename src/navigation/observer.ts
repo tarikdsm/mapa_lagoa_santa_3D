@@ -27,6 +27,8 @@ export class Observer {
   private jumpHeight=0
   private trip?:Trip
   private previous?:View
+  private framing?:{vertical:number;horizontal:number}
+  private viewport=false
   private eyeLevel=1.72
   mode:Mode='orbit'
   level=''
@@ -66,8 +68,19 @@ export class Observer {
   }
   get bearing(){return wrap(this.yaw/rad,360)}
   resize(w:number,h:number){
+    this.viewport=true
     this.camera.aspect=w/h
+    if(this.framing){
+      if(this.trip)this.trip.fov=this.framed()
+      else this.fov(this.framed())
+    }
     this.camera.updateProjectionMatrix()
+  }
+  private framed(){
+    const {horizontal,vertical}=this.framing!
+    // Unmounted observers export the nominal vertical angle to glTF.
+    if(!this.viewport)return vertical
+    return Math.min(99,Math.max(vertical,2*Math.atan(Math.tan(horizontal*rad*.5)/this.camera.aspect)/rad))
   }
   private bounds(p:Vector3,r=.45){
     const {width,depth}=this.world.meta
@@ -112,7 +125,9 @@ export class Observer {
     this.level=view.mode==='walk'&&view.level&&this.survey.canStand(view.x,view.z,.285,view.level)?view.level:''
     this.yaw=view.yaw*rad
     this.pitch=view.pitch*rad
-    this.fov(view.fov??(view.mode==='walk'?68:58))
+    const vertical=view.fov??(view.mode==='walk'?68:58)
+    this.framing=view.minHFov?{vertical,horizontal:view.minHFov}:undefined
+    this.fov(this.framing?this.framed():vertical)
     this.focus.set(view.x,0,view.z)
     this.bounds(this.focus)
     this.radius=clamp(view.distance,4.75,7200)
@@ -198,6 +213,7 @@ export class Observer {
     this.paused=false
     this.level=this.ride.walk?.level??''
     this.mode='tour'
+    this.framing=undefined
     this.fov(this.ride.onFoot?66:60)
     this.tour(0,true)
   }
@@ -270,6 +286,7 @@ export class Observer {
     if(this.mode!=='photo'){
       this.yaw=p.yaw*rad
       this.pitch=-2*rad
+      this.framing=undefined
       this.fov(72)
       this.comparing=false
     }else this.yaw+=(p.yaw-prev.yaw)*rad
@@ -305,7 +322,10 @@ export class Observer {
       const d=clamp(this.altitude*.153,.9,285)
       this.eye.addScaledVector(this.camera.getWorldDirection(new Vector3()),-delta*d)
       this.clampFlight()
-    }else this.fov(this.camera.fov+delta*3.65)
+    }else{
+      this.framing=undefined
+      this.fov(this.camera.fov+delta*3.65)
+    }
     this.apply()
   }
   pan(side:number,forward:number) {

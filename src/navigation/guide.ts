@@ -212,6 +212,14 @@ export const guide:Record<string,Chapter>={
     access:'Pátio, escada e cabine no mapa',
     source:'https://mapacultural.lagoasanta.mg.gov.br/espaco/38/'
   },
+  aviaozinho:{
+    name:'Aviãozinho da entrada',area:'MG-010 · Av. Salgado Filho',
+    stops:['aviaozinho','painelt6','motort6','asast6','capotat6','altot6'],
+    summary:'Procure o 1378 na fuselagem. Dê a volta no canteiro, olhe para o motor radial e passe sob a asa. Na vista alta, repare na parte reta entre as duas asas elevadas.',
+    description:'O T-6 em pedestal marca a entrada do Parque Aeronáutico. A ficha do Museu Aeroespacial indica 8,8 m de comprimento e 12,9 m de envergadura para o T-6D. A pintura e a placa seguem fotos do monumento. O pedestal, a inclinação, os assentos e o jardim são estimativas.',
+    access:'Volta virtual pelo jardim externo e vistas aéreas',
+    source:'https://www2.fab.mil.br/musal/index.php/aeronaves-em-exposicao?catid=55&id=347&view=article'
+  },
   topo:{
     name:'Topo do Mundo',area:'Encosta leste · LGT-025',stops:['topo','carlosdias','lgt025','bifurcacao','encosta','crista','bicicleta','lgt305'],
     summary:'Da Rua Carlos Dias Ribeiro, siga pela LGT-025 e vire à direita na trilha estreita. Olhe para oeste na subida. A Lagoa Central aparece por trás do morro. A volta pela LGT-305 termina na bifurcação.',

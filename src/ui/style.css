@@ -315,4 +315,23 @@ body.photograph .lower,body.photograph #tools .time,body.photograph .right .pano
   .measuring .detail+.detail{margin-top:3px}
   #profile-chart{height:75px;margin-top:2px}
 }
+/* On a phone leave the horizon free, including the drag area between tools. */
+@media(max-width:770px) and (min-height:549px){
+  #hud .right{top:calc(var(--my) + 60px);bottom:calc(var(--bt) + 75px);transform:none;flex-direction:row;align-items:flex-end;pointer-events:none}
+  #hud .right>*{pointer-events:auto}
+  .right .compass{position:absolute;top:0;right:0}
+  .right [data-act=hide]{display:flex;position:absolute;top:61px;right:5px;width:44px;height:44px}
+  .right .vertical{width:auto;flex-direction:row;padding:2px;gap:2px}
+  .right .vertical button{width:42px;height:42px}
+  .right .pano{width:48px;height:48px}
+  body:has(#lift:not([hidden])) .inset,body.photograph .inset,body.touring .inset{display:none}
+  body:has(#lift:not([hidden])) #hud .right{bottom:calc(var(--bt) + 128px)}
+  body.touring #hud .right{bottom:calc(var(--bt) + 108px)}
+  body.touring:has(#trail-stats:not([hidden])) #hud .right{bottom:calc(var(--bt) + 160px)}
+  body.photograph #hud .right{bottom:calc(var(--bt) + 150px)}
+  #show{opacity:.82;top:var(--my);right:var(--mx)}
+}
+@media(max-width:610px) and (min-height:549px){
+  #hud .right{top:calc(var(--my) + 51px)}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
