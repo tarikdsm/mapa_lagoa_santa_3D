@@ -7,7 +7,7 @@ import { PhotoRoom } from './render/panorama.ts'
 import { el,Explorer } from './ui/controller.ts'
 import { addIcons,logo } from './ui/icons.ts'
 import { featured } from './navigation/places.ts'
-import { Directory, type Catalogue } from './navigation/commerce.ts'
+import { loadDirectory } from './navigation/commerce.ts'
 import type { Quality } from './world/data.ts'
 
 addIcons()
@@ -44,9 +44,7 @@ async function start(){
   const software=/swiftshader|llvmpipe|software|basic render/i.test(hardware)
   const laptop=/intel|mobile|adreno|mali/i.test(hardware)
   const read=fileReader(new URL('./',document.baseURI).href)
-  const catalogue=read('data/comercio.json').then(raw=>
-    new Directory(JSON.parse(new TextDecoder().decode(raw)) as Catalogue)
-  ).catch(()=>undefined)
+  const catalogue=loadDirectory(read).catch(()=>undefined)
   const photos=new PhotoRoom(read,maxTextureSize)
   const warm=prepareViewer(renderer)
   const city=await createLagoaSanta({read,progress,maxTextureSize})

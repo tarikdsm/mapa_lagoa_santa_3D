@@ -1,4 +1,5 @@
 import { type XZ } from '../world/geo.ts'
+import type { FileSource } from '../world/data.ts'
 import { normalize, type Place } from './places.ts'
 
 export type Business = XZ & {
@@ -84,6 +85,12 @@ export class Directory {
     }
     places.splice(0,places.length,...keep)
   }
+  /** Distance to the reference point in metres. No relationship to parcel
+   * ownership or the doorway of the nearest mesh is implied. */
+  nearby(origin:XZ,radius:number){
+    return this.entries.map(shop=>({shop,meters:Math.hypot(shop.view.x-origin.x,shop.view.z-origin.z)}))
+      .filter(hit=>hit.meters<=radius).sort((a,b)=>a.meters-b.meters)
+  }
   browse(query:string,sector:string,source:string,origin:XZ){
     const terms=normalize(query).split(' ').filter(s=>!['','da','do','de','das','dos','av','r'].includes(s))
     const q=normalize(query)
@@ -99,4 +106,9 @@ export class Directory {
       return {p,rank,d:distance(p)}
     }).sort((a,b)=>a.rank-b.rank||a.d-b.d).map(v=>v.p)
   }
+}
+
+export async function loadDirectory(read:FileSource){
+  const bytes=await read('data/comercio.json')
+  return new Directory(JSON.parse(new TextDecoder().decode(bytes)) as Catalogue)
 }

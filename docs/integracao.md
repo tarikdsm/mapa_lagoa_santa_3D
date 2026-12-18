@@ -96,6 +96,30 @@ A camada `frentes` no GeoPackage usa segmentos em UTM 23S. `frentes.geojson` con
 
 `world.terrain.range(building)` fornece as cotas locais mínima e máxima sob a planta, inclusive ao longo de cada diagonal do relevo. A coluna `solo_alto_m` guarda a cota máxima já acrescida da altitude de origem. A exportação completa usa o módulo de geometria com Node.js. Ao executar só a etapa Python, os cálculos de fundação e topo usam os vértices exteriores e os dados de câmera ficam ausentes.
 
+## Comércio
+
+O catálogo funciona sem o visualizador. Use o mesmo leitor de arquivos de `loadWorld`, a partir da pasta pública. As posições usam o X e o Z locais, em metros.
+
+```ts
+import { loadDirectory } from 'lagoa-santa-3d'
+
+const lojas = await loadDirectory(async path => {
+  const response = await fetch('/lagoa/' + path)
+  if (!response.ok) throw new Error(path)
+  return response.arrayBuffer()
+})
+const origem = lojas.byCode.get('mercadao')!.view
+const proximos = lojas.nearby(origem, 80)
+const mercados = lojas.browse('BH', 'mercados', 'tudo', origem)
+for (const { shop, meters } of proximos) {
+  console.log(shop.name, meters, shop.business.nivel)
+}
+```
+
+`businessSectors` contém os códigos e títulos dos ramos. `browse` combina texto, ramo e filtro de origem (`tudo`, `foto` ou `3d`). Em `nearby`, a distância horizontal é até a referência. Há pontos aproximados e locais com várias fichas na mesma coordenada. Use `shop.business.roteiro` para vincular uma visita modelada. Evite atribuir uma marca à construção mais próxima automaticamente.
+
+O ZIP GIS inclui a camada `comercio` no GeoPackage, em EPSG:32723, e o arquivo `comercio.geojson`, em longitude e latitude. O campo `nivel` informa a origem da posição. O campo `mapa` abre a ficha no visualizador. Consulte os [critérios e créditos](https://github.com/tarikdsm/mapa_lagoa_santa_3D/blob/main/docs/comercio.md) e `public/LICENCAS.txt` antes de distribuir os dados.
+
 ## Postes
 
 Use `streetLighting(world)` ou `survey.lighting` para obter a disposição usada pelo visualizador. As posições e os colisores aparecem mesmo com a câmera longe. A geometria de detalhe é carregada por proximidade. Os postes ornamentais feitos junto com as praças continuam nos marcos locais.

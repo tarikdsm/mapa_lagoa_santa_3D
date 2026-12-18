@@ -99,6 +99,29 @@ def frontage(roofs):
     return common(rows)
 
 
+def commerce():
+    guide=load(OUT/'comercio.json')
+    shops=guide['locais']
+    credit=('Overture Maps Places '+guide['edicao']+' · Meta, Microsoft, Uberall, Foursquare, '
+            'AllThePlaces · © OpenStreetMap contributors · IBGE · ANP · Prefeitura de Lagoa Santa · '
+            'seleção local estimada. Consulte public/LICENCAS.txt e docs/comercio.md.')
+    fields={key:[s.get(key,'') for s in shops] for key in
+            ('id','nome','ramo','endereco','origem','nivel','roteiro','guia','link','bandeira','vinculo')}
+    fields['foto_guia']=[guide['fotos'].get(s.get('guia'),'') for s in shops]
+    fields['mapa']=[f"https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio={s['id']}" for s in shops]
+    # A point represents the listing. It must not acquire the nearest building's
+    # identifier or a guessed height. Several stalls can use the same point.
+    layer('comercio','Point',[sh.Point(s['x'],s['z']) for s in shops],fields,credit,geojson=True)
+    _,_,geometry,values=pyogrio.raw.read(FILE,layer='comercio',columns=['id'])
+    assert list(values[0])==fields['id']
+    projected=sh.get_coordinates(sh.from_wkb(geometry))
+    assert np.allclose(projected,[utm(s['x'],s['z']) for s in shops],rtol=0,atol=.001)
+    rows=load(DEST/'comercio.geojson')['features']
+    assert [f['properties']['id'] for f in rows]==fields['id']
+    assert np.allclose([f['geometry']['coordinates'] for f in rows],
+                       [TO_GPS.transform(*xy) for xy in projected],rtol=0,atol=1e-7)
+
+
 def vectors():
     roofs = CITY['buildings']
     measurements = {}
@@ -191,6 +214,7 @@ def vectors():
     layer('lugares','Point',[sh.Point(x,z) for _,x,z,_ in points],{
         'nome':[n for _,_,_,n in points],'categoria':[k for k,_,_,_ in points]
     },geojson=True)
+    commerce()
     loop=sh.LineString(xy(CITY['circuit']))
     trail=sh.LineString(xy(CITY['olhos']))
     layer('circuito','LineString',[loop,trail],

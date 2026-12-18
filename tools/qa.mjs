@@ -15,6 +15,10 @@ const problems=[]
 const mode=process.argv[2]||'all'
 const frontId='00e03df9-09a8-41de-a005-dccf89c8b20e'
 if(mode==='facade')url.searchParams.set('fachada',frontId)
+if(mode==='commerce'){
+  url.searchParams.set('comercio','1')
+  url.searchParams.set('ramo','postos')
+}
 const action=(s)=>`[data-act="${s}"]:visible`
 try{
   const page=await browser.newPage({viewport:{width:1512,height:888},hasTouch:mode==='mobile',acceptDownloads:true})
@@ -140,7 +144,57 @@ try{
     }
     await click('home');await ready()
   }
-  if(mode==='cars'){
+  if(mode==='commerce'){
+    const data=JSON.parse(await readFile('public/data/comercio.json','utf8'))
+    const count=await page.locator('.hit').count()
+    assert.equal(count,data.locais.filter(b=>b.ramo==='posto').length)
+    await page.setViewportSize({width:390,height:844})
+    await click('shop-map')
+    await click('sat-map')
+    await snap('postos-mapa')
+    await click('shop-map-toggle')
+    await page.selectOption('#shop-group','mercados')
+    await page.fill('#query','apoio mineiro')
+    await page.press('#query','Enter')
+    await ready()
+    assert.equal(await page.locator('.shop-info h2').innerText(),'Mart Minas')
+    await click('shop-list')
+    await page.fill('#query','')
+    await page.selectOption('#shop-group','todos')
+    await page.selectOption('#shop-kind','foto')
+    assert.equal(await page.evaluate(()=>window.lsTest.results.length),data.locais.filter(b=>b.guia).length)
+    await page.fill('#query','Meu Bhar')
+    await click('hit:0')
+    await ready()
+    await snap('comercio-celular')
+    assert.ok(await page.evaluate(()=>window.lsTest.nav.camera.view?.enabled))
+    await click('stop-at:meubhar')
+    await ready()
+    assert.ok(!await page.evaluate(()=>window.lsTest.nav.camera.view?.enabled))
+    await page.setViewportSize({width:1280,height:738})
+    await click('map')
+    await click('shop-map-toggle')
+    await snap('comercio-grupos')
+    const pin=await page.evaluate(()=>{
+      const atlas=window.lsTest.atlas
+      const marker=atlas.pins.find(p=>p.shops.some(s=>s.business.id==='mercadao'))
+      const r=atlas.large.getBoundingClientRect()
+      return {x:r.left+marker.a,y:r.top+marker.b,n:marker.shops.length}
+    })
+    await page.mouse.click(pin.x,pin.y)
+    assert.equal(await page.evaluate(()=>window.lsTest.results.length),pin.n)
+    await click('shop-list')
+    assert.equal(await page.evaluate(()=>window.lsTest.results.length),data.locais.length)
+    assert.equal(await page.locator('.hit').count(),48)
+    await page.locator('#results').evaluate(list=>list.scrollTop=list.scrollHeight)
+    await page.waitForFunction(()=>document.querySelectorAll('.hit').length>=96)
+    await page.fill('#query','Carrefour')
+    await page.press('#query','Enter')
+    await ready()
+    assert.match(await page.locator('.shop-info h2').innerText(),/Supernosso/)
+    assert.equal((await coords()).at(-1),0)
+    console.log('Catálogo e mapa',data.locais.length,'postos',count,'agrupados',pin.n)
+  }else if(mode==='cars'){
     const pose=async()=>page.evaluate(()=>{
       const {nav}=window.lsTest
       const c=nav.survey.parking.cars.find(c=>c.seed===45134)

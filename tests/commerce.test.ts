@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { localWorld } from '../tools/local.ts'
-import { categories, Directory, sectors, shopPins, type Catalogue } from '../src/navigation/commerce.ts'
+import { categories, Directory, loadDirectory, sectors, shopPins, type Catalogue } from '../src/navigation/commerce.ts'
 import { featured, Index } from '../src/navigation/places.ts'
 import { guide } from '../src/navigation/guide.ts'
 
@@ -76,4 +76,19 @@ test('o mapa preserva cada resultado ao agrupar por distância visual e separar 
   assert.ok(stalls.length>=16)
   assert.ok(all.filter(p=>p.business.nivel==='complexo').every(p=>stalls.includes(p)))
   assert.deepEqual(shopPins(all,-9000,-9000,1,100,100),[])
+})
+
+test('a API local conserva as distâncias e todas as fichas na mesma posição',async()=>{
+  const local=await loadDirectory(async path=>{
+    assert.equal(path,'data/comercio.json')
+    return new Uint8Array(await readFile(new URL('../public/'+path,import.meta.url))).buffer
+  })
+  const mercado=local.byCode.get('mercadao')!.view
+  assert.ok(local.nearby(mercado,0).length>=16)
+  const origin=local.byCode.get('meubhar')!.view
+  const hits=local.nearby(origin,20)
+  assert.ok(hits.some(h=>h.shop.business.id==='cabana'))
+  assert.equal(hits[0].meters,0)
+  assert.ok(hits.every((h,i)=>h.meters<=20&&(!i||h.meters>=hits[i-1].meters)))
+  assert.deepEqual(local.nearby(origin,-1),[])
 })

@@ -21,8 +21,11 @@ def archive(name, start, files):
                 if not item.is_dir():
                     z.write(item, item.relative_to(OUT).as_posix())
         for rel in ['README.md', 'public/LICENCAS.txt', 'public/data/360/index.json',
-                    'public/data/manifesto.json', 'public/lagoa-santa.jpg']:
+                    'public/data/manifesto.json', 'public/lagoa-santa.jpg', 'public/data/comercio.json']:
             z.write(ROOT / rel, rel)
+        for path in sorted((ROOT / 'dados/comercio').glob('*')):
+            if path.suffix in ('.csv','.json'):
+                z.write(path, 'dados/comercio/' + path.name)
         for path in sorted((ROOT / 'docs').glob('*.md')):
             z.write(path, 'docs/' + path.name)
         z.writestr('LEIA-ME.txt', f'''Lagoa Santa em 3D   ·   {name}   ·   {VER}
