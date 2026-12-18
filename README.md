@@ -60,6 +60,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Areião · do pórtico à lagoa ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=areiao&hora=16.8) | 175 m | 122 s |
 | [Areião · da peteca ao vôlei pelo parcão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=peteca&hora=9.6) | 136 m | 98 s |
 | [Ninho Skate Park · da entrada ao fundo do bowl](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ninho&hora=10.43) | 195 m | 125 s |
+| [Rodoviária · embarque na linha 6002 Lapinha](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rodoviaria&hora=10.35) | 131 m | 105 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
 | [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
@@ -107,6 +108,8 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [Areião](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=areiao&hora=9.5) · passe sob o pergolado, atravesse a ponte do [parquinho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=playareiao) e siga até o [quiosque](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=quiosque&hora=10.5). Veja as [quatro quadras iluminadas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafir&hora=19.4) e as [garças ao entardecer](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=beiradagua&hora=16.8).
 
 - [Ninho Skate Park](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=ninho&hora=10.43) · suba as escadas da [pista street](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=street), desça até o [fundo do bowl](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=fundobowl) e veja a [rotatória à noite](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=ninho&hora=19.4).
+
+- [Rodoviária](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=rodoviaria&hora=10.35) · siga da [ilha das palmeiras](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=plataforma) ao [guichê 08](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=guiche), visite o café e entre no [ônibus](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=onibus&hora=10.35). Ao final do passeio, pressione **W** para sair pela porta de trás. Veja também a [baia iluminada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=rodoviaria&hora=19.5).
 
 - [CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=caale&hora=13.8) · entre pela porta de correr, percorra as salas e leia os painéis da exposição virtual.
 

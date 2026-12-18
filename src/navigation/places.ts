@@ -130,6 +130,15 @@ export const featured:Place[]=[
   {id:'torcida',name:'Arquibancada do Ninho',topic:'Ninho · Vista da pista street',view:{mode:'walk',x:527.236,z:-2123.984,yaw:159.405,pitch:-12,distance:1.72,fov:67}},
   {id:'bowl',name:'Bowl do Ninho',topic:'Parte rasa · 1,40 m',view:{mode:'walk',x:560.672,z:-2102.094,yaw:-160.595,pitch:-9,distance:1.72,fov:63}},
   {id:'fundobowl',name:'Fundo do bowl',topic:'Parte funda · 2,40 m',view:{mode:'walk',x:552.786,z:-2084.869,yaw:8.405,pitch:-4,distance:1.72,fov:65}},
+  {id:'rodoviaria',name:'Rodoviária',topic:'Terminal João Cândido Dias de Avelar',aliases:['terminal rodoviário','terminal de ônibus','joão cândido dias de avelar','rodoviária de lagoa santa'],view:{mode:'walk',x:-1027.954,z:-1461.479,yaw:-39.395,pitch:1,distance:1.72,fov:43}},
+  {id:'plataforma',name:'Ilha das palmeiras',topic:'Rodoviária · Baia da linha 6002',view:{mode:'walk',x:-1022.63,z:-1454.168,yaw:-28.395,pitch:3,distance:1.72,fov:42}},
+  {id:'guiche',name:'Guichê 08',topic:'Rodoviária · Bilhetagem',view:{mode:'walk',x:-1044.26,z:-1485.91,yaw:-105.395,pitch:-5,distance:1.72,fov:54}},
+  {id:'espera',name:'Salão de espera',topic:'Rodoviária · Bancos e cobertura metálica',view:{mode:'walk',x:-1047.841,z:-1491.054,yaw:34.605,pitch:2,distance:1.72,fov:62}},
+  {id:'cafe02',name:'Café da plataforma',topic:'Rodoviária · Loja 02',view:{mode:'walk',x:-1043.443,z:-1468.553,yaw:94.605,pitch:-3,distance:1.72,fov:63}},
+  {id:'porta6002',name:'Porta de embarque',topic:'Rodoviária · Linha 6002 Lapinha',view:{mode:'walk',x:-1036.193,z:-1464.084,yaw:29.605,pitch:-6,distance:1.72,fov:65}},
+  {id:'onibus',name:'Dentro do ônibus',topic:'Rodoviária · Corredor entre as poltronas',aliases:['ônibus 6002','linha 6002 lapinha','ônibus lagoa viva'],view:{mode:'walk',x:-1033.801,z:-1468.177,yaw:-8.395,pitch:-9,distance:1.72,fov:69}},
+  {id:'motorista',name:'Posto do motorista',topic:'Rodoviária · Volante e para-brisa',view:{mode:'walk',x:-1033.888,z:-1468.558,yaw:138.605,pitch:-31,distance:1.72,fov:70}},
+  {id:'terminalalto',name:'Pátio da rodoviária',topic:'Rua Aquiles de Lisboa · Vista aérea',view:{mode:'fly',x:-1027.415,z:-1433.993,yaw:-14.395,pitch:-47,distance:63,fov:50}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

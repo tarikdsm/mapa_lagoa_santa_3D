@@ -24,6 +24,7 @@ import { courts } from '../src/render/sites/areiao-courts.ts'
 import { plazaHeight, skatePoint } from '../src/render/sites/ninho.ts'
 import { entryPoint } from '../src/render/sites/ninho-entry.ts'
 import { sideEntry } from '../src/render/sites/ninho-yard.ts'
+import { stationPoint, platformHeight } from '../src/render/sites/terminal.ts'
 import { sand, synthetic, turf } from '../src/render/sites/football.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { exercisePoint } from '../src/render/sites/recanto.ts'
@@ -56,6 +57,56 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('rodoviária preserva o meio-fio e dá acesso ao café e às duas escadas do ônibus',()=>{
+  const path=[[8.96,-14.117],[11.676,-14.117],[11.676,-4.869],[8.9,-4.869]]
+    .map(([x,z])=>stationPoint(x,z))
+  route(path,.204)
+  route(path.slice().reverse(),.204)
+  route([[15.2,2.71],[9.1,2.71],[8.67,4.43],[3.223,4.43],[3.213,-6.13],
+    [2.42,-12.83],[5.512,-12.83]].map(([x,z])=>stationPoint(x,z)),.206)
+  const height=(s0:number,t0:number)=>{
+    const [x,,z]=stationPoint(s0,t0)
+    return s.floor(x,z)-platformHeight
+  }
+  assert.ok(Math.abs(height(13.72,2.683)+.2)<1e-5)
+  assert.ok(Math.abs(height(11.676,-12.713)-.704)<1e-5)
+  assert.ok(Math.abs(height(5.108,-12.898))<1e-5)
+  for(const [s0,t0] of [[.51,4.49],[6.299,-13.12],[11.09,-12.781],[12.442,-14.11],[12.89,-8.11]]){
+    const [x,,z]=stationPoint(s0,t0)
+    assert.equal(s.canStand(x,z),false)
+  }
+})
+
+test('ao fim da visita da rodoviária, seguir em frente leva de volta à plataforma',()=>{
+  const nav=new Observer(w)
+  nav.startRide('rodoviaria')
+  nav.seek(nav.length)
+  // The camera is eased across the steps. Test the actual tread separately.
+  const top=s.floor(nav.eye.x,nav.eye.z)
+  assert.ok(Math.abs(nav.altitude-1.72)<.01)
+  for(let i=0;i<60;i++)nav.update(1/60,{...neutral,forward:1})
+  const [x,,z]=stationPoint(7.913,-4.869)
+  assert.equal(nav.mode,'walk')
+  assert.ok(Math.hypot(x-nav.eye.x,z-nav.eye.z)<.02)
+  assert.ok(Math.abs(top-s.floor(nav.eye.x,nav.eye.z)-.352)<.001)
+  assert.ok(Math.abs(nav.altitude-1.72)<.005)
+})
+
+test('os seis eixos junto à rodoviária continuam sobre o asfalto',()=>{
+  for(const id of [680217782,756353697,281970545,181322385,886924587,181322380]){
+    const r=w.roads.find(r=>r.id===id)!
+    let count=0
+    for(let i=0;i<r.length;i+=.1){
+      const {x,z,dx,dz}=along(r.xy,r.distance,i)
+      if(Math.abs(x+1047)>54||Math.abs(z+1480)>54)continue
+      for(const v of id===680217782?[-1.64,0,1.64]:[0])
+        assert.equal(s.pavingAt(x-dz*v,z+dx*v),0,r.name+' · '+i)
+      count++
+    }
+    assert.ok(count>50)
+  }
+})
 
 test('pergolado, alameda, escada de madeira, travessia e descida pela praça literária',()=>{
   const routeToSlide=[picnicPoint(-6.739,3.554),picnicPoint(-5.372,-2.774),picnicPoint(-2.671,-2.491),

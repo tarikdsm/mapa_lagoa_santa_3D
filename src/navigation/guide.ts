@@ -140,6 +140,14 @@ export const guide:Record<string,Chapter>={
     access:'Pátio, arquibancadas e duas pistas a pé',
     source:'https://www.lagoasanta.mg.gov.br/licitacao/concorrencia/8271-2021-concorrencia-12'
   },
+  rodoviaria:{
+    name:'Rodoviária de Lagoa Santa',area:'Av. Prefeito João Daher · Centro',
+    stops:['rodoviaria','plataforma','espera','guiche','cafe02','porta6002','motorista','onibus','terminalalto'],
+    summary:'Siga pelas palmeiras e atravesse a faixa até o salão. Passe pelo guichê 08 e entre no café. O ônibus laranja fica do outro lado dos quiosques. Suba pela porta dianteira e siga pelo corredor até a porta de trás.',
+    description:'A planta municipal de 2010 orientou os cinco anexos e os bancos do Terminal João Cândido Dias de Avelar. A pintura do ônibus 6002 Lapinha e a cobertura seguem uma foto da Prefeitura. A cabine, as alturas e o uso atual das lojas são aproximações. O veículo fica parado.',
+    access:'Salão, café e duas portas do ônibus a pé',
+    source:'https://www.lagoasanta.mg.gov.br/licitacao/concorrencia/396-2010-concorrencia-003-2010'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

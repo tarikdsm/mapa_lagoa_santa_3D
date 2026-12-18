@@ -204,6 +204,18 @@ Os [projetos da concorrência 012/2021](https://www.lagoasanta.mg.gov.br/licitac
 
 A altitude da praça e sua diferença de nível para a pista street são estimativas. Para acomodar o bowl, o gerador rebaixa 17 amostras da grade de 8 m sob o concreto. A pista detalhada está nas malhas de cena e de colisão. As cotas do terreno isolado representam o apoio sob a pista. A cobertura segue a implantação visível na imagem aérea. As fachadas, a passagem pelo bloco de apoio, as escadas de acesso, os corrimãos, a posição dos refletores e a vegetação são aproximações para o passeio.
 
+## Terminal Rodoviário João Cândido Dias de Avelar
+
+[Passeio de 131 m e embarque](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=rodoviaria&hora=10.35) · [Vista aérea](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=terminalalto&hora=10.35) · [Cabine à noite](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=onibus&hora=19.5)
+
+O [cadastro municipal](https://www.lagoasanta.mg.gov.br/contatos/50-terminal-rodoviario) identifica o terminal na Avenida Prefeito João Daher. A [ortofoto municipal 7829/615](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_615_Rev_01/MapServer) orientou as seis quinas da cobertura, o retorno em torno da plataforma, as faixas, o recuo de estacionamento e os canteiros entre as pistas.
+
+O memorial descritivo nos anexos da [concorrência 003/2010](https://www.lagoasanta.mg.gov.br/licitacao/concorrencia/396-2010-concorrencia-003-2010) informa as áreas das nove lojas, entre 4,54 e 30,85 m², e descreve o marmorite claro com juntas a cada metro. A planta da página 3 orientou os cantos chanfrados dos cinco anexos, as seis fileiras duplas de bancos e o desnível de 20 cm entre a pista e a plataforma. As cotas do desenho usam uma referência local. A altura absoluta é estimada. O gerador ajusta 69 amostras da grade de 8 m em até 1 m para sustentar o piso da estação. A projeção do prédio genérico permanece na base cadastral.
+
+A [autorização municipal de 2026](https://www.lagoasanta.mg.gov.br/contratos/termos-diversos/12811-2026-termo-de-autorizacao-de-uso-002-2026) identifica a loja 08 como guichê de bilhetagem. A [foto da Prefeitura](https://www.lagoasanta.mg.gov.br/gabinete-prefeito-noticias/11550-prefeitura-de-lagoa-santa-reduz-valor-da-passagem-de-onibus) mostra o carro 1715 com o destino 6002 Lapinha, as treliças metálicas, os quiosques azuis e os abrigos com assentos de concreto. A geometria é autoral. Alturas, mobiliário, conteúdo e usos das demais lojas, cores e iluminação são aproximações. A disposição interna do ônibus e os degraus foram recriados para a caminhada. O veículo fica estacionado e o mapa não informa horários de viagem.
+
+O painel de orientação diante da porta traseira é uma criação para o jogo. Ele usa a geometria das lagoas e das vias principais da própria cena.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

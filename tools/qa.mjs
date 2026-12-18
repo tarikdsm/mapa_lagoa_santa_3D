@@ -259,7 +259,7 @@ try{
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
       ['floriano',360,800],['estadio',393,852],['areiao',375,812],['peteca',390,800],
-      ['ninho',390,868],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['ninho',390,868],['rodoviaria',360,800],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()

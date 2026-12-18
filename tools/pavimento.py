@@ -5,6 +5,8 @@ An identical barycentric lookup reconstructs the 3D coordinates at run time or i
 """
 from collections import Counter
 import gzip
+import json
+from pathlib import Path
 import struct
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -108,6 +110,47 @@ def floriano():
     return apron,foot
 
 
+def rodoviaria():
+    """João Cândido Dias de Avelar terminal, sheet 7829/615. Asphalt
+    under the central raised platform. The latter has its own walk mesh."""
+    def plan(coords):
+        return sh.Polygon([(-1047.43+.98928459*s-.146*t,
+                            -1480.57-.146*s-.98928459*t) for s,t in coords])
+
+    yard = plan([(-13.68,21.74), (-8.3,25.65), (6.8,35.98), (18.94,42.3),
+                 (12.84,50.33), (18.12,53.02), (24.46,44.95), (29.17,40.9),
+                 (31.51,36.21), (34.37,25.11), (37.4,10.53), (39.18,-6.5),
+                 (38.58,-13.75), (36.32,-19.26), (33.11,-22.93), (28.72,-26.23),
+                 (15.74,-33.5), (8.6,-37.01), (4.21,-39), (1.1,-39.84),
+                 (-5.43,-39.29), (-7.96,-34.58), (-3.71,-33.2), (-9.72,-21.31),
+                 (-11.29,-16.04), (-12.65,-3.08), (-13.44,9.11)])
+    west = plan([(-34.51,18.72), (-32.76,20.18), (11.5,45.86), (15.2,41.3),
+                 (-6.51,28.47), (-9.8,24.71), (-11.1,21.32), (-11.72,17.83),
+                 (-11.71,-16.34), (-10.93,-20.26), (-8.88,-24.54), (-4.2,-33.6),
+                 (-5.2,-33.48), (-24.94,-2.45), (-34.74,12.85), (-35.06,16.92)])
+    # Keep Rua Aquiles de Lisboa open up to the exit bend. Four perpendicular
+    # stalls are cut into the west pavement just south of the palms.
+    layby = plan([(-33.09,8.1), (-25.89,-3.57), (-16.17,-4.63), (-16.07,6.46),
+                  (-19.15,6.95), (-23.63,7.02), (-27.36,10.27), (-32.74,10.44)])
+    refuge = plan([(17,-23.08), (17.75,3.16), (18.02,5.21), (18.91,7.41),
+                   (20.71,9.61), (24.63,12.82), (26.26,10.56), (23.03,7.47),
+                   (21.51,5.22), (20.95,2.83), (20.97,-22.59), (20.43,-23.65),
+                   (19.6,-24.24), (18.14,-24.16), (17.47,-23.72)])
+    east = plan([(36.36,25.48), (42.05,22.92), (46.2,-15.74), (40.02,-21.58),
+                 (32.84,-23.18), (36.12,-17.39), (37.71,-11.47), (37.93,-4),
+                 (37.32,3.7), (35.86,11.72), (34.17,19.64)])
+    assert all(p.is_valid for p in [yard, west, refuge, east])
+    layout = json.loads(Path('src/world/terminal-plan.json').read_text(encoding='utf-8'))
+    x, z, r, d = layout['parking']
+    # Overlap the two polygons on the curb before union. A shared decimal
+    # edge may otherwise leave a sliver of asphalt at a passenger door.
+    deck = plan(layout['platform']).union(plan([(x-.04,z), (r,z), (r,d), (x-.04,d)]))
+    # The 7 cm curb lip hides the centimetre rounding at the road boundary.
+    assert yard.covers(deck)
+    return (yard.union(layby), sh.union_all([west.difference(layby), refuge, east], grid_size=.01),
+            deck.buffer(.016, join_style='mitre'))
+
+
 def build(roads, masks, lakes, olhos):
     path=sh.LineString(np.asarray(olhos).reshape(-1,2)/10).buffer(1.173,quad_segs=5)
     material, shapes = [3], [path]
@@ -129,7 +172,8 @@ def build(roads, masks, lakes, olhos):
         shapes.append(p)
     shapes,material=np.array(shapes),np.array(material)
     index=sh.STRtree(shapes)
-    apron,foot=floriano()
+    yard, border, deck=rodoviaria()
+    custom=[floriano(), (yard, border)]
     def sector(pair):
         ix,iz=pair
         x,z=ix*TILE-HW,iz*TILE-HD
@@ -149,11 +193,15 @@ def build(roads, masks, lakes, olhos):
                 # A small fillet on re-entrant corners, leaving the mapped centrelines intact.
                 geom=geom.buffer(.42,quad_segs=3).buffer(-.42,quad_segs=3)
             g=geom.simplify(.075)
-            if k in (0,1) and sh.intersects(box,foot):
+            for apron,foot in custom:
+                if k not in (0,1) or not (sh.intersects(box,foot) or sh.intersects(box,apron)):
+                    continue
                 if k==0:
                     g=sh.difference(sh.union(g,apron,grid_size=.01),foot,grid_size=.01)
                 else:
                     g=sh.union(g,foot,grid_size=.01)
+            if k in (0,1) and sh.intersects(box,deck):
+                g=sh.difference(g,deck,grid_size=.01)
             return g
         occupied=patch(7)
         buf=bytearray()

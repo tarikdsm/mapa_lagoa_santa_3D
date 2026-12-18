@@ -360,6 +360,21 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(abs(p.x+1047.43)<42.&&abs(p.y+1480.57)<42.){
+    vec2 st=mat2(.98928459,-.146,-.146,-.98928459)*(p+vec2(1047.43,1480.57));
+    vec2 hall=abs(st-vec2(2.5,-3.));
+    vec2 wing=abs(mat2(.866,-.5,.5,.866)*(st-vec2(11.6,21.3)));
+    vec2 bus=abs(st-vec2(11.676,-9.493));
+    float bay=(1.-smoothstep(7.,13.,hall.x))*(1.-smoothstep(16.,25.,hall.y));
+    float wait=(1.-smoothstep(11.,19.,wing.x))*(1.-smoothstep(6.,12.,wing.y));
+    float cabin=(1.-smoothstep(1.,1.9,bus.x))*(1.-smoothstep(5.7,6.9,bus.y));
+    float roof=1.-smoothstep(45.84,47.49,vPos.y);
+    float rows=.55+.125*cos(.979*hall.x)*cos(.693*st.y+1.845);
+    float wash=max(bay,wait)*rows*mix(1.,.18,uDay);
+    float led=cabin*(.461+.117*cos(2.938*bus.y))*mix(1.,.182,uDay);
+    outRgb+=roof*c*(wash*vec3(.991,.986,.966)+led*vec3(.903,.982,1.))*(.634+.366*max(n.y,0.));
+    if(m==9.)outRgb*=1.-.66*(1.-smoothstep(.73,1.73,bus.x))*(1.-smoothstep(4.9,6.37,bus.y));
+  }
   if(uDay<.995&&abs(p.x-534.)<45.&&abs(p.y+2097.)<45.){
     vec2 q=mat2(.781575977,-.623810061,-.623810061,-.781575977)*(p-vec2(534.065,-2097.006));
     float fall=(1.-smoothstep(31.,42.,length(q)))*(1.-smoothstep(39.,45.,vPos.y));
@@ -438,6 +453,7 @@ export function glassMaterial(){
     #include <logdepthbuf_pars_fragment>
     varying vec3 vPos, vNorm;
     varying vec2 vUv;
+    varying vec3 vColour;
     void main(){
       #include <logdepthbuf_fragment>
       vec3 n=normalize(vNorm);
@@ -448,7 +464,16 @@ export function glassMaterial(){
       float band=1.-smoothstep(.005,.041,abs(r.x-.29*r.y-.2*r.z-.122));
       float rim=1.-smoothstep(.0,.022,min(min(vUv.x,vUv.y),min(1.-vUv.x,1.-vUv.y)));
       vec3 color=mix(vec3(.55,.727,.735),vec3(.966,.965,.896),glint+.28*band);
-      gl_FragColor=vec4(color,min(.63,.051+.208*edge+.219*glint+band*.037+.276*rim));
+      // The darker panes on the coach reflect the street more strongly
+      // from outside. From the aisle, retain the view of the platform.
+      float tint=1.-smoothstep(.21,.34,vColour.r);
+      vec2 cam=abs(mat2(.98928459,-.146,-.146,-.98928459)*
+        (cameraPosition.xz+vec2(1047.43,1480.57))-vec2(11.676,-9.493));
+      float outer=smoothstep(1.05,1.58,cam.x)+smoothstep(5.55,6.09,cam.y);
+      vec3 blue=mix(vColour*.542,vec3(.618,.761,.833),smoothstep(-.31,.335,r.y));
+      color=mix(color,blue,tint*.84*(1.-glint));
+      float alpha=tint*(.086+.231*min(1.,outer));
+      gl_FragColor=vec4(color,min(.773,.051+alpha+.208*edge+.219*glint+band*.037+.276*rim));
     }
     `})
   material.forceSinglePass=true

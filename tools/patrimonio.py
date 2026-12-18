@@ -107,6 +107,27 @@ def ninho(y, x, z):
     y[base] = grade
 
 
+def rodoviaria(y, x, z):
+    # Municipal CP 003/2010. The station plan puts the platform on one
+    # datum, 20 cm above its bus lanes. The drawing uses a local benchmark.
+    # Fit that flat bay to the regional MDT, tapering out to the three streets.
+    dx, dz = x+1047.43, z+1480.57
+    s, t = .98928459*dx-.146*dz, -.146*dx-.98928459*dz
+    length = (s-10)*.866 + (t-20)*.5
+    width = -(s-10)*.5 + (t-20)*.866
+    main = np.maximum.reduce([(-s-12)/9, (s-20)/11, (-t-32)/10, (t-22)/9])
+    hall = np.maximum.reduce([(-length-17)/9, (length-25)/10, (-width-16)/8, (width-13)/8])
+    # Limit the fit at the junctions. Keep the main avenue at its original
+    # elevation even where the 8 m grid cell extends beyond the station.
+    edge = np.maximum.reduce([np.minimum(main, hall), (t-.568*s-32)/8,
+                             (-s-.635*t-24)/6, (s-36)/7])
+    near = edge < 1.
+    fade = np.clip(edge[near], 0, 1)
+    delta = (42.04-y[near])*(1-fade*fade*(3-2*fade))
+    print('Rodoviária · cotas de apoio', len(delta), np.round([delta.min(), delta.max()], 2))
+    y[near] += delta
+
+
 def praca_felipe(y, x, z):
     # Narrow park at a junction on the lakeshore. GEDTM smooths a local trough
     # through the paving. Keep its regional gradient but damp the crossfall on
