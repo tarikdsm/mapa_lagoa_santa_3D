@@ -78,6 +78,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Cabana da Praia · salão e varanda](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=cabana&hora=11.32) | 51 m | 40 s |
 | [Na Brasa Grill · da orla ao salão](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=nabrasa&hora=10.62) | 32 m | 28 s |
 | [Don Biondini · da rua ao mural](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=donbiondini&hora=18.6) | 31 m | 26 s |
+| [Mart Minas · das frutas aos caixas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=martminas&hora=11.4) | 132 m | 88 s |
 | [Posto Preferido · da pista à conveniência](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=preferido&hora=17.83) | 55 m | 39 s |
 | [Aviãozinho T-6 · volta pelo canteiro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=aviaozinho&hora=16.33) | 48 m | 44 s |
 | [Boeing 737 · escada e cabine](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=ppsma&hora=15.47) | 27 m | 28 s |
@@ -162,6 +163,10 @@ Abra a lupa e escolha **Comércio** para filtrar por nome, rua, ramo ou tipo de 
 
 As posições aproximadas servem para orientar a pesquisa. As fichas indicam o que já foi modelado e o que ainda precisa de conferência. Um endereço pode ter mudado de ocupante.
 
+### Avenida Prefeito João Daher
+
+- [Mart Minas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=martminas&hora=11.4) · entre pelo [toldo verde](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=entradamart&hora=11.4), atravesse o [hortifruti](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=hortifruti&hora=11.4) e o [atacado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=atacado&hora=11.4) até os [caixas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=caixasmart&hora=19.35). A divisão dos setores é uma estimativa.
+
 ### Avenida Acadêmico Nilo Figueiredo
 
 - [Posto Preferido](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=preferido&hora=17.83) · passe pela [primeira ilha](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=bombas&hora=10.55), veja a [faixa iluminada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=pistapref&hora=19.25) e entre na [conveniência](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=lojapref&hora=18.74).
@@ -183,7 +188,7 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 - [Avenida Álvaro José dos Santos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0b86749f-73d2-4ba6-b69b-3996543ea7fb&hora=19.6) · restaurante ilustrativo em uma ladeira, com toldo e iluminação noturna.
 - [Rua Conde Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0cf26ef3-39d2-4a64-a14d-253b10db8be8&hora=10.3) · fachada comercial sob as janelas do segundo piso.
 
-Há 22.715 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
+Há 22.714 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
 ## Carros nas ruas
 

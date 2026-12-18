@@ -392,6 +392,44 @@ void main(){
     c=mix(c,vec3(.952,.875,.756),check)*(.932+.144*noise(vUv*248.));
     gloss=.035;
   }
+  if(m==65.){
+    // Small labels share each solid bundle. Fade toward the colour of the
+    // whole pack beyond the aisle, where single labels are smaller than a pixel.
+    vec2 q=vUv*vec2(6.98,3.421);
+    vec2 uv=fract(q);
+    float variation=noise(floor(q)*7.31);
+    float design=hash(c.rg+c.b);
+    float wrap=1.-smoothstep(.217,.273,abs(uv.y-.561+(design-.5)*.32*(uv.x-.5)));
+    float logo=1.-smoothstep(.159,.241,length((uv-vec2(.53,.585))*vec2(.775,1.35)));
+    if(design<.335){
+      wrap=.87*(1.-smoothstep(.33,.39,abs(uv.x-.5)));
+      logo=1.-smoothstep(.104,.128,abs(uv.y-.613+.079*cos(uv.x*5.)));
+    }else if(design<.634){
+      wrap=1.-smoothstep(.16,.21,abs(uv.y-.672));
+      logo=1.-smoothstep(.06,.1,abs(uv.y-.651));
+    }
+    float near=(1.-smoothstep(.087,.51,length(fwidth(q))))*(1.-step(.83,abs(n.y)));
+    vec3 label=mix(vec3(.913,.855,.693),vec3(.611,.391,.071),step(.754,variation));
+    float tag=(1.-smoothstep(.278,.321,abs(uv.x-.5)))*(1.-smoothstep(.032,.046,abs(uv.y-.357)));
+    vec3 pack=mix(c,label,(.341+design*.579)*wrap*(1.-logo))*(1.-tag*.631);
+    pack*=.53+.52*pow(max(0.,sin(uv.x*3.14159)),.39);
+    pack*=.71+.302*smoothstep(.0,.147,uv.y)*(1.-smoothstep(.793,1.,uv.y));
+    pack*=1.-.57*max(lines(q.x,.019),lines(q.y,.036));
+    c=mix(c,pack,near);
+    gloss=.16;
+  }
+  if(m==66.){
+    float u=vUv.x*6.7;
+    float fade=1.-smoothstep(.17,.87,fwidth(u));
+    c*=1.-(.075+.05*sin(6.28318*u))*fade-.263*lines(u,.12)*fade;
+    c*=.97+.052*noise(vUv*vec2(6.7,.27));
+    gloss=.135;
+  }
+  if(m==67.){
+    vec2 q=vUv/.60;
+    c*=.974+.06*noise(floor(q)*2.141)-.138*max(lines(q.x,.006),lines(q.y,.006));
+    gloss=.21;
+  }
   if(m==62.){
     float tread=1.-smoothstep(.067,.078,abs(vUv.x));
     float cut=lines(vUv.x*31.,.078);
@@ -487,6 +525,37 @@ void main(){
     float yard=max(0.,1.-.159*distance(st,vec2(13.26,-14.56)));
     float light=(room*.569+tent*.483+door*.637+yard*.519)*(.856+.152*cos(st.x*1.779)*cos(st.y*1.526));
     outRgb+=c*light*mix(vec3(1.28,.923,.611),vec3(.271,.231,.186),uDay)*(1.-smoothstep(4.78,7.42,vPos.y));
+  }
+  if(abs(p.x+1115.)<63.&&abs(p.y+1424.)<65.){
+    vec2 st=mat2(.79473253,-.606959802,-.606959802,-.79473253)*(p+vec2(1126.45,1447.16));
+    float side=st.y> -8.?-30.:-41.54-.534*st.y;
+    float width=smoothstep(side-.47,side+.09,st.x)*(1.-smoothstep(24.23,24.7,st.x));
+    float hall=width*smoothstep(-69.4,-68.91,st.y)*(1.-smoothstep(-.52,2.63,st.y));
+    float ceiling=st.y> -10.76?51.39:58.20-abs(st.y+32.24)*.062;
+    hall*=smoothstep(47.16,47.55,vPos.y)*(1.-smoothstep(ceiling-.12,ceiling+.19,vPos.y));
+    vec2 lamps=mod(st-vec2(21.24,-11.548)+vec2(2.608,3.4485),vec2(5.216,6.897))-vec2(2.608,3.4485);
+    float flux=.576+.196*exp(-.194*dot(lamps,lamps));
+    float porch=exp(-.22*distance(st,vec2(-22.95,1.16)))*(1.-smoothstep(50.44,51.97,vPos.y));
+    outRgb+=c*(hall*flux+.408*porch)*mix(vec3(.946,.944,.889),vec3(.308,.327,.332),uDay);
+    // Contact shadows on the continuous tile floor, even in the shaded hall.
+    if(m==67.){
+      float i=clamp(floor((st.x+20.46)/5.223+.5),0.,7.);
+      float row=abs(st.x+20.46-5.223*i);
+      float front=i<2.?28.32:16.213;
+      float end=i<1.?35.16:(i<2.?44.06:(i<3.?52.734:(i<4.?60.525:62.936)));
+      float edge=max(st.y+front,-st.y-end);
+      if(i>=2.)edge=max(edge,2.184-abs(st.y+34.4455));
+      float gap=length(max(vec2(row-.76,edge),vec2(0.)));
+      vec2 till=vec2(12.492-3.374*clamp(floor((12.492-st.x)/3.374+.5),0.,7.),-7.493);
+      gap=min(gap,length(max(abs(st-till)-vec2(.482,1.825),vec2(0.))));
+      vec2 bin=vec2(-20.412+5.24*clamp(floor((st.x+20.412)/5.24+.5),-1.,1.),-17.473);
+      if(st.y< -20.04&&bin.x> -24.)bin.y=-22.605;
+      gap=min(gap,length(max(abs(st-bin)-vec2(.869,1.87),vec2(0.))));
+      outRgb*=.441+.559*(1.-exp(-gap*2.17));
+    }
+    float face=st.x< -25.?2.24:-.33;
+    float wash=exp(-.22*abs(57.-vPos.y)-1.56*abs(st.y-face))*smoothstep(51.91,53.,vPos.y);
+    outRgb+=c*wash*(1.-uDay)*(.262+.095*cos(st.x*1.54));
   }
   if(abs(p.x+1623.6)<24.&&abs(p.y+482.17)<48.){
     vec2 st=mat2(.98891243,-.14849984,-.14849984,-.98891243)*(p+vec2(1623.6,482.17));

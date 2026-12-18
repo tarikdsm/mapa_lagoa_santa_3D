@@ -23,6 +23,7 @@ import { arenaGrade, arenaPoint } from '../src/render/sites/tricolor.ts'
 import { cantinaPoint } from '../src/render/sites/don-biondini.ts'
 import { grillPoint } from '../src/render/sites/na-brasa.ts'
 import { preferidoPoint } from '../src/render/sites/preferido.ts'
+import { martPoint } from '../src/render/sites/mart.ts'
 import { cabanaPoint } from '../src/render/sites/cabana.ts'
 import { bharPoint } from '../src/render/sites/bhar.ts'
 import { beachPoint } from '../src/render/sites/areiao.ts'
@@ -69,6 +70,24 @@ function route(axis:V[],max=.4,level=''){
     }
   }
 }
+
+test('o Mart Minas tem as duas ligações com a calçada e um piso plano até os fundos',()=>{
+  const path=[[-22.9,10.18],[-22.9,-26.05],[-12.52,-26.05],[-12.52,-13.2],[-7.326,-13.2],
+    [-7.326,-34.21],[2.979,-34.21],[2.979,-65.17],[19.334,-65.17],[19.334,-12.23],
+    [-5.91,-12.23],[-5.91,-4.254],[-6.674,-2.64],[-6.674,10.206]].map(([s,t])=>martPoint(s,t))
+  route(path,.151)
+  route(path.reverse(),.151)
+  for(const [a,d] of [[-22.92,-6.55],[-7.33,-29.34],[2.881,-65.39],[19.053,-53.461]]){
+    const [x,,z]=martPoint(a,d)
+    assert.ok(Math.abs(s.floor(x,z)-47.55)<.001)
+  }
+  for(const [a,d] of [[-20.412,-17.47],[-6.92,-7.01],[-10,-48.12],[23.4,-27.9],
+    [-18.682,-.504],[-17.431,5.81],[12.574,5.89],[4.33,-69.16]]){
+    const [x,,z]=martPoint(a,d)
+    assert.ok(!s.canStand(x,z,.285),`Passagem indevida em ${a}, ${d}`)
+  }
+  route([martPoint(-28.1,9.941),martPoint(21.01,9.941)],.194)
+})
 
 test('o Posto Preferido abre as duas pistas e a entrada da conveniência',()=>{
   const p=preferidoPoint

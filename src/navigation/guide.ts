@@ -132,6 +132,14 @@ export const guide:Record<string,Chapter>={
     access:'Pátio, bombas e conveniência',
     source:'https://www.autoyas.com/BR/Lagoa-Santa/232377230457196/Meu-Posto-Preferido'
   },
+  martminas:{
+    name:'Mart Minas',area:'Av. Prefeito João Daher, 787',
+    stops:['martminas','entradamart','hortifruti','atacado','caixasmart'],
+    summary:'Entre sob o toldo da João Daher, passe pelas bancas de frutas e percorra as fileiras de prateleiras altas. Atravesse os caixas verdes para sair pela escada.',
+    description:'O Mart Minas assumiu o antigo Apoio em novembro de 2025. Uma foto de maio de 2026 mostra o conjunto dos caixas. A planta externa acompanha a ortofoto municipal. A posição dos setores, os acessos e a distribuição das cores da rede na fachada são aproximações.',
+    access:'Entrada, salão e caixas',
+    source:'https://www.martminas.com.br/loja/lagoa-santa/'
+  },
   meubhar:{
     name:'Meu Bhar Orla',area:'Av. Getúlio Vargas, 58',
     stops:['meubhar','letreirobhar','dequebhar','balcaobhar','mesasbhar'],

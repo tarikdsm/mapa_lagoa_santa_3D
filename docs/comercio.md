@@ -8,9 +8,9 @@ O [catálogo da cidade](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio
 
 | Informação na ficha | Total | Como interpretar |
 | --- | ---: | --- |
-| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 10 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
+| [Modelo 3D](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=1&filtro=3d) | 11 | A ficha abre na primeira vista do roteiro. Há detalhes interpretativos. |
 | No Mercadão | 15 | As referências compartilham a posição do complexo. A localização exata das bancas está em revisão. |
-| Endereço de referência | 13 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
+| Endereço de referência | 12 | Mercados e postos selecionados manualmente. A entrada precisa de conferência. |
 | Cadastro cruzado | 195 | Há um nome semelhante no CNEFE a até 36 m. A coordenada é arredondada a 5 m. O número só aparece se coincidir também com o endereço. |
 | Área aproximada | 507 | O ponto da fonte é arredondado a 25 m. Ele identifica uma região. O erro real pode ser maior. |
 
@@ -28,6 +28,14 @@ As buscas antigas por Apoio Mineiro e Carrefour Bairro levam às referências de
 As duas primeiras listas abrangem o município. O recorte 3D deixa de fora parte da Rua Pinto Alves, a Lapinha e o aeroporto de Confins. Os totais das fontes se sobrepõem. É possível pesquisar sistematicamente as fontes conhecidas, mas não determinar o universo de cadastros existentes na internet.
 
 ## Visitas reconstruídas
+
+### Mart Minas
+
+Abra a [ficha da Av. Prefeito João Daher, 787](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?comercio=martminas&hora=11.4) ou siga a [caminhada de 132,43 m](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=martminas&hora=11.4). A [página da unidade](https://www.martminas.com.br/loja/lagoa-santa/) e a [notícia da inauguração em 25 de novembro de 2025](https://pordentrodetudo.com.br/mart-minas-inaugura-unidade-em-lagoa-santa-e-abre-nova-loja-em-pedro-leopoldo-nesta-quinta-feira/) identificam a loja. A busca também aceita “Apoio Mineiro”.
+
+A [ortofoto da Prefeitura](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_615_Rev_01/MapServer) mostra o recuo com vagas oblíquas, o volume projetado sobre a entrada, a faixa elevada da cobertura e a parede diagonal junto à Rua Mauro Caiana. A [foto externa indicada como maio de 2025](https://www.google.com/maps/search/?api=1&query=Apoio%20Mineiro%20Av.%20Prefeito%20Jo%C3%A3o%20Daher%20787%20Lagoa%20Santa%20MG) ainda mostra o Apoio, com chapa vertical, marquise, refletores e toldo. A distribuição do branco, do vermelho e do verde no [modelo](../src/render/sites/mart.ts) interpreta a identidade visual atual da rede. Ainda falta uma imagem local datada da fachada depois da troca.
+
+Na [galeria da unidade atual](https://www.google.com/maps/search/?api=1&query=Mart+Minas+787+Jo%C3%A3o+Daher+Lagoa+Santa+MG), uma foto indicada como maio de 2026 mostra os caixas verdes, as divisórias transparentes, a faixa vermelha na vidraça, o forro baixo e as luminárias em linha. Os meses são os exibidos pela plataforma. A quantidade de caixas, a divisão dos setores, os corredores, as alturas, as docas e as embalagens são estimativas. O passeio representa um acesso virtual. Uma [notícia de dezembro de 2026](https://pordentrodetudo.com.br/carro-invade-entrada-de-pedestres-de-supermercado-em-lagoa-santa-e-acesso-fica-fechado/) registra uma interdição na entrada de pedestres. O mapa não acompanha essas condições em tempo real.
 
 ### Posto Preferido
 

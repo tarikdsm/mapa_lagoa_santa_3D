@@ -55,7 +55,7 @@ test('a busca geral conserva ruas, GPS e roteiros e evita nomes de lojas já sub
   const index=new Index(w)
   dir.merge(index.places)
   assert.equal(index.search('Carrefour')[0].business?.id,'supernossonilo')
-  assert.equal(index.search('Apoio Mineiro')[0].business?.id,'martminas')
+  assert.equal(index.search('Apoio Mineiro')[0].id,'martminas')
   assert.equal(index.search('Meu Bhar Orla')[0].id,'meubhar')
   assert.equal(index.search('Getúlio Vargas')[0].name,'Avenida Getúlio Vargas')
   assert.ok(index.search('Barão do Rio Branco').some(p=>p.topic==='Rua ou avenida'))

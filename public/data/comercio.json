@@ -506,7 +506,7 @@
     {"id":"47fc0da6","nome":"Marina Barros Estética Avançada","ramo":"spa","x":-1575,"z":75,"origem":"Overture · meta","nivel":"aproximado","endereco":"Av. Acdo. Nilo Figueiredo"},
     {"id":"380d8c28","nome":"Mario's Cabeleireiros","ramo":"salão","x":-525,"z":-1575,"origem":"Overture · meta","nivel":"aproximado","endereco":"R. Milton Campos"},
     {"id":"3c62c568","nome":"Maris Stella Sport Center","ramo":"academia","x":575,"z":375,"origem":"Overture · meta","nivel":"aproximado","endereco":"R. Conde Dolabela"},
-    {"id":"martminas","nome":"Mart Minas","ramo":"atacarejo","x":-1120,"z":-1435,"endereco":"Av. Prefeito João Daher, 787","nivel":"referência","origem":"Pesquisa local","link":"https://www.martminas.com.br/loja/lagoa-santa/","apelidos":["Apoio Mineiro","Supermercado Apoio Mineiro"]},
+    {"id":"martminas","nome":"Mart Minas","ramo":"atacarejo","x":-1145,"z":-1433,"endereco":"Av. Prefeito João Daher, 787","nivel":"modelo","origem":"Pesquisa local","link":"https://www.martminas.com.br/loja/lagoa-santa/","roteiro":"martminas","apelidos":["Apoio Mineiro","Supermercado Apoio Mineiro"]},
     {"id":"w1577311240","nome":"martins","ramo":"mercado","x":-2275,"z":-1400,"origem":"OpenStreetMap","nivel":"aproximado"},
     {"id":"894089b5","nome":"Martins Lanches","ramo":"lanchonete","x":-1700,"z":550,"origem":"Overture · meta","nivel":"aproximado","endereco":"Av. Acdo. Nilo Figueiredo"},
     {"id":"e9f5871b","nome":"Maskote Pets lagoa santa","ramo":"pet","x":-1650,"z":450,"origem":"Overture · meta","nivel":"aproximado","endereco":"Rua Acadêmico Nilo Figueiredo"},
