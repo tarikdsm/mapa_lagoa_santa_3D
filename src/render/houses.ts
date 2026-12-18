@@ -4,6 +4,7 @@ import { clamp, inside, random, type Ring } from '../world/geo.ts'
 import { Batch, Frame, Mat, tint, type V } from './batch.ts'
 import { roofMesh } from '../world/shell.ts'
 import { replaced } from '../world/landmark-ids.ts'
+import { storefront } from './storefront.ts'
 
 const stucco=[0xf0e1ca,0xe1ddcd,0xece5d8,0xdcd6c9,0xb2b09f,0xb7c9c2,0xe4b584,0xceb59e,0xe6d59f,0xa1b4be,0xece0d1,0xf5edde,0xd2b099,0xa2af94,0xd6cec6,0xeddfc9]
 const grays=[0xc3c3bd,0xe5e7e6,0xe2dbce,0xdbcfba,0xd1cdc1,0xbfbdb2,0xa3adb2,0x929292]
@@ -40,7 +41,8 @@ function sides(batch:Batch,b:Building,p:Ring,c:number,style:number){
       splits.sort((a,d)=>a-d)
     }
     const bays=Math.max(1,Math.round(L/(b.kind===1?2.9:b.kind===2?4.3:3.45)))
-    const material=L<2.05?Mat.Plaster:style
+    const material=L<2.05?Mat.Plaster:style===Mat.Shop&&b.front&&
+      (b.front.road<0||b.front.edge!==j/2)?Mat.Wall:style
     let last=-1
     for(const t of splits){
       if(t-last<.0001)continue
@@ -100,7 +102,7 @@ export function dress(batch:Batch,w:World,b:Building,close=false){
   if(replaced.has(b.uid))return
   if(b.source===3||b.name==='Takono'||b.uid===MATRIZ||b.uid===ROSARIO)return
   const rng=random(b.seed), style=paint[b.seed%paint.length], details=edges(b.xy)
-  const front=bestFace(w,b,details)
+  const front=b.front?2*b.front.edge:bestFace(w,b,details)
   const {min,planes,dx,dz}=profile(b)
   const chalk=stucco[(b.seed>>3)%16]
   for(const e of details){
@@ -116,48 +118,42 @@ export function dress(batch:Batch,w:World,b:Building,close=false){
       }
     }
     if(e.idx!==front || l<2.5 || h<2.25)continue
-    const offset=(rng()-.5)*l*.4
-    if(b.kind===2) {
-      const width=clamp(l*.86,2.1,14)
-      const ht=Math.min(h-.46,3.25)
-      if(!close){
-        f.panel(0,ht+.06,.085,width,.82,style,Mat.Sign,1,1,(b.seed%24),0)
-        f.box(0,ht-.46,.6,width,.095,1.22,style,Mat.Plain)
-        f.box(0,ht-.57,1.19,width,.19,.08,tint(style,.77))
-        f.box(0,ht-.68,1.16,width,.042,.12,0xe6dbbf)
-      }else{
-        for(const x of [-width*.5,width*.5]) f.box(x,ht*.46,.085,.22,ht+.25,.25,chalk)
-        f.box(0,.09,.31,width,.19,.68,0xb7b1a4,Mat.Paver)
-        f.panel(width*.31,1.6,.082,.62,.72,0x934137,Mat.Sign,1,1,(b.seed+1)%24,0)
-        f.box(-width*.39,ht+.46,.58,1.08,.14,.086,0x242a2d)
-      }
-    } else if(b.kind===1 || b.kind===6){
+    const limit=Math.min(l*.477,7.24),depth=(b.front?.depth??1.84)-.011
+    const shop=b.front?.activity||b.kind===2&&b.front?.road!==-1
+    if(shop)storefront(f,w,b,l,h,style,close)
+    if(b.kind===1 || b.kind===6){
       const n=Math.max(2,Math.round(b.height/3.18)), floor=b.height/n
-      const width=Math.min(8,l*.78)
+      const width=Math.min(8,l*.78),reach=Math.min(.95,depth-.06)
       for(let k=1;k<n;k++){
         const y=h-floor*k
-        if(y<1.7)continue
+        if(y<(shop?3.2:2.18)||reach<.23||y+1.04>h)continue
         if(!close){
-          f.box(0,y,.43,width,.16,1.03,0xe3dbc9,Mat.Plaster)
-          f.panel(0,y+.57,.95,width,.87,0x638184,Mat.Glass)
-          f.box(0,y+1,.93,width,.08,.1,0x3a4647)
+          f.box(0,y,reach*.5,width,.16,reach+.065,0xe3dbc9,Mat.Plaster)
+          f.panel(0,y+.57,reach,width,.98,0x638184,Mat.Glass)
+          f.box(0,y+1,reach,width,.08,.1,0x3a4647)
         }else{
-          for(let j=-width/2;j<=width/2;j+=1.3) f.box(j,y+.53,.92,.045,1,.05,0x3e494a)
+          const panes=Math.ceil(width/1.3)
+          for(let j=0;j<=panes;j++) f.box(width*(j/panes-.5),y+.53,reach-.018,.045,1,.05,0x3e494a)
         }
       }
-      if(!close)f.box(0,2.95,.87,width,.2,1.78,chalk)
-    } else {
-      const garage=l>6.5 && b.seed%3!==0
-      const dw=garage?Math.min(4.5,l*.52):1.22
+      if(!close&&!shop&&h>3.23){
+        const d=Math.min(1.78,depth)
+        f.box(0,2.85,d*.5,width,.2,d,chalk)
+        f.panel(0,1.17,.066,Math.min(2,width-.26),2.35,0x323838,Mat.Glass)
+      }
+    } else if(!shop){
+      const garage=l>6.5&&b.seed%3!==0&&b.front?.road!==-1
+      const dw=garage?Math.min(4.5,l*.52):1.22,d=Math.min(.63,depth)
+      const offset=(2*rng()-1)*Math.min(l*.2,limit-dw*.5-.239)
       if(!close){
-        f.panel(offset,1.03,.06,dw,2.33,garage?tint(grays[b.seed%8],.7):style,garage?Mat.Garage:Mat.Wood)
-        f.box(offset,2.26,.28,dw+.46,.16,.69,style)
-        if(b.seed%3===0)f.box(0,.22,.033,l,.45,.07,0x71685c,Mat.WallBase)
+        f.panel(offset,1.03,.079,dw,2.33,garage?tint(grays[b.seed%8],.7):style,garage?Mat.Garage:Mat.Wood)
+        f.box(offset,2.26,d*.5,dw+.46,.16,d,style)
+        if(b.seed%3===0)f.box(0,.22,.033,limit*2,.45,.07,0x71685c,Mat.WallBase)
       }else{
-        f.box(offset,.08,.25,dw+.22,.14,.55,0xb9ad9b,Mat.Paver)
+        f.box(offset,.021,d*.41,dw+.22,.244,d*.82,0xb9ad9b,Mat.Paver)
         for(const s of [-1,1])f.box(offset+s*(dw*.5+.07),1.08,.072,.14,2.3,.14,chalk)
-        f.box(offset+.3,1.08,.113,.04,.17,.055,0xd3c8ac)
-        if(l>4) f.box(-l*.46,h*.47,.063,.075,h,.085,0x6c7675)
+        f.box(offset+(garage?0:.41),garage?.44:1.08,.104,garage?.39:.041,garage?.045:.25,.065,0xd3c8ac)
+        if(l>4) f.box(-limit+.05,h*.47,.063,.075,h,.085,0x6c7675)
       }
     }
   }

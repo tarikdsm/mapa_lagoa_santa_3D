@@ -1,6 +1,7 @@
 import { Batch, Frame, Mat, type V } from './batch.ts'
 import { bench, bin, bus, cables, car, iron, lightPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
 import type { Road,World } from '../world/data.ts'
+import { hitsShop } from '../world/frontage.ts'
 import { fairPlan, getulio } from '../world/fair.ts'
 import { gardenLights } from './sites/biblia.ts'
 import { Spatial, along, closest, lengths, random, type XZ } from '../world/geo.ts'
@@ -139,7 +140,16 @@ export class StreetKit {
           at=along(r.xy,r.distance,s)
         }
         const side=orla&&((at.x+470)*-at.dz+(at.z+516)*at.dx)<0?-1:1
-        const pole=offset(at,side*(r.width*.5+(main?.58:.475)))
+        const cross=side*(r.width*.5+(main?.58:.475))
+        let pole=offset(at,cross)
+        if(this.atShop(pole)){
+          for(const adjust of [2.7,-2.7,5.4,-5.4,8.1,-8.1]){
+            if(s+adjust<1||s+adjust>r.length-1)continue
+            const candidate=along(r.xy,r.distance,s+adjust),p=offset(candidate,cross)
+            if(this.atShop(p)||!this.free(p,6,r))continue
+            pole=p;at=candidate;s+=adjust;break
+          }
+        }
         pole.dx*=side; pole.dz*=side
         if(Math.hypot(pole.x+1289.92,pole.z+1768.92)<4.2||!this.free(pole,6,r)){
           last=undefined;continue
@@ -164,9 +174,13 @@ export class StreetKit {
     this.promenade()
     this.nodes()
   }
+  private atShop(p:XZ) {
+    const {w}=this
+    return w.structures.near(p.x,p.z,2.08).some(b=>hitsShop(w,b,p.x,p.z,.248,true))
+  }
   private free(p:XZ,dist:number,skip?:Road) {
     const {w}=this
-    if(w.building(p.x,p.z)||w.lake(p.x,p.z))return false
+    if(w.building(p.x,p.z)||w.lake(p.x,p.z)||this.atShop(p))return false
     if(p.x< -2015&&p.x> -2467&&p.z>318&&p.z<950&&closest(p.x,p.z,w.olhos).distance<1.297)return false
     if(Math.hypot(p.x+250.41,p.z+1698.54)<5)return false
     if(p.x>325&&p.x<335&&Math.abs(p.z-140.5)<5.25)return false

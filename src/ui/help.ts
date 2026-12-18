@@ -25,7 +25,7 @@ export function controls(controller=false){
     ['Tela cheia e ocultar interface','F|H'],
     ['Fechar painel ou sair do passeio','Esc']
   ]
-  return heading('Como explorar')+`<p>Clique no cenário para ver o relevo, a inclinação da rua e a origem de uma construção. Na busca, digite um lugar ou um par de coordenadas, como −19.651771, −43.907768.</p>
+  return heading('Como explorar')+`<p>Clique no cenário para ver o relevo, a inclinação da rua e a origem de uma construção. Em edifícios com frente estimada para uma via, escolha <b>Ver fachada</b> para chegar a pé. Na busca, digite um lugar ou um par de coordenadas, como −19.651771, −43.907768.</p>
     <h3>Mouse e teclado</h3>`+
     actions.map(([t,k])=>`<div class="detail"><span>${t}</span><b>${k.length>12&&!k.includes('|')?k:k.split('|').map(x=>`<kbd>${x}</kbd>`).join('')}</b></div>`).join('')+`
     <h3>Celular e controle</h3>

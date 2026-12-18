@@ -61,6 +61,44 @@ def layer(name, kind, shapes, attrib, credit=BASE, geojson=False):
         assert pyogrio.read_info(destination)['features']==len(features)
 
 
+def frontage(roofs):
+    # Use the wall endpoints before orienting polygon rings for other formats.
+    # Road indices are local to the source city, OSM IDs can have many parts.
+    faces = load(DEST/'frentes.json')
+    if not faces:
+        return {}
+    by_id = {f['id']: f for f in faces}
+    assert len(by_id)==len(faces)
+    rows = [by_id.get(b[8],{}) for b in roofs]
+    segments = sh.linestrings([[f['a'],f['b']] for f in faces])
+    assert np.allclose(sh.length(segments),[f['width'] for f in faces],rtol=0,atol=1e-6)
+    credit = BASE+' · Associação espacial estimada com o CNEFE 2022. Atividade e acesso atuais não confirmados.'
+    def common(items):
+        return {
+            'frente_m':[round(f.get('width',np.nan),3) for f in items],
+            'azimute_frente_graus':[round(f.get('bearing',np.nan),3) for f in items],
+            'via_frente':[f.get('street','') for f in items],
+            'atividade_provavel_2022':[f.get('use','') for f in items],
+            'visitar_frente':[f.get('link','') for f in items],
+        }
+    def pose(field,offset=0,mul=1):
+        return [round(offset+mul*f.get('view',{}).get(field,np.nan),4) for f in faces]
+    layer('frentes','LineString',segments,{
+        'identificador':[f['id'] for f in faces],
+        'orientada_para':['rua' if f['road']>=0 else 'pátio' for f in faces],
+        'espaco_livre_m':[f['depth'] for f in faces],
+        'camera_E':pose('x',E), 'camera_N':pose('z',N,-1),'camera_H':pose('y',ZERO),
+        'azimute_camera':pose('bearing'),'inclinacao':pose('pitch'),'campo_vertical':pose('fov'),
+        **common(faces)
+    },credit=credit,geojson=True)
+    _,_,_,cols=pyogrio.raw.read(FILE,layer='frentes',
+        columns=['frente_m','azimute_frente_graus','atividade_provavel_2022'],read_geometry=False)
+    assert np.allclose(cols[0],sh.length(segments),atol=.00051,rtol=0)
+    assert np.all((cols[1]>=0)&(cols[1]<=360))
+    assert list(cols[2])==[f['use'] for f in faces]
+    return common(rows)
+
+
 def vectors():
     roofs = CITY['buildings']
     measurements = {}
@@ -70,6 +108,7 @@ def vectors():
             entries = list(csv.DictReader(file))
         assert [b[8] for b in roofs]==[r['identificador'] for r in entries]
         measurements = {k:[float(r[k]) for r in entries] for k in entries[0] if k!='identificador'}
+        measurements.update(frontage(roofs))
         views = load(DEST/'vistas.json')
         layer('vistas','Point',[sh.Point(p['focusXZ']) for p in views],{
             'id':[v['id'] for v in views], 'nome':[v['name'] for v in views],

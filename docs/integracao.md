@@ -74,6 +74,28 @@ Para voar sobre os marcos, use `survey.surface(x,z)`. Essa função consulta a m
 - `survey.levelAt(x,y,z)` procura um andar elevado caminhável a menos de 38 cm do ponto e devolve uma chave ou a cadeia vazia para o térreo. Passe a chave a `survey.floor(x,z,andar)` e `survey.canStand(x,z,.285,andar)`. Os pontos de troca de piso estão em `survey.access.lifts`. Use `nav.lift` e `nav.changeFloor()` quando o visitante estiver em uma dessas saídas.
 - O clique no navegador usa a interseção 3D. Em um marco, o GeoJSON exporta o ponto em longitude e latitude e guarda a cota estimada em `cota_modelo_m`, o vetor local em `xyz_local` e a inclinação da face em `inclinacao_face_graus`. A normal da face é orientada para o lado visível. Uma fachada vertical tem inclinação de 90°. Em superfícies horizontais o azimute da normal é indefinido. As alturas do modelo são separadas das coordenadas para evitar confusão com altitudes elipsoidais de GPS.
 
+## Fachadas e ruas
+
+`frontage(world, building)` retorna o ponto médio `x,z`, a tangente unitária `dx,dz`, largura, profundidade livre e azimute geográfico da normal exterior. A normal local é `(dz, -dx)`. A propriedade `edge` conta vértices a partir de zero no anel exterior original. `road` é o índice em `world.roads`. O valor −1 designa uma face para o pátio. Nos marcos específicos e arquivos sem a tabela opcional de frentes, o retorno pode ser `undefined`.
+
+```ts
+import { frontage, facadeView, activities } from 'lagoa-santa-3d'
+
+const b = city.world.buildings.find(b => b.uid === '00e03df9-09a8-41de-a005-dccf89c8b20e')
+if (b) {
+  const f = frontage(city.world, b)
+  const view = facadeView(nav.survey, b, nav.camera.aspect, city.streets.poles)
+  if (f?.activity) console.log(activities[f.activity], '· estimativa de 2022')
+  if (view) nav.go(view, false)
+}
+```
+
+`nav` é um `Observer` da mesma cidade. O último argumento é opcional e ajuda a afastar a câmera dos postes. A vista usa o modo de caminhada e só existe quando há via e posição livre. O navegador aceita [um identificador em `?fachada=`](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=00e03df9-09a8-41de-a005-dccf89c8b20e). As colisões de edificações incluem um volume simplificado à frente das vitrines. Os expositores e toldos ficam fora dessa caixa. O volume medido do prédio considera sua envoltória sem os acessórios.
+
+A camada `frentes` no GeoPackage usa segmentos em UTM 23S. `frentes.geojson` contém as mesmas linhas em longitude e latitude. A coluna `identificador` liga cada segmento a `edificacoes`. Os atributos incluem a orientação da face, a atividade provável em 2022 quando disponível e a URL de visita. As coordenadas `camera_E`, `camera_N` e `camera_H` são métricas. O azimute aponta para o norte geográfico a 0° e a inclinação positiva olha para cima. Em pátios a câmera fica em branco. `frentes.json` mantém os extremos e poses em coordenadas locais. O enquadramento de referência usa a proporção 1,6 e o visualizador recalcula a vista para a tela em uso.
+
+`world.terrain.range(building)` fornece as cotas locais mínima e máxima sob a planta, inclusive ao longo de cada diagonal do relevo. A coluna `solo_alto_m` guarda a cota máxima já acrescida da altitude de origem. A exportação completa usa o módulo de geometria com Node.js. Ao executar só a etapa Python, os cálculos de fundação e topo usam os vértices exteriores e os dados de câmera ficam ausentes.
+
 ## Cobertura do solo
 
 Ao clicar em terreno livre, o visualizador mostra a cobertura predominante estimada e salva os três pesos em `pesos_visuais` no GeoJSON. Em passarelas e edifícios, consulte a geometria e o nível de circulação para distinguir superfícies sobrepostas.

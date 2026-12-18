@@ -1,5 +1,6 @@
 import { BackSide, DoubleSide, ShaderMaterial } from 'three'
 import { interiors } from './interiors.ts'
+import { signRows, signStart } from './lettering.ts'
 import { atmosphere, heavens, shadowRead, type Lighting } from './light.ts'
 
 const vertex=`
@@ -234,16 +235,27 @@ void main(){
     c=mix(glass*.686+c*.235,vec3(.18,.198,.195),joint);
     gloss=.58;
     if(m==30.)glow+=(1.-uDay)*vec3(.44,.322,.18)*(1.-joint);
+  }else if(m==58.){
+    // Recessed displays. Boxes, rails and the backing use a common pane
+    // reflection; the metal frames and projecting handles stay outside it.
+    vec3 r=reflect(eye,n);
+    float az=atan(r.x,-r.z);
+    float skyline=.092+.093*noise(vec2(floor(az*6.),4.5));
+    vec3 reflection=mix(vec3(.186,.202,.201)*(.23+.77*uDay),sky(r),smoothstep(skyline-.022,skyline+.026,r.y));
+    float fres=pow(1.-min(1.,abs(dot(n,eye))),3.);
+    glow=reflection*(.143+.31*fres)+c*(.174+.49*(1.-uDay))*vec3(1.,.903,.745);
+    c*=.71;
+    gloss=.14;
   }else if(m==15.){
     glow=mix(vec3(1.,.742,.526),vec3(.14),uDay);
   }else if(m==17.){
     c=mix(c,tile(vUv*1.5,9.),.904);
   }else if(m==18.||m==31.){
     float id=floor(vUv.x+.00001);
-    vec2 at=vec2((mod(id,4.)+fract(vUv.x))*.25,1.-(floor(id/4.)+1.-vUv.y)*.05);
+    vec2 at=vec2((mod(id,4.)+fract(vUv.x))*.25,1.-(floor(id/4.)+1.-vUv.y)/${signRows}.);
     float letters=texture2D(uSign,at).a;
     c=mix(c,vec3(.998,.985,.934),letters);
-    glow=c*(1.-uDay)*(m==31.?.94:.45);
+    glow=c*(1.-uDay)*(m==31.?.94:.45)*(id>=${signStart}.?letters:1.);
   }else if(m==19.){
     c*=.64+.561*lum(tile(vUv/vec2(.77,3.),11.))-.41*lines(vUv.x*6.,.019);
   }else if(m==20.) {

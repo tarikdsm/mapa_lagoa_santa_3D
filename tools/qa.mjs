@@ -13,6 +13,8 @@ const browser=await chromium.launch({channel:'chrome',headless:true,args:[
   '--force_high_performance_gpu','--use-angle=d3d11','--enable-unsafe-swiftshader']})
 const problems=[]
 const mode=process.argv[2]||'all'
+const frontId='00e03df9-09a8-41de-a005-dccf89c8b20e'
+if(mode==='facade')url.searchParams.set('fachada',frontId)
 const action=(s)=>`[data-act="${s}"]:visible`
 try{
   const page=await browser.newPage({viewport:{width:1512,height:888},acceptDownloads:true})
@@ -138,7 +140,55 @@ try{
     }
     await click('home');await ready()
   }
-  if(mode==='ground'){
+  if(mode==='facade'){
+    for(const [width,height] of [[1512,888],[380,790]]){
+      await page.setViewportSize({width,height})
+      if(width<500){
+        await page.reload({waitUntil:'domcontentloaded'})
+        await page.waitForFunction(()=>document.body.dataset.ready,null,{timeout:55000})
+        await ready()
+        await delay(700)
+      }
+      const before=await coords()
+      assert.equal(before[0],'walk')
+      assert.equal(before[11],0)
+      await snap('rua-'+width)
+      await page.mouse.click(width/2,height/2)
+      await page.waitForFunction(()=>window.lsTest.panel==='inspect',null,{timeout:6000})
+      const text=await page.locator('.inspection').innerText()
+      assert.match(text,/Frente estimada/)
+      assert.match(text,/Indício em 2022 · IBGE/)
+      assert.match(text,/Nilo Figueiredo/)
+      const ref=new URL(await page.locator('.inspection a.link').getAttribute('href'))
+      const view=await page.evaluate(()=>{
+        const {city,inspector}=window.lsTest
+        const {x,z,yaw}=inspector.frontView
+        return {...city.world.coords.gps(x,z),bearing:city.world.coords.trueBearing(x,z,yaw),x,z}
+      })
+      assert.equal(ref.searchParams.get('viewpoint'),view.lat.toFixed(7)+','+view.lon.toFixed(7))
+      assert.equal(ref.searchParams.get('heading'),view.bearing.toFixed(2))
+      await snap('fachada-'+width)
+      const download=page.waitForEvent('download',{timeout:9000})
+      await click('point-file')
+      const feature=JSON.parse(await readFile(await (await download).path(),'utf8'))
+      assert.equal(feature.geometry.type,'Polygon')
+      assert.equal(feature.properties.id,frontId)
+      assert.ok(Math.abs(feature.properties.frente_m-7.26154)<.001)
+      assert.equal(feature.properties.atividade_provavel_2022,'Comércio')
+      await click('facade')
+      await ready()
+      const after=await coords()
+      assert.equal(after[0],'walk')
+      assert.ok(Math.hypot(after[2]-view.x,after[4]-view.z)<.002)
+      await page.keyboard.down('w')
+      await delay(420)
+      await page.keyboard.up('w')
+      const end=await coords()
+      assert.ok(Math.hypot(end[2]-view.x,end[4]-view.z)>.25)
+      assert.equal(end[11],0)
+      console.log('Fachada, consulta, GeoJSON, rua e caminhada',width,feature.properties.via_frente)
+    }
+  }else if(mode==='ground'){
     const go=async (x,z,yaw,pitch)=>{
       await page.evaluate(view=>window.lsTest.nav.go(view,false),{x,z,yaw,pitch,mode:'walk',distance:1.72})
       await ready()

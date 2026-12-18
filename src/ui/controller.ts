@@ -6,6 +6,7 @@ import { PhotoRoom } from '../render/panorama.ts'
 import { Input, editing } from '../navigation/input.ts'
 import { Observer } from '../navigation/observer.ts'
 import { loadLocation, shareLocation, site } from '../navigation/links.ts'
+import { facadeView } from '../world/frontage.ts'
 import { home, Index, roadPlace, type Place } from '../navigation/places.ts'
 import { itinerary, nearestStop, stopIndex } from '../navigation/itinerary.ts'
 import { Screening } from './screening.ts'
@@ -118,6 +119,12 @@ export class Explorer {
     const params=new URLSearchParams(location.search)
     const state=loadLocation(params,w)
     if(!state.fair)this.fair(false)
+    const uid=params.get('fachada')
+    if(uid&&!state.view&&!state.tour&&state.photo===undefined){
+      const b=w.buildings.find(b=>b.uid===uid)
+      state.view=b&&facadeView(nav.survey,b,innerWidth/innerHeight,city.streets.poles)
+      if(!state.view)this.note('Não há vista de rua para essa edificação.')
+    }
     if(state.view)nav.go(state.view,false)
     if(state.hour!==undefined)this.setHour(state.hour)
     if(state.satellite)city.setSatellite(true)
@@ -437,7 +444,7 @@ export class Explorer {
     if(this.panel==='map'&&['in','out'].includes(cmd)){this.atlas.change(cmd==='in'?1.55:1/1.55);return}
     const trip=this.visits
     if(['orbit','walk','fly','north','in','out','stand','satellite','layers','measure'].includes(cmd))trip.pause()
-    if(['home','tour','ride','stand','satellite'].includes(cmd))trip.end()
+    if(['home','tour','ride','stand','facade','satellite'].includes(cmd))trip.end()
     switch(cmd){
       case 'lift':{
         if(!this.panel&&nav.lift){
@@ -504,6 +511,13 @@ export class Explorer {
       case 'section-file':i.export(true);break
       case 'point-file':i.export(false);break
       case 'stand':this.close();nav.setMode('walk',i.target);break
+      case 'facade':
+        if(i.frontView){
+          this.close()
+          this.prepareVisit('')
+          nav.go(i.frontView,false)
+        }
+        break
       case 'around':
         if(i.target)this.visit(roadPlace(this.placeName(i.target),i.target,nav.bearing))
         break

@@ -3,6 +3,7 @@ export { loadWorld, World, styles, sources, origins, roadTypes, pavingLifts, tru
 export type { FileSource, Manifest, Quality, Building, Road, Lake, Panorama, Paving, Feature, Zone, Footprint } from './world/data.ts'
 export { Coordinates, Ground, Spatial, area, contains, inside, closest, along, lengths, rad } from './world/geo.ts'
 export { GroundCover, type GroundMix } from './world/cover.ts'
+export { activities, facadeView, frontage, type Activity, type Front } from './world/frontage.ts'
 export type { XZ, Bounds, Ring } from './world/geo.ts'
 export type { SiteHit } from './world/overhead.ts'
 export { Survey, grade, streetGrade, curvature, roofGrade, section, circuitProfile } from './world/survey.ts'

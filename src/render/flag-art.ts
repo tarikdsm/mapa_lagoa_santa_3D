@@ -1,5 +1,7 @@
+import { signHeight } from './lettering.ts'
+
 // The last seven rows of the lettering atlas are unused by the shop signs.
-export const clothRect={left:64,top:2120,width:1480,height:1036}
+export const clothRect={left:64,top:signHeight-1080,width:1480,height:1036}
 
 // Star centres relative to the celestial sphere in units of 1/210 module.
 // Five apparent sizes, as in Annex 2 of Lei 5.700. See docs/lugares.md.

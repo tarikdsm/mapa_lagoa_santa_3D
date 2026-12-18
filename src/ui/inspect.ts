@@ -1,7 +1,8 @@
 import { Raycaster, Vector2, Vector3, type PerspectiveCamera } from 'three'
 import { roadTypes, sources, origins, styles } from '../world/data.ts'
+import { activities, facadeView, frontage } from '../world/frontage.ts'
 import { guide } from '../navigation/guide.ts'
-import { rad, type XZ } from '../world/geo.ts'
+import { closest, inside, rad, type XZ } from '../world/geo.ts'
 import { section } from '../world/survey.ts'
 import type { Observer } from '../navigation/observer.ts'
 import type { LagoaSanta } from '../render/city.ts'
@@ -37,6 +38,7 @@ export class Inspector {
   private projection=new Vector3()
   private drawing=false
   target?:Selection
+  frontView:ReturnType<typeof facadeView>
   path:XZ[]=[]
   measure?:ReturnType<typeof section>
   constructor(readonly city:LagoaSanta,readonly nav:Observer,readonly guide:HTMLCanvasElement){}
@@ -48,12 +50,32 @@ export class Inspector {
     const hit=this.ray.intersectObjects(scene,false)[0]
     if(!hit)return
     const pos=hit.point,p:Selection={x:pos.x,z:pos.z,y:pos.y,site:hit.object.userData.site}
+    // A projecting sign or awning can be more than a metre from its wall.
+    // Keep triangle ownership when batching, even on an oblique pick.
+    const owners=hit.object.userData.owners as {end:number;id:number}[]|undefined
+    const triangle=hit.faceIndex
+    const owner=triangle!=null&&owners?.find(v=>triangle<v.end)
+    if(owner){
+      const b=this.city.world.buildings[owner.id-1]
+      if(!inside(p.x,p.z,b)){
+        const q=closest(p.x,p.z,b.xy,true)
+        for(const t of [0,.055,-.055]){
+          const x=q.x-q.dz*.024+q.dx*t,z=q.z+q.dx*.024+q.dz*t
+          if(inside(x,z,b)){p.x=x;p.z=z;break}
+        }
+      }
+    }
     if(hit.face){
       // Use the geometric normal of the actual triangle, not a smoothed
       // interpolated shading normal. Orient it towards the visible side.
       const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld)
       if(n.dot(this.ray.ray.direction)>0)n.negate()
       const horizontal=Math.hypot(n.x,n.z)
+      // A wall hit may fall just outside the double-precision footprint.
+      if(horizontal>.9&&hit.object.name.startsWith('Edificações')){
+        const x=pos.x-n.x*.022,z=pos.z-n.z*.022
+        if(this.city.world.building(x,z)){p.x=x;p.z=z}
+      }
       p.angle=Math.atan2(horizontal,Math.abs(n.y))/rad
       if(horizontal>1e-4)p.azimuth=this.city.world.coords.trueBearing(pos.x,pos.z,Math.atan2(n.x,-n.z)/rad)
     }
@@ -64,16 +86,24 @@ export class Inspector {
     this.target=p
     const {x,z}=p
     const {gps:g,structure:b,street,water,ground,floor,road,roof,paving,cover,shape,bend}=nav.survey.inspect(x,z)
-    const address=street?.road.name||''
     const w=this.city.world
     const landmark=p.site?guide[p.site]:undefined
+    const front=b&&!landmark?frontage(w,b):undefined
+    const address=front?.street?.name||street?.road.name||''
+    const view=this.frontView=b&&front?facadeView(nav.survey,b,nav.camera.aspect,this.city.streets.poles):undefined
+    const at=view?w.coords.gps(view.x,view.z):g
+    const heading=view?w.coords.trueBearing(view.x,view.z,view.yaw):w.coords.trueBearing(x,z,nav.bearing)
     const tag=landmark?'Visita · '+landmark.area:b?'Edificação':water?'Hidrografia':paving>=0?'Via pública':'Terreno'
     const title=b?.name || (b&&styles[b.kind])||water?.name||(water?'Lagoa':address)||'Ponto selecionado'
     const score=ground.slope>.01?' · '+cardinal(ground.downhill):''
     const surface=cover?(cover.vegetation>.55?'Vegetação':cover.earth>.55?'Terra exposta':
       cover.paving>.55?'Piso construído':'Mista'):undefined
     const feature=b&&roof&&shape?[
-      row('Uso provável',styles[b.kind]),row('Área da projeção',num(shape.footprint,0)+' m²'),
+      view?`<div class="row action">${button('facade','walk','Ver fachada','control')}</div>`:'',
+      row('Uso provável',styles[b.kind]),
+      front?.activity?row('Indício em 2022 · IBGE',activities[front.activity]):'',
+      front?row(front.street?'Frente estimada':'Face para o pátio',num(front.width)+' m · '+num(front.bearing,0)+'° '+cardinal(front.bearing)):'',
+      row('Área da projeção',num(shape.footprint,0)+' m²'),
       row('Retângulo envolvente',num(shape.length)+' × '+num(shape.width)+' m'),
       row('Área do telhado',num(shape.cover,0)+' m²'),
       row('Volume sobre o solo',num(shape.cubic,0)+' m³'),
@@ -116,7 +146,7 @@ export class Inspector {
       ${landmark?`<div class="row action">${button('stop-at:'+landmark.stops[0],'book','Visitar no roteiro','control')}</div>`:''}
       <div class="row action">${button('stand','walk','A pé aqui','control')}${button('around','orbit','Orbitar')}</div>
       <div class="row action">${button('start-line','ruler','Medir daqui')}${button('point-file','download','GeoJSON')}</div>
-      <a target="_blank" rel="noopener" class="link" href="${streetUrl(g.lat,g.lon,w.coords.trueBearing(x,z,nav.bearing))}">Abrir no Street View ${icon('external',14)}</a></div>`
+      <a target="_blank" rel="noopener" class="link" href="${streetUrl(at.lat,at.lon,heading,view?.pitch)}">${view?'Comparar no Street View':'Abrir no Street View'} ${icon('external',14)}</a></div>`
   }
   report(){
     this.measure=section(this.city.world,this.path)
@@ -198,7 +228,11 @@ export class Inspector {
         coords.push(coords[0])
         return coords
       })}:{type:'Point',coordinates:gps(p)}
-      const props={nome:a?.name||info.street?.road.name,utm23s:[p.x+w.meta.origin[0],w.meta.origin[1]-p.z],
+      const face=b&&frontage(w,b)
+      const props={nome:a?.name||face?.street?.name||info.street?.road.name,utm23s:[p.x+w.meta.origin[0],w.meta.origin[1]-p.z],
+        frente_m:face?.width,azimute_frente_graus:face?.bearing,via_frente:face?.street?.name,
+        atividade_provavel_2022:face?.activity&&activities[face.activity],
+        fonte_atividade:face?.activity&&'IBGE CNEFE 2022 · associação espacial estimada',
         superficie_m:info.floor,declive_percentual:info.water?0:info.ground.slope,id:b?.uid??info.water?.id,
         altura_m:b?.height,origem_altura:b&&origins[b.origin],origem:b?sources[b.source]:info.water?'OpenStreetMap':'GEDTM30',
         area_m2:info.shape?.footprint,telhado_m2:info.shape?.cover,volume_modelo_m3:info.shape?.cubic,

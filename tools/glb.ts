@@ -2,6 +2,7 @@
  * Uses core glTF without mandatory compression, instancing or custom shaders. */
 import { openSync, writeSync, closeSync } from 'node:fs'
 import { Mat, type MeshData } from '../src/render/batch.ts'
+import { signRows } from '../src/render/lettering.ts'
 import type { Images } from './glb-textures.ts'
 import type { World } from '../src/world/data.ts'
 import { walkCamera, type Track } from './tracks.ts'
@@ -27,6 +28,7 @@ const specs:Record<number,Spec>={
   [Mat.Gravel]:{name:'Cascalho',rough:.94},
   [Mat.Flag]:{name:'Bandeira nacional',image:'signs',rough:.87},
   [Mat.Petal]:{name:'Folhas ornamentais'},
+  [Mat.Display]:{name:'Mostruário de vitrine',metal:.05,rough:.26},
   [Mat.Cycle]:{name:'Ciclovia',image:'asphalt_02',repeat:[3,3],gain:1.12},
   [Mat.Stripe]:{name:'Sinalização horizontal'},
   [Mat.MirrorGlass]:{name:'Pele de vidro',rough:.128,metal:.46,gain:1.168},
@@ -181,7 +183,7 @@ export class GLB {
           if(needColor)colors.push(linear(c[i*4]*gain),linear(c[i*4+1]*gain),linear(c[i*4+2]*gain),255)
           if(tex){
             const u=uv[2*i],v=uv[2*i+1]
-            if(signs)coords.push(((sign%4)+.013+(u-sign)*.974)/4,(Math.floor(sign/4)+.987-v*.974)*.05)
+            if(signs)coords.push(((sign%4)+.013+(u-sign)*.974)/4,(Math.floor(sign/4)+.987-v*.974)/signRows)
             else coords.push(u/su,1-v/sv)
           }
           normals.push(0,0,0)

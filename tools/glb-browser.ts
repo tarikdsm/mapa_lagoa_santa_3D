@@ -1,4 +1,5 @@
 import { lettering } from '../src/render/assets.ts'
+import { signHeight, signRows, signStart, symbols, fascia } from '../src/render/lettering.ts'
 import { exhibits } from '../src/render/exhibits.ts'
 import { random } from '../src/world/geo.ts'
 
@@ -113,9 +114,10 @@ export async function bake() {
   }
   images.exhibit=exhibits().image.toDataURL('image/png')
   const letters=lettering().image
-  canvas.width=2048;canvas.height=3200
+  canvas.width=2048;canvas.height=signHeight
   const colors=['#a13b32','#51756c','#367361','#265389','#bb452c','#32598c','#285377','#3a6a52']
-  for(let i=0;i<80;i++)rect(512*(i%4),160*Math.floor(i/4),512,160,
+  for(let i=0;i<signRows*4;i++)rect(512*(i%4),160*Math.floor(i/4),512,160,
+    symbols[i-signStart]?'#'+fascia[symbols[i-signStart]][2].toString(16).padStart(6,'0'):
     i===24?'#284574':i===25?'#b13528':i===26?'#2b7255':i===27?'#b14325':i===32?'#b53722':colors[i%8])
   c.drawImage(letters,0,0)
   images.signs=canvas.toDataURL('image/jpeg',.95)

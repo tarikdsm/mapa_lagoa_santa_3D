@@ -38,7 +38,10 @@ export function profile(b:Building):Profile {
   const sloped=b.source!==3 && b.kind!==1 && b.kind!==6 &&
     (clay||b.kind===3||(b.kind===0 && b.seed%7<=2))
   const half=Math.min(d-c,b0-a)*.5
-  const rise=b.uid===ROSARIO?1.68:sloped?Math.min(half*(clay?.315:.17),Math.max(.12,b.height-2.5),clay?2.25:2.7):0
+  // The ridge is the reference top. A guessed pitch may be too steep on
+  // the uphill wall. Lower the pitch before it cuts through the terrain.
+  const available=b.highGround===undefined?Infinity:Math.max(0,b.top-b.highGround-2.26)
+  const rise=b.uid===ROSARIO?1.68:sloped?Math.min(available,half*(clay?.315:.17),Math.max(.12,b.height-2.5),clay?2.25:2.7):0
   const min=b.top-rise
   if (rise>.065 && half>.6) {
     const pitch=rise/Math.max(.2,(d-c)*.5)

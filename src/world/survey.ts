@@ -5,6 +5,7 @@ import { profile, roofAt, MATRIZ, iconicTop } from './roofs.ts'
 import { measureBuilding } from './metrics.ts'
 import { sites } from '../render/sites/index.ts'
 import { accessible, replaced } from './landmark-ids.ts'
+import { hitsShop } from './frontage.ts'
 import { below, landmarkIndex } from './overhead.ts'
 
 const mod360=(a:number)=>(a%360+360)%360
@@ -161,8 +162,9 @@ export class Survey {
     }
     const building=w.building(x,z)
     if(building&&!accessible.has(building.uid))return false
-    for(const b of w.structures.near(x,z,r)){
+    for(const b of w.structures.near(x,z,r+.57)){
       if(accessible.has(b.uid))continue
+      if(hitsShop(w,b,x,z,r))return false
       if(x<b.minX-r || x>b.maxX+r || z<b.minZ-r || z>b.maxZ+r)continue
       if(closest(x,z,b.xy,true).distance<r || b.holes.some(p=>closest(x,z,p,true).distance<r))return false
     }

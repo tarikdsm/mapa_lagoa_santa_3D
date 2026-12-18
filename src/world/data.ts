@@ -3,6 +3,7 @@ import { iconicTop, MATRIZ, roofAt } from './roofs.ts'
 import { planted, plannedGarden } from './landmark-ids.ts'
 import { trailCanopy } from './olhos.ts'
 import { GroundCover } from './cover.ts'
+import type { Front, PackedFront } from './frontage.ts'
 
 /** Ground footprint of the solid part of each model at walking height.
  * The diameter is a model parameter. CHMv2 only measures canopy height. */
@@ -25,6 +26,7 @@ export interface Footprint extends Bounds { xy:Ring; holes:Ring[] }
 export interface Building extends Footprint {
   id:number; uid:string; kind:number; roof:number; seed:number; name:string; origin:number; source:number
   x:number; z:number; height:number; base:number; top:number; size:number
+  front?:Front; highGround?:number
 }
 export interface Lake extends Footprint { level:number; name:string; id:string; area:number }
 export interface Road extends Bounds {
@@ -39,6 +41,7 @@ export type Packed = {
   circuit:Ring
   olhos?:Ring
   buildings:[Ring,number,number,number,number,number,number,string,string,Ring[]][]
+  fronts?:PackedFront[]
   lakes:Omit<Lake,keyof Bounds>[]
   roads:[number,number,number,number,number,number,Ring][]
   names:string[]; districts:[string,number,number][]; points:[string,number,number,string][]
@@ -109,14 +112,13 @@ export class World {
     })
     this.buildings=raw.buildings.map(([p,h,kind,roof,origin,source,seed,name,uid,holes],index)=>{
       const xy=unpack(p),bb=extent(xy),x=(bb.minX+bb.maxX)*.5,z=(bb.minZ+bb.maxZ)*.5
-      let low=Infinity,high=-Infinity
-      for(let i=0;i<xy.length;i+=2){
-        const v=this.terrain.y(xy[i],xy[i+1])
-        low=Math.min(low,v);high=Math.max(high,v)
-      }
+      const rings=cleanRings(holes)
+      const {low,high}=this.terrain.range({xy,holes:rings,...bb})
       const height=h/10, top=Math.max(this.terrain.y(x,z)+height,high+2.18)
-      const building:Building={xy,holes:cleanRings(holes),height,id:index+1,kind,roof,origin,source,seed,name,
-        uid,x,z,base:low-.7,top,size:Math.abs(area(xy)),...bb}
+      const building:Building={xy,holes:rings,height,id:index+1,kind,roof,origin,source,seed,name,
+        uid,x,z,base:low-.7,highGround:high,top,size:Math.abs(area(xy)),...bb}
+      const front=raw.fronts?.[index]
+      if(front)building.front={edge:front[0],road:front[1],depth:front[2]/100,activity:front[3]}
       this.structures.add(building,bb)
       return building
     })

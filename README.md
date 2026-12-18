@@ -144,6 +144,16 @@ Clique nas construções especiais para ler a descrição e ver a referência. C
 
 Clique em qualquer parte de um marco para consultar a cota, a altura sobre o solo ou sobre a água e o ângulo da face selecionada. Em **GeoJSON** você salva esse ponto 3D com as medidas do modelo. Use **A pé aqui** em um piso livre para explorar o andar clicado. A tecla **G** mede o perfil do terreno.
 
+## Fachadas e ruas
+
+Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A câmera vai para a rua à altura dos olhos. Caminhe com **WASD** ou use os controles de toque. Em **Comparar no Street View**, o visualizador abre o Google Maps com posição e direção sugeridas. A cobertura de panoramas varia conforme a rua.
+
+- [Rua Acadêmico Nilo Figueiredo](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=00e03df9-09a8-41de-a005-dccf89c8b20e&hora=11) · vitrine, prateleiras, portas e pavimento superior.
+- [Avenida Álvaro José dos Santos](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0b86749f-73d2-4ba6-b69b-3996543ea7fb&hora=19.6) · restaurante ilustrativo em uma ladeira, com toldo e iluminação noturna.
+- [Rua Conde Dolabela Portela](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?fachada=0cf26ef3-39d2-4a64-a14d-253b10db8be8&hora=10.3) · fachada comercial sob as janelas do segundo piso.
+
+Há 22.730 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
+
 ## Solo e vegetação
 
 [Caminhar sob as árvores perto do Ninho](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.62377204&lon=-43.88338063&rumo=-31&inclinacao=-5&hora=15.46) · [Ver o terreno avermelhado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.62392719&lon=-43.88508648&rumo=143&inclinacao=-12&hora=13.21)

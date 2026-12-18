@@ -260,9 +260,17 @@ export class LagoaSanta {
       const geo=this.compile(b,'Guias')
       if(geo)meshes.push(geo)
     }else{
-      for(const e of w.structures.near(x+span*.5,z+span*.5,span*.5))if(inside(e))dress(b,w,e,tier===2)
+      const owners:{end:number;id:number}[]=[]
+      for(const e of w.structures.near(x+span*.5,z+span*.5,span*.5))if(inside(e)){
+        const start=b.indices.length
+        dress(b,w,e,tier===2)
+        if(b.indices.length!==start)owners.push({end:b.indices.length/3,id:e.id})
+      }
       const geo=this.compile(b,'Acabamento')
-      if(geo)meshes.push(geo)
+      if(geo){
+        geo.userData.owners=owners
+        meshes.push(geo)
+      }
       if(tier===1){
         const roads=new Batch()
         for(const p of this.streets.items.near(x+span*.5,z+span*.5,span*.5))if(inside(p))p.draw(roads)

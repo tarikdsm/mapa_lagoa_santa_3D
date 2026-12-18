@@ -84,7 +84,7 @@ function exportSector(t:Sector,n:number){
   add('Vegetação',b,TREE)
   if(kit){
     b=new Batch()
-    for(const building of buildings)if(nearLandmark(building)){
+    for(const building of buildings)if(building.front?.activity||nearLandmark(building)){
       dress(b,w,building,false);dress(b,w,building,true)
     }
     add('Fachadas próximas',b)

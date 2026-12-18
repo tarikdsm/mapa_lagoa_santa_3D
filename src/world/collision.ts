@@ -5,6 +5,8 @@ import { house } from '../render/houses.ts'
 import { terrain, pavement, water } from '../render/surface.ts'
 import { extent } from './geo.ts'
 import { sites } from '../render/sites/index.ts'
+import { frontage, shopPlan } from './frontage.ts'
+import { profile } from './roofs.ts'
 
 export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'water'
 export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
@@ -47,6 +49,19 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
   if(options.buildings!==false){
     for(const building of t.buildings){
       house(b,building)
+      if(building.front?.activity||building.kind===2){
+        const f=frontage(w,building)
+        if(f){
+          const y=w.terrain.y(f.x,f.z)
+          const plan=shopPlan(building,f.width,profile(building).min-y)
+          if(plan){
+            // One solid casing up to the lintel. Keep overhead canopies and
+            // recessed merchandise out of the pedestrian collision volume.
+            const d=plan.reveal+.073,h=y+plan.top-building.base
+            b.box(f.x+d*.5*f.dz,building.base+h*.5,f.z-d*.5*f.dx,plan.width,h,d,0,Mat.Plain,f.dx,f.dz)
+          }
+        }
+      }
       end('building',building.uid)
     }
   }

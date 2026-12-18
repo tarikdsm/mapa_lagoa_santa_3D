@@ -160,4 +160,35 @@ export class Ground {
     return this.unit*(d[k]*(1-Math.max(u,v)) + d[k+this.cols+1]*Math.min(u,v)
       + (u>v? d[k+1]*(u-v) : d[k+this.cols]*(v-u)))
   }
+
+  /** Extrema over a footprint on the actual triangular terrain. Each clipped
+   * triangle is affine, so only polygon corners, grid nodes and intersections
+   * with the vertical, horizontal and NW–SE mesh edges need sampling. */
+  range(p:Bounds&{xy:Ring,holes:Ring[]}){
+    let low=Infinity,high=-Infinity
+    const sample=(x:number,z:number)=>{
+      const h=this.y(x,z)
+      low=Math.min(low,h);high=Math.max(high,h)
+    }
+    const step=this.step,left=-this.width*.5,top=-this.depth*.5
+    const crossings=(x:number,z:number,dx:number,dz:number,start:number,delta:number)=>{
+      if(Math.abs(delta)<1e-10)return
+      const lo=Math.min(start,start+delta),hi=Math.max(start,start+delta)
+      for(let v=step*(Math.floor(lo/step)+1);v<hi;v+=step){
+        const t=(v-start)/delta
+        sample(x+dx*t,z+dz*t)
+      }
+    }
+    for(const a of [p.xy,...p.holes])for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){
+      const x=a[j],z=a[j+1],dx=a[i]-x,dz=a[i+1]-z
+      sample(x,z)
+      crossings(x,z,dx,dz,x-left,dx)
+      crossings(x,z,dx,dz,z-top,dz)
+      crossings(x,z,dx,dz,x-left-z+top,dx-dz)
+    }
+    const startX=left+step*Math.ceil((p.minX-left)/step)
+    for(let z=top+step*Math.ceil((p.minZ-top)/step);z<=p.maxZ;z+=step)
+      for(let x=startX;x<=p.maxX;x+=step)if(inside(x,z,p))sample(x,z)
+    return {low,high}
+  }
 }

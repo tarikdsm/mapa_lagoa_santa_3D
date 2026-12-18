@@ -2,6 +2,7 @@ import { CanvasTexture, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter
 import type { FileSource } from '../world/data.ts'
 import { exhibits } from './exhibits.ts'
 import { nationalFlag } from './flag-art.ts'
+import { fascia, symbols, signHeight, signStart } from './lettering.ts'
 import { crownParts, Crowns } from './crowns.ts'
 
 declare global {
@@ -73,12 +74,13 @@ const shops=[
 
 export function lettering(limit=Infinity){
   const canvas=document.createElement('canvas')
-  canvas.width=2048; canvas.height=3200
+  canvas.width=2048; canvas.height=signHeight
   const c=canvas.getContext('2d')!
   c.fillStyle='#ffffff'
   c.textAlign='center';c.textBaseline='middle'
-  for(let i=0;i<shops.length;i++){
-    const [title,line]=shops[i]
+  if(shops.length!==signStart)throw Error('Confira o deslocamento das placas')
+  for(let i=0;i<shops.length+symbols.length;i++){
+    const [title,line]=i<shops.length?shops[i]:fascia[symbols[i-signStart]]
     const x=256+i%4*512,y=Math.floor(i/4)*160
     c.font='900 '+(line?77:100)+'px Arial, sans-serif'
     c.fillText(title,x,y+(line?60:84),464)

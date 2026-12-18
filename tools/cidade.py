@@ -17,6 +17,7 @@ from terreno import relief, textures, trees, HORIZON, FARSTEP
 from cobertura import surface_cover
 from vias import collect, road_line, PATH
 from lacunas import INFERRED, separate, recover, hotel_uses, overlaps
+from frentes import estimate as frontages
 
 DATASETS = ['OpenStreetMap', 'Google Open Buildings', 'Microsoft ML Buildings', 'complemento local estimado', INFERRED]
 HEIGHTS = ['pavimentos/altura informados', 'Open Buildings Temporal', 'estimativa procedural']
@@ -178,6 +179,9 @@ def build():
                  for p, title, uid, y in shores]
     length = [road_line(r).length for r in features['roads']]
     mapped=[(n,r) for n,r in zip(length,features['roads']) if r[0]>0]
+    fronts = frontages(buildings, features, lakes_out)
+    flags['frentes com via'] = sum(r[1]>=0 for r in fronts)
+    flags['frentes com ramo estimado'] = sum(len(r)==4 for r in fronts)
     metric = dict(roads=len(length), km=round(sum(length)/1000,2),
                   osmSections=len(mapped), osmKm=round(sum(n for n,_ in mapped)/1000,2),
                   drivableKm=round(sum(n for n,r in zip(length,features['roads']) if r[1]<PATH)/1000,2),
@@ -188,7 +192,7 @@ def build():
     meta = dict(format=1, name="Lagoa Santa • MG", epsg=32723, origin=[E,N,ZERO], limits=LONLAT,
                 width=W, depth=D, step=STEP, horizon=HORIZON, farStep=FARSTEP, coverStep=4, stats=metric)
     save(OUT/'manifesto.json', meta)
-    world = {**features,'buildings':buildings,'lakes':lakes_out}
+    world = {**features,'buildings':buildings,'lakes':lakes_out,'fronts':fronts}
     surface_cover(world, s, rgb)
     payload = json.dumps(world, separators=(',',':'), ensure_ascii=False, allow_nan=False).encode()
     (OUT/'cidade.json.gz').write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))

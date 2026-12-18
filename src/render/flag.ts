@@ -1,6 +1,7 @@
 import type { BufferAttribute, BufferGeometry } from 'three'
 import { type Batch, Mat, type V } from './batch.ts'
 import { clothRect } from './flag-art.ts'
+import { signHeight } from './lettering.ts'
 
 const columns=42,rows=30,stride=columns+1,side=stride*(rows+1)
 const width=7.70,height=5.40,step=width/columns,wind=-.415
@@ -39,7 +40,7 @@ export function flag(b:Batch,hoist:V){
   for(let back=0;back<2;back++)for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
     const k=3*(back*side+stride*j+i)
     const u=(rect.left+rect.width*(back?1-i/columns:i/columns))/2048
-    const v=1-(rect.top+rect.height*j/rows)/3200
+    const v=1-(rect.top+rect.height*j/rows)/signHeight
     const d=b.point(p[k],p[k+1],p[k+2],0xffffff,Mat.Flag,u,v)
     if(!i||!j)continue
     const a=d-stride-1,c=d-1,r=d-stride
