@@ -56,6 +56,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 | [Praça Dr. Lund · da rua ao anfiteatro](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=lund&hora=15.3) | 68 m | 41 s |
 | [Cemitério de Lund · pelo jardim](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=tumulo&hora=13.9) | 41 m | 35 s |
 | [Praça Floriano Peixoto · da faixa ao CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=floriano&hora=10.25) | 127 m | 82 s |
+| [Campo do Lagoa · da Rua João Pinheiro à arquibancada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=estadio&hora=10.3) | 223 m | 125 s |
 | [CAALE · as duas salas da exposição](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=caale&hora=10) | 26 m | 30 s |
 | [Feira Lagoa Artesanta · entre os toldos da orla](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=feira&hora=10) | 232 m | 139 s |
 | [Mercadão · do pórtico à galeria](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=mercadao&hora=14.47) | 80 m | 49 s |
@@ -98,6 +99,7 @@ Cada percurso abaixo atravessa o lugar sem cortes. Use **Espaço** para pausar e
 - [Mercadão Internacional](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=mercadao) · casario, bancas, exposição de arte e Maria Fumaça.
 
 - [Praça Marechal Floriano Peixoto](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=floriano&hora=10.25) · veja os [jardins de cima](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=ilhas&hora=10.25) e o [chafariz iluminado](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=chafariz&hora=19.4). Ao terminar a [caminhada até o museu](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=floriano&hora=10.25), mantenha **W** pressionado para entrar.
+- [Estádio Dr. Lindouro Avelar](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=estadio&hora=10.3) · entre pelo [campo society](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=society&hora=10.3), caminhe na [arquibancada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=arquibancada&hora=10.3) e veja os [refletores à noite](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=estadio&hora=19.4). No fim da visita a pé, **W** desce pela outra escada até o gramado.
 
 - [CAALE](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?roteiro=caale&hora=13.8) · entre pela porta de correr, percorra as salas e leia os painéis da exposição virtual.
 

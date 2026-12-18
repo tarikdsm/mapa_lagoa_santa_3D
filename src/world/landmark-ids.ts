@@ -28,7 +28,10 @@ const atlantica=['086b9ae8-151c-47fa-9f0d-66ae31d1751f','5919727e-6675-4a82-aa75
 const parish=['87c14d08-2dff-44db-bd2b-0f53b12488fe','b4ffe544-2159-4547-ac36-a258421822be']
 // Two detections over the chapel and one over the flowering tree in the yard.
 const socorro=['bf00431f-a584-4a4e-936f-3a2bd9775961','obt2023-1668-3404-4224','ead6b70a-9c80-4011-b1de-af69e74209b1']
-export const accessible=new Set([...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
+// Two club roofs, the dressing rooms and the WC removed in the society design.
+const stadium=['ac7f60ba-7d65-4cfb-8cff-92e1fa65c162','b0948af3-970e-41c4-8eb7-19f39274c181',
+  '09aab1c6-ba26-43a7-a26f-368d1a1bbce2','10f3e3a4-d246-42ec-b3a7-8b17425e6d43']
+export const accessible=new Set([...stadium,...socorro,...parish,...atlantica,...lagoon,...spa,IATE,LONA,ROSARIO,MATRIZ,ADRO,...varzea,...plane,...market,CAALE])
 export const replaced=new Set([...accessible,MAMACA,PADARIA,LOJAS,ESCOLA,FLORENCA])
 
 /** The older canopy raster misses trees visible around public plazas, while

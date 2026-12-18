@@ -1,7 +1,7 @@
 import { triangles } from '../world/shell.ts'
 import { Batch, Mat } from './batch.ts'
 import { type Paving, type World, type Lake, type Zone, pavingLifts } from '../world/data.ts'
-import { clamp } from '../world/geo.ts'
+import { clamp, contains } from '../world/geo.ts'
 
 export { triangles }
 
@@ -112,6 +112,8 @@ export function water(b:Batch,lake:Lake){
 
 export function leisure(b:Batch,w:World,z:Zone) {
   if(z.kind!=='pitch' && z.kind!=='swimming_pool') return
+  // The club in Centro has individual terraces, grass and chalk lines.
+  if(z.kind==='pitch'&&contains(-767.16,-1664.38,z.xy))return
   const first=b.count, pool=z.kind==='swimming_pool'
   for(let i=0;i<z.xy.length;i+=2){
     const x=z.xy[i],v=z.xy[i+1]

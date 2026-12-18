@@ -174,6 +174,16 @@ A [fotografia de Odilson Sá](https://minas-gerais-brasil.blogspot.com/2012/09/l
 
 O percurso de 127 m começa na travessia junto às palmeiras e sai pela outra faixa. A câmera acompanha o chafariz e a esquina da padaria Florença antes de parar em frente à abertura da porta do CAALE. A caminhada livre continua até o interior do museu.
 
+## Estádio Dr. Lindouro Avelar
+
+[Da Rua João Pinheiro à arquibancada](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?trilha=estadio&hora=10.3) · [Grande área](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=gramado&hora=9.66) · [Areia](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=areia&hora=14.5) · [Vista noturna](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lugar=estadio&hora=19.4)
+
+O [registro de Nino Severiano](https://ninoseveriano.com/2009/04/22/cfals-centro-de-formacao-de-atletas-lagoa-santa/) descreve os espaços do Lagoa Santa Esporte Clube. A [ficha da escolinha](https://campeonato.virtualscout.com.br/team/escolinha-lagoa-santa-ec-sub-13/) identifica o estádio e o endereço na Rua João Pinheiro. Na [ortofoto municipal 7829/615](https://geo.lagoasanta.mg.gov.br/server/rest/services/gisdb_sde_PM_LAGOA_SANTA_ORTO_7829_615_Rev_01/MapServer), as linhas do gramado formam um quadrilátero de aproximadamente 62 × 99 m. As marcações, as traves e as bandeiras de canto acompanham as quatro quinas. A arquibancada, as duas coberturas no fundo, o campo de areia e a entrada lateral seguem a mesma imagem.
+
+A ortofoto ainda mostra a quadra azul. A [memória de cálculo e o relatório fotográfico de 2025, pp. 79–83](https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80) detalham a substituição por grama sintética, com duas portas de 90 × 210 cm, muretas de 60 cm e reaproveitamento de quatro postes. O mapa adota o piso de 43,37 × 22,32 m do [projeto contratado pela Prefeitura](https://www.lagoasanta.mg.gov.br/contratos/contratos/11556-contrato-132-2025). Na [cena CBERS-4A de julho de 2026](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-PCA-FUSED-1/items/CBERS4A_WPM_PCA_RGB321_20260723_200_138) aparece uma superfície verde nessa posição. A resolução de 2 m não permite verificar os acabamentos nem confirmar a entrega da obra.
+
+Os três pisos têm caimentos estimados. O ajuste do modelo de terreno evita saliências artificiais no gramado. A altura das fileiras, a passagem até o campo de areia, a localização das portas, as inscrições, os abrigos e a iluminação noturna são interpretações para a visita virtual. Os vestiários e a sede têm representação externa.
+
 ## Interpretação das medidas
 
 No cadastro de edifícios, a projeção e o volume de uma construção com arquitetura personalizada continuam descrevendo o envelope simplificado da base de referência. Uma passagem ou cobertura aberta não é um volume fechado. Na navegação e na exportação de cena, a geometria especial substitui o sólido de referência. Para cada uma dessas construções, a ficha do lugar identifica o que foi reconstruído. As condições de acesso são as da visita virtual.

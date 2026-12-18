@@ -9,7 +9,7 @@ from PIL import Image
 from geo import CACHE, OUT, W, D, E, N, HW, HD, ZERO, STEP, TO_GPS, binary
 from regularizar import carriageways, corridor, banks, seal_water
 from vias import RUNWAY
-from patrimonio import praca_lund, praca_felipe, mercadao
+from patrimonio import praca_lund, praca_felipe, mercadao, estadio
 
 # The outer hills only provide a horizon. The playable cutout has its own eight-metre grid.
 HORIZON = 11200
@@ -72,6 +72,7 @@ def relief(lakes, features):
     praca_lund(y, x, z)
     praca_felipe(y, x, z)
     mercadao(y, x, z)
+    estadio(y, x, z)
     seal_water(y, shores, cycle)
     y = np.rint(y * 100).clip(-32767,32767).astype('<i2')
     binary('relevo.bin', y)

@@ -8,9 +8,11 @@ const vertex=`
 attribute vec4 surface;
 varying vec3 vPos, vNorm;
 varying vec2 vUv;
-flat varying vec4 vStyle;
+varying vec3 vColour;
+flat varying float vMaterial;
 void main(){
-  vStyle=vec4(surface.rgb/255.,surface.a);
+  vColour=surface.rgb/255.;
+  vMaterial=surface.a;
   vPos=(modelMatrix*vec4(position,1.)).xyz;
   vNorm=mat3(modelMatrix)*normal;
   vUv=uv;
@@ -23,7 +25,8 @@ const fragment=`
 #include <logdepthbuf_pars_fragment>
 varying vec3 vPos,vNorm;
 varying vec2 vUv;
-flat varying vec4 vStyle;
+varying vec3 vColour;
+flat varying float vMaterial;
 uniform highp sampler2DArray uTiles;
 uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit, uBranches;
 uniform vec2 uSize;
@@ -96,8 +99,8 @@ void main(){
   vec3 eye=dir/max(.0001,dist);
   vec3 n=normalize(vNorm);
   if(dot(n,eye)>0.)n=-n;
-  float m=vStyle.a;
-  vec3 c=vStyle.rgb;
+  float m=vMaterial;
+  vec3 c=vColour;
   vec3 glow=vec3(0.);
   float gloss=0.;
   vec2 p=vPos.xz;
@@ -191,16 +194,28 @@ void main(){
     float width=sqrt(sat(1.-(len-.42)*(len-.42)*3.1));
     if(side>width|| (side>.078&&cut<.135+.26*side))discard;
     c*=.72+.47*cut;
-  }else if(m==22.||m==28.) {
-    float weld=m==28.?max(lines((vUv.x-vUv.y)*11.,.025),lines((vUv.x+vUv.y)*11.,.025)):
-      max(lines(vUv.x*7.,.095),lines(vUv.y*1.48,.022));
-    if(weld<.33)discard;
+  }else if(m==22.) {
+    if(max(lines(vUv.x*7.,.095),lines(vUv.y*1.48,.022))<.33)discard;
+  }else if(m==28.){
+    // Keep the wire fine even when several links fall within one pixel.
+    vec2 q=vec2(vUv.x-vUv.y,vUv.x+vUv.y)*11.;
+    vec2 footprint=max(fwidth(q),vec2(.001));
+    vec2 delta=abs(fract(q+.5)-.5);
+    vec2 band=vec2(.024)+.188*min(footprint,vec2(.318));
+    vec2 aa=min(footprint*.45,vec2(.094));
+    vec2 wire=1.-smoothstep(band-aa,band+aa,delta);
+    wire=mix(wire,vec2(.049),smoothstep(.36,.96,footprint));
+    float cover=(wire.x+wire.y-wire.x*wire.y)*(1.-smoothstep(15.,39.,dist));
+    float threshold=fract(52.982*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
+    if(cover<=threshold)discard;
   }else if(m==23.||m==24.){
     float ribs=lines((m==23.?vUv.x:vUv.y)*9.,.061);
     c*=.934+.125*cos(vUv.x*56.55)-.33*ribs;
     gloss=.087;
   }else if(m==25.){
-    c*=.18+2.12*lum(tile(p/2.77,2.));
+    vec2 rotated=mat2(.8,-.6,.6,.8)*p;
+    float detail=1.36*lum(tile(p/2.77,2.))+.76*lum(tile(rotated/4.21,2.));
+    c*=(.18+detail)*(.888+.224*noise(p*.776));
   }else if(m==29.){
     vec3 p0=vPos/1.642;
     vec3 w=pow(abs(n),vec3(5.));
@@ -315,6 +330,16 @@ void main(){
   if(abs(vPos.x+2490.)<17.&&abs(vPos.z-1419.)<11.)outRgb=aircraftLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+479.)<13.&&abs(vPos.z+1459.)<12.)outRgb=chapelLight(vPos,n,m,c,outRgb);
   if(abs(vPos.x+1069.)<11.&&abs(vPos.z+1011.)<11.)outRgb=socorroLight(vPos,n,m,c,outRgb);
+  if(uDay<.995&&abs(vPos.x+767.16)<86.&&abs(vPos.z+1664.38)<88.){
+    vec2 st=mat2(.7889,-.61452159,-.61452159,-.7889)*(vPos.xz+vec2(767.16,1664.38));
+    vec2 pitch=abs(st+vec2(1.35,1.8));
+    float outer=(1.-smoothstep(30.,39.,pitch.x))*(1.-smoothstep(46.,58.,pitch.y));
+    float wash=.54+.29*smoothstep(2.,28.,pitch.x)+.09*cos(pitch.y*.172);
+    vec2 court=abs(st-vec2(52.04,-31.815));
+    float side=(1.-smoothstep(8.,12.4,court.x))*(1.-smoothstep(17.,24.,court.y));
+    float drop=1.-smoothstep(38.,48.,vPos.y);
+    outRgb+=c*vec3(.933,.976,1.)*(1.-uDay)*drop*(outer*wash+.63*side)*(.48+.52*max(n.y,0.));
+  }
   // One submerged RGB light. The central plume rises from the upper bowl,
   // overflows accelerate downwards and the landing ring spreads outwards.
   if(abs(vPos.x+516.66)<3.58&&abs(vPos.z+1640.77)<3.58){
@@ -323,12 +348,12 @@ void main(){
     vec3 led=.531+.397*cos(.35*uClock+vec3(2.8,1.,-.26));
     float night=1.-uDay;
     if(m==37.){
-      float ring=abs(r-1.66),foam=smoothstep(.48,.81,vStyle.r);
+      float ring=abs(r-1.66),foam=smoothstep(.48,.81,vColour.r);
       float a=sin(26.*ring-5.74*uClock+1.67*noise(delta*8.));
       float fall=6.3*sqrt(max(0.,2.13-h))-uClock*9.1;
       float pour=noise(delta*27.+vec2(h>2.13?h*10.-uClock*11.:fall,0.));
-      vec3 spray=mix(vStyle.rgb,vec3(.95,.994,1.),pow(pour,3.))*(.724+.55*pour);
-      vec3 ripple=vStyle.rgb*(.96+.13*a)+vec3(.27,.326,.335)*exp(-4.7*ring);
+      vec3 spray=mix(vColour,vec3(.95,.994,1.),pow(pour,3.))*(.724+.55*pour);
+      vec3 ripple=vColour*(.96+.13*a)+vec3(.27,.326,.335)*exp(-4.7*ring);
       outRgb=mix(ripple,spray,foam)*(lit*.854+.139)+.18*pow(pour,5.);
       outRgb+=led*night*(.2+.451*foam+.42*exp(-r))*(.72+.523*pour);
     }else if(h<2.2){

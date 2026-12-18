@@ -17,6 +17,8 @@ import { jetPoint } from '../src/render/sites/ppsma.ts'
 import { marketPoint } from '../src/render/sites/mercadao.ts'
 import { archaeologyPoint } from '../src/render/sites/caale.ts'
 import { plazaPoint } from '../src/render/sites/floriano.ts'
+import { stadiumPoint } from '../src/render/sites/estadio.ts'
+import { sand, synthetic, turf } from '../src/render/sites/football.ts'
 import { picnicPoint } from '../src/render/sites/picnic.ts'
 import { exercisePoint } from '../src/render/sites/recanto.ts'
 import { spaPoint } from '../src/render/sites/esuites.ts'
@@ -440,6 +442,51 @@ test('no fim do passeio da praça, avançar em linha reta leva ao vestíbulo do 
   assert.equal(nav.mode,'walk')
   assert.ok(Math.hypot(nav.eye.x-x,nav.eye.z-z)<.17)
   assert.equal(s.landmark(nav.eye.x,nav.eye.z)?.key,'caale')
+})
+
+test('os três campos do Lagoa ficam acima do terreno e seguem seus planos de jogo',()=>{
+  const check=(a:number,d:number,u:number,v:number,height:(s:number,t:number)=>number)=>{
+    for(let i=0;i<=54;i++)for(let j=0;j<=82;j++){
+      const s0=a+(d-a)*i/54,t=u+(v-u)*j/82
+      const [x,,z]=stadiumPoint(s0,t),h=height(s0,t)
+      assert.ok(h-w.terrain.y(x,z)>.025)
+      assert.equal(s.pavingAt(x,z),-1)
+      assert.ok(Math.abs(s.floor(x,z)-h)<.00001)
+    }
+  }
+  // At 32.40 the two faces meet and the higher tread supports the walker.
+  check(-35.4,32.39,-52.9,54,turf)
+  check(40.88,63.2,-53.5,-10.13,synthetic)
+  check(35.92,62.92,15,50.5,sand)
+})
+
+test('os portões, os dois lances da arquibancada e a passagem para a areia funcionam na ida e na volta',()=>{
+  const path=[[71.98,-61.9],[46.5,-61.9],[46.5,-48],[51,-43],[51,-32],[37.9,-32]]
+  for(const branch of [
+    [[30,-32],[12,0],[26,-7],[35.328,-7],[35.328,28],[17,28]],
+    [[37.9,-23],[40.178,-20.394],[40.178,-8.022],[43,-8.022],[54,9],[54,18.045],[54,33],[49.42,42],[49.42,49.28]]
+  ]){
+    const line=[...path,...branch].map(([u,t])=>stadiumPoint(u,t))
+    route(line,.206);route([...line].reverse(),.206)
+  }
+  for(const [u,t] of [[40.88,-33],[40.88,-31],[46,-53.5],[47,-53.5],[32.4,-9],[49.42,49.87]]){
+    const [x,,z]=stadiumPoint(u,t)
+    assert.ok(!s.canStand(x,z))
+  }
+})
+
+test('avançar ao terminar o passeio do estádio leva da arquibancada à lateral do gramado',()=>{
+  const nav=new Observer(w)
+  nav.startRide('estadio')
+  nav.seek(nav.length)
+  assert.ok(nav.finished)
+  const top=nav.eye.y
+  for(let i=0;i<120;i++)nav.update(1/60,{...neutral,forward:1})
+  const [x,,z]=stadiumPoint(29.488,28)
+  assert.equal(nav.mode,'walk')
+  assert.ok(Math.hypot(x-nav.eye.x,z-nav.eye.z)<.05)
+  assert.ok(top-nav.eye.y>1.2)
+  assert.ok(Math.abs(nav.altitude-1.72)<.01)
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

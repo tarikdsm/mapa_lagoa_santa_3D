@@ -107,6 +107,11 @@ export const featured:Place[]=[
   {id:'canteiro',name:'Jardim entre as palmeiras',topic:'Praça Floriano Peixoto',view:{mode:'walk',x:-503.015,z:-1654.258,yaw:200.995,pitch:-8,distance:1.72,fov:62}},
   {id:'chafariz',name:'Chafariz da Praça Floriano Peixoto',topic:'Bacias de pastilhas e jato iluminado',view:{mode:'walk',x:-516.021,z:-1645.427,yaw:188.995,pitch:-4,distance:1.72,fov:64}},
   {id:'ilhas',name:'Jardins e travessias',topic:'Praça Floriano Peixoto · Vista aérea',view:{mode:'fly',x:-518.674,z:-1666.634,yaw:171.995,pitch:-28,distance:17.55,fov:54}},
+  {id:'estadio',name:'Estádio Dr. Lindouro Avelar',topic:'Lagoa Santa Esporte Clube · Vista aérea',aliases:['campo do lagoa','lsec','lagoa santa esporte clube','estádio lindolfo avelar'],view:{mode:'fly',x:-746.116,z:-1552.746,yaw:-4.917,pitch:-36.2,distance:86,fov:54}},
+  {id:'gramado',name:'Grande área',topic:'Estádio · Campo principal',view:{mode:'walk',x:-745.217,z:-1624.9,yaw:92.083,pitch:-5,distance:1.72,fov:64}},
+  {id:'arquibancada',name:'Arquibancada do Lagoa',topic:'Estádio · Lateral coberta',view:{mode:'walk',x:-734.904,z:-1680.3,yaw:-116.917,pitch:-4.33,distance:1.72,fov:63}},
+  {id:'society',name:'Campo society',topic:'Estádio · Projeto da quadra',view:{mode:'walk',x:-692.616,z:-1663.57,yaw:-176.917,pitch:-4,distance:1.72,fov:67}},
+  {id:'areia',name:'Campo de areia',topic:'Estádio · Junto à sede',view:{mode:'walk',x:-758.455,z:-1723.031,yaw:2.083,pitch:-3,distance:1.72,fov:60}},
   {id:'alto',name:'Vista vertical',topic:'Mapa orientado ao norte',view:{mode:'orbit',x:-160,z:0,yaw:0,pitch:-89.92,distance:4630,fov:61}},
 ]
 export function normalize(s:string){

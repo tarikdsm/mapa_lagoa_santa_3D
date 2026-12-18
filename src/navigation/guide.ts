@@ -116,6 +116,14 @@ export const guide:Record<string,Chapter>={
     access:'Praça e caminhada até o CAALE',
     source:'https://www.lagoasanta.mg.gov.br/attachments/article/11001/ANEXO%20IV%20-%20TR_FONTES%20REVISADO.pdf'
   },
+  estadio:{
+    name:'Estádio Dr. Lindouro Avelar',area:'Centro · Rua João Pinheiro',
+    stops:['estadio','gramado','arquibancada','society','areia'],
+    summary:'Entre pelo portão preto e atravesse o campo society. Suba até o gramado principal, passe pela marca do pênalti e siga até a arquibancada. Para chegar à areia, use a passagem entre a quadra e os vestiários.',
+    description:'O traçado do campo do Lagoa Santa Esporte Clube acompanha as quatro quinas da ortofoto. A quadra segue o projeto municipal de 2025 para 43,37 × 22,32 m de grama sintética. A execução final não foi verificada em campo. Os níveis, os degraus, as fachadas e a iluminação são estimativas.',
+    access:'Gramado, arquibancada, society e areia',
+    source:'https://www.lagoasanta.mg.gov.br/attachments/article/11402/0.%20ERRATA%20E%20ANEXOS.pdf#page=80'
+  },
   caale:{
     name:'Centro de Arqueologia',area:'CAALE · Centro',stops:['caale','acervo','ceramica','luzia'],
     summary:'Entre pela porta branca. Passe pelo vestíbulo e siga entre as vitrines. À direita, atravesse a abertura na divisória para ver o painel sobre Luzia.',

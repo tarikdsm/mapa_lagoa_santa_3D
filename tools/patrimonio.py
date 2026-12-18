@@ -72,6 +72,26 @@ def mercadao(y, x, z):
     y[region] = predicted
 
 
+def estadio(y, x, z):
+    # The 30 m model runs a rounded ridge across the playing field. Cut only
+    # samples that would protrude through the estimated grades of the two
+    # pitches. Retaining faces and game surfaces are in render/sites/estadio.
+    dx, dz = x+767.16, z+1664.38
+    s, t = .7889*dx-.6145215944*dz, -.6145215944*dx-.7889*dz
+    main = np.maximum((np.abs(s+1)-34)/8, (np.abs(t)-52)/9)
+    side = np.maximum((np.abs(s-52.04)-11)/7, (np.abs(t+31.815)-22)/9)
+    region = np.minimum(main, side) < 1
+    ground = y[region].copy()
+    u, v = s[region], t[region]
+    for edge, target in [(main, 36.50-.009*u+.003*v), (side, 35.42-.002*(u-52.04))]:
+        taper = np.clip(edge[region], 0, 1)
+        influence = 1-taper*taper*(3-2*taper)
+        ground -= influence*np.maximum(0, ground-target)
+    print('Estádio · ajuste estimado em m',
+          np.round(np.percentile(ground-y[region], [0, 50, 100]), 2))
+    y[region] = ground
+
+
 def praca_felipe(y, x, z):
     # Narrow park at a junction on the lakeshore. GEDTM smooths a local trough
     # through the paving. Keep its regional gradient but damp the crossfall on

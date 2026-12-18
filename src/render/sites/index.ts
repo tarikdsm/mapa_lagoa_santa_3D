@@ -24,6 +24,7 @@ import { feira } from './feira.ts'
 import { sebastiao } from './sebastiao.ts'
 import { perpetuo } from './socorro.ts'
 import { floriano } from './floriano.ts'
+import { estadio } from './estadio.ts'
 
 export class Landmark extends Packed {
   readonly key:string
@@ -77,6 +78,7 @@ export function sites(w:World){
   make('sebastiao','Igreja de São Sebastião',327,-390.514,sebastiao)
   make('socorro','Capela Nossa Senhora do Perpétuo Socorro',-1068.18,-1011.19,perpetuo)
   make('floriano','Praça Marechal Floriano Peixoto',-516.66,-1640.77,floriano)
+  make('estadio','Estádio Dr. Lindouro Avelar',-767.16,-1664.38,estadio)
   const collection={models,access,fairAccess}
   cache.set(w,collection)
   return collection

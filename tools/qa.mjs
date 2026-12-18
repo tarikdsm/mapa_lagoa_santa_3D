@@ -220,7 +220,7 @@ try{
     })
     for(const [id,width,height] of [['olhos',1440,880],['recanto',1324,767],['calcada',375,812],['olhos',320,668],
       ['feira',390,794],['rosario',360,733],['matriz',1256,755],['socorro',390,844],
-      ['floriano',360,800],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
+      ['floriano',360,800],['estadio',393,852],['ppsma',375,801],['lagoon',320,668],['atlantica',1440,824]]){
       await page.setViewportSize({width,height})
       await ride.selectOption(id)
       await ready()
@@ -234,6 +234,11 @@ try{
       assert.equal(b.gl,0)
       assert.equal(b.paused,true)
       if(b.onFoot)assert.ok(Math.abs(b.altitude-1.72)<.13)
+      if(id==='estadio'){
+        await page.locator('#seek').evaluate(r=>{r.value='1000';r.dispatchEvent(new Event('input'))})
+        await page.waitForFunction(()=>document.querySelector('#where')?.textContent==='Estádio Dr. Lindouro Avelar')
+        assert.ok(await page.evaluate(()=>window.lsTest.nav.finished))
+      }
       assert.equal(b.offscreen,false)
       console.log(id,width,'altura',b.altitude.toFixed(2),'trecho',b.progress.toFixed(1))
       await snap('passeio-'+id+'-'+width)

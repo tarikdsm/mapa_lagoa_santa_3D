@@ -210,6 +210,9 @@ export class Explorer {
 
   private placeName(p:XZ) {
     const {world:w}=this
+    // Large grounds extend well beyond the radius around a featured camera.
+    const hit=this.nav.survey.landmark(p.x,p.z)
+    if(hit)return hit.name
     const stop=nearestStop(p)
     if(stop&&(stop.key!=='feira'||this.nav.survey.fair))return stop.chapter.name
     const lake=w.lake(p.x,p.z)

@@ -96,7 +96,7 @@ vec3 atlanticaLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   if(suite)ambient*=.805+.102*smoothstep(1.77,2.767,q.y-9.391);
   if(mat==53.)return scene;
   vec3 fill=vec3(1.,.828,.611)*(.495+.472*light+spot)+uFill*(.424+.464*sky);
-  vec3 base=mat==16.||mat==19.?mix(c,vStyle.rgb,.485):c;
+  vec3 base=mat==16.||mat==19.?mix(c,vColour,.485):c;
   vec3 result=base*fill*ambient+.085*scene;
   if(lobby&&s>3.2)result*=.83+.25*lampFalloff(vec3(6.07,5.974,-1.61)-q,a,6.);
   if(lobby&&h<1.143&&h>.11&&s< -3.25&&t> -3.7)result+=vec3(.123,.097,.069)*spot;
@@ -117,7 +117,7 @@ vec3 receptionLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   diffuse+=lampFalloff(spot-q,a,1.381);
   float door=(1.-smoothstep(.0,9.6,-q.z))*(.303+.697*uDay);
   vec3 warm=vec3(.966,.763,.596)*(.449+.433*diffuse);
-  vec3 wall=mat==16.?mix(vStyle.rgb,c,.41):c;
+  vec3 wall=mat==16.?mix(vColour,c,.41):c;
   float ao=.711+.289*smoothstep(.0,.541,min(4.067-abs(q.x),17.278+q.z)+q.y);
   vec3 color=wall*ao*(warm+uFill*(.42+.46*door));
   if(mat==43.)color+=vec3(.104,.088,.067)*diffuse;
@@ -173,7 +173,7 @@ vec3 museumLight(vec3 p,vec3 n,float mat,vec3 c,vec3 scene){
   vec3 lamp=vec3(1.,.827,.62)*spotlight*.536;
   vec3 ambient=vec3(.476,.452,.417)*(.963+v.y*.073);
   float daylight=lampFalloff(vec3(-s,1.587-h,-t),v,5.11);
-  vec3 color=mat==16.?mix(c,vStyle.rgb,.766):c;
+  vec3 color=mat==16.?mix(c,vColour,.766):c;
   vec3 outLight=ambient+lamp+vec3(.559,.621,.701)*daylight*uDay;
   float wallX=min(2.179-abs(s-wall),1.82);
   float fade=.832+.168*smoothstep(.0,.341,max(h,wallX));
@@ -241,8 +241,8 @@ vec3 chapelLight(vec3 p, vec3 n, float mat, vec3 base, vec3 scene){
   float x=abs(q.x),h=q.y,t=q.z;
   if(x>3.401||t<.259||t>18.04||h<-.006||h>6.779-.39*x)return scene;
   if(mat==15.)return vec3(1.43,1.173,.756);
-  if(mat==16.)base=mix(base,vStyle.rgb,.782);
-  if(mat==19.)base=mix(base,vStyle.rgb,.289);
+  if(mat==16.)base=mix(base,vColour,.782);
+  if(mat==19.)base=mix(base,vColour,.289);
   // An arched threshold and the high windows admit indirect daylight.
   vec3 door=vec3(-q.x,1.64-h,-t);
   float through=lampFalloff(door,v,15.3);
@@ -309,7 +309,7 @@ vec3 sanctuaryLight(vec3 p, vec3 n, float mat, vec3 base, vec3 scene){
   float joint=smoothstep(.08,.68,ground);
   float under=smoothstep(7.8,9.,r)*(1.-smoothstep(2.41,3.,y));
   vec3 color=base;
-  if(mat==16.)color=mix(color,vStyle.rgb,.741);
+  if(mat==16.)color=mix(color,vColour,.741);
   vec3 light=vec3(1.,.976,.944)*(.534+.229*uDay+.122*v.y-.117*under);
   light+=vec3(.402,.626,.996)*perimeter*uDay*(.366-.221*sky);
   light+=vec3(1.,.716,.381)*(.563*chandelier+.386*ring+altar*(.186+.564*chapel));
