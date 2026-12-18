@@ -6,6 +6,8 @@ import { measureBuilding } from './metrics.ts'
 import { sites } from '../render/sites/index.ts'
 import { accessible, replaced } from './landmark-ids.ts'
 import { streetLighting } from './lighting.ts'
+import { parking } from './parking.ts'
+import { carClearance } from './vehicle.ts'
 import { hitsShop } from './frontage.ts'
 import { below, landmarkIndex } from './overhead.ts'
 
@@ -70,12 +72,15 @@ export class Survey {
   fair=true
   private readonly overhead
   readonly lighting
+  readonly parking
+  cars=true
   constructor(readonly world:World) {
     const city=sites(world)
     this.access=city.access
     this.fairAccess=city.fairAccess
     this.overhead=landmarkIndex(city.models)
     this.lighting=streetLighting(world)
+    this.parking=parking(world)
   }
   pavingAt(x:number,z:number){return this.world.pavement.at(x,z)}
   floor(x:number,z:number,level='') {
@@ -113,6 +118,9 @@ export class Survey {
     const level=channel.height(x,z)
     if(storey)return Number.isFinite(level)&&level>this.world.terrain.y(x,z)
     if(this.fair&&this.fairAccess.blocked(x,z,r))return false
+    if(this.cars)for(const car of this.parking.index.near(x,z,r+2.75)){
+      if(carClearance(car,x,z)<r)return false
+    }
     for(const p of this.lighting.supports.near(x,z,r+.16)){
       if((p.x-x)**2+(p.z-z)**2<(p.radius+r)**2)return false
     }

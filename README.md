@@ -158,6 +158,10 @@ Selecione um telhado, uma vitrine ou uma placa e clique em **Ver fachada**. A c�
 
 Há 22.724 vistas de rua calculadas no cenário. O cadastro do IBGE de 2022 sugere a atividade em 237 frentes. A posição da entrada, as vitrines, as cores e os letreiros são estimativas. Uma loja pode ter mudado ou fechado. Veja o [método](docs/pesquisa.md#fachadas-e-ladeiras) e os [dados para jogos e SIG](docs/integracao.md#fachadas-e-ruas).
 
+## Carros nas ruas
+
+[Caminhe pela Rua São João](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?lat=-19.62556645&lon=-43.89313671&modo=caminhada&rumo=357.014&inclinacao=-11&campo=46&hora=11.4) para ver como as rodas acompanham a ladeira. O mapa distribui 1.717 carros cenográficos de três tipos. Em **Camadas**, desligue **Carros nas ruas** para liberar o caminho. Os carros dos pátios dos marcos continuam no lugar. A escolha acompanha o link compartilhado. Veja o [método](docs/pesquisa.md#estacionamento) e a [integração no jogo](docs/integracao.md#carros).
+
 ## À noite
 
 [Caminhar pela Avenida Getúlio Vargas](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.640640&lon=-43.888067&rumo=310.03&inclinacao=4&campo=62&hora=19.56) · [Voar sobre a Avenida Prefeito João Daher](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=voo&lat=-19.631308&lon=-43.901091&rumo=181.302&inclinacao=-21&distancia=24&campo=47&hora=19.26)

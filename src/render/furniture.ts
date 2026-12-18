@@ -1,6 +1,8 @@
 import { Batch, Frame, Mat, tint, type V } from './batch.ts'
 import type { World } from '../world/data.ts'
 import type { StreetLight } from '../world/lighting.ts'
+import { mountCar } from '../world/vehicle.ts'
+import { drawCar } from './vehicles.ts'
 import { random } from '../world/geo.ts'
 
 export const iron=0x475355
@@ -149,36 +151,7 @@ export function bin(f:Frame){
   f.upright(0,.98,0,.075,.258,dark,9,.256)
 }
 
-/** Low-poly parked vehicle with sloped windshield, wheel wells and local street grade. */
-export function car(b:Batch,w:World,x:number,z:number,dx:number,dz:number,c:number,seed:number,y=.049,flatFloor?:number){
-  const hatch=seed%3===0
-  const len=hatch?3.77:4.39,wid=1.672
-  const pos=(s:number,r:number,t:number):V=>{
-    const px=x+s*dx-t*dz,pz=z+s*dz+t*dx
-    return [px,(flatFloor??w.terrain.y(x+s*dx,z+s*dz))+y+r,pz]
-  }
-  const n=len*.5,v=wid*.5
-  const cabin=[[-n,.64,.805],[-n+.26,.902,.841],[hatch?-1.46:-1.53,.963,.819],
-      [hatch?-1.13:-.987,1.434,.704],[.32,1.439,.692],[1.163,.888,.795],[n-.19,.81,.781],[n,.646,.762]]
-  for(let j=1;j<cabin.length;j++){
-    const [p,q,r]=cabin[j-1],[a,d,e]=cabin[j]
-    b.quad(pos(p,q,-r),pos(p,q,r),pos(a,d,e),pos(a,d,-e),j===3||j===5?0x384747:c,j===3||j===5?Mat.Glass:0)
-  }
-  for(const sign of [-1,1]){
-    const t=v*sign
-    for(let j=1;j<cabin.length;j++){
-      const [p,q,r]=cabin[j-1],[a,d,e]=cabin[j]
-      b.quad(pos(p,.227,t),pos(p,q,r*sign),pos(a,d,e*sign),pos(a,.227,t),c)
-    }
-    b.quad(pos(-1.32,1.006,.837*sign),pos(-.958,1.361,.741*sign),pos(.282,1.361,.731*sign),pos(1.015,.972,.818*sign),0x243439,Mat.Glass)
-    b.rod(pos(-.468,.966,.845*sign),pos(-.468,1.39,.726*sign),.044,dark,4)
-    for(const s of [-len*.318,len*.318]){
-      b.rod(pos(s,.307,t*.84),pos(s,.307,t*1.069),.315,0x1f2224,11,.308,0,true)
-      b.rod(pos(s,.307,t*1.074),pos(s,.307,t*1.079),.197,0x989c9f,8,.19,0,true)
-    }
-    b.quad(pos(n*sign,.23,-v),pos(n*sign,.23,v),pos(n*sign,.646,v*.96),pos(n*sign,.646,-v*.96),c)
-    b.box(...pos(n*sign,.398,0),.034,.237,.935,dark,0,dx,dz)
-    b.box(...pos(n*sign*1.014,.42,0),.03,.129,.433,paint,0,dx,dz)
-    for(const r of [-1,1])b.box(...pos(n*sign,.612,r*.565),.075,.163,.354,sign===1?0xf8e6c0:0xa42c25,sign===1?Mat.Lamp:0,dx,dz)
-  }
+/** Fixed cars placed with a landmark share the same wheel and grade model. */
+export function car(b:Batch,w:World,x:number,z:number,dx:number,dz:number,c:number,seed:number,y=.043,flatFloor?:number){
+  drawCar(b,mountCar(w,x,z,dx,dz,seed,y,flatFloor),c)
 }

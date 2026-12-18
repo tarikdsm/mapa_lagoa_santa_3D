@@ -34,6 +34,7 @@ const paths:Record<string,string>={
   home:'M2 11 12 2.8l10 8.2M5.4 8.4V21h13.2V8.4M10 21v-6h4v6',
   terrain:'M1.5 19.5 9.5 4l5.4 10 2.7-4.8L23 19.5H1.5ZM6.3 10.25l2.49 1.41 2.08-2.46 2.17 1.8',
   road:'M4 22 8 2M16 2l4 20M12 3v2.33M12 9v3M12 17v4',
+  car:'M3 11l2.2-5.2A2 2 0 0 1 7 4.6h10a2 2 0 0 1 1.8 1.2L21 11v7H3zm0 0h18M6 14h2m8 0h2M5 18v2m14-2v2M2 9h2m16 0h2',
   building:'M3 21h18M5 21V3h10v18M15 9h4v12M8.5 7h3M8.5 11.35h3M8.5 15.5h3',
   tree:'m12 2 6 8h-2l4 7H4l4-7H6l6-8ZM12 17v5',
   detail:'M3 21h18M7 21V4h10M13 4v3h7V4h-7M13 12h7M17 12v9',

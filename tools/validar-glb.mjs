@@ -18,6 +18,29 @@ const posts=label=>doc.nodes.find(n=>n.name===label)?.children.reduce((n,id)=>n+
 assert.equal(posts('Postes ajustados'),notes.lights.adjusted)
 assert.equal(posts('Postes estimados')+notes.lights.adjusted,notes.lights.posts)
 assert.ok(!notes.lights.posts||notes.lights.records>=notes.lights.adjusted&&notes.lights.adjusted>7800)
+const parked=doc.nodes.find(n=>n.name===notes.parking.group)?.children??[]
+assert.equal(parked.length,notes.parking.cars)
+const carIds=new Set(),bodies=new Set(),tires=new Set()
+for(const index of parked){
+  const car=doc.nodes[index],a=car.matrix
+  assert.ok(a?.length===16&&a.every(Number.isFinite))
+  assert.equal(car.extras.source,'procedural')
+  assert.ok(car.extras.id&&!carIds.has(car.extras.id))
+  carIds.add(car.extras.id)
+  bodies.add(car.mesh)
+  const dot=(i,j)=>a[i]*a[j]+a[i+1]*a[j+1]+a[i+2]*a[j+2]
+  for(const i of [0,4,8])for(const j of [0,4,8])assert.ok(Math.abs(dot(i,j)-(i===j?1:0))<1e-6)
+  assert.equal(car.children.length,4)
+  for(const wheel of car.children){
+    const n=doc.nodes[wheel]
+    tires.add(n.mesh)
+    assert.ok(n.translation.length===3&&n.translation.every(Number.isFinite))
+    assert.ok(Math.abs(n.translation[0])>1&&Math.abs(n.translation[2])>.65)
+    assert.ok(n.translation[1]>.241&&n.translation[1]<.383)
+  }
+}
+if(parked.length)assert.ok(bodies.size<=48&&tires.size===3)
+console.log(parked.length,'carros,',bodies.size,'carrocerias com pintura e',tires.size,'rodas compartilhadas')
 const cameras=doc.nodes.filter(n=>n.camera!==undefined&&n.extras.mode!=='tour')
 assert.equal(cameras.length,notes.cameras.length)
 assert.ok(cameras.length>20)

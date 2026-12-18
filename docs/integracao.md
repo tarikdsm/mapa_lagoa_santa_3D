@@ -117,6 +117,16 @@ const posts = collisionTile(city.world, tile, {
 - O GLB completo separa **Postes ajustados** e **Postes estimados** em grupos. Os modelos distantes dos marcos têm menos faces. O arquivo `cena.json` contém os totais em `lights`. A versão compacta omite os dois grupos. A simulação noturna está disponível no módulo para Three.js.
 - A camada `postes` no GeoPackage traz a origem de cada base em `origem`, a contagem em `registros_ip`, a posição em UTM 23S e a cota estimada com a referência de altitude da cidade. Os mesmos postes estão em `postes.geojson` e em coordenadas locais em `postes.json`. Veja o [método](pesquisa.md#iluminação-das-vias).
 
+## Carros
+
+`parking(world)` e `survey.parking` devolvem a mesma lista `cars` e o índice espacial `index`. Use `parkingId(c)` para relacionar a posição ao campo `id` de um colisor ou ao nó correspondente do GLB. A chave identifica uma distância ao longo da via nesta edição do mapa.
+
+- `carPoint(c, s, h, t)` transforma um ponto do referencial local do carro em XYZ da cidade. As distâncias positivas seguem para a frente, para cima e para a direita. `vehicleTypes[c.type]` fornece as dimensões em metros. `wheels` guarda o centro e o contato de cada roda já corrigidos pela suspensão.
+- `carClearance(c, x, z)` dá a distância em planta até o retângulo da carroceria. Um valor negativo indica sobreposição. A caminhada considera essas barreiras por padrão.
+- `city.setLayer('cars', false)` oculta os carros de rua. Defina também `survey.cars = false` na simulação para permitir passagem. O visualizador já sincroniza as duas opções em **Camadas** ou com `?carros=0`.
+- `collisionTile(world, setor, {cars: true})` inclui a camada `car`, com um sólido fechado de 20 triângulos por veículo. Cada carro pertence ao setor de sua origem. Deixe a opção desligada para usar veículos próprios.
+- O GLB agrupa os carros de rua em **Carros de rua**. As instâncias compartilham carrocerias por tipo e cor. Cada nó tem quatro rodas filhas com deslocamentos próprios. Os carros dos pátios específicos dos marcos fazem parte do mobiliário local e não entram nessa lista.
+
 ## Cobertura do solo
 
 Ao clicar em terreno livre, o visualizador mostra a cobertura predominante estimada e salva os três pesos em `pesos_visuais` no GeoJSON. Em passarelas e edifícios, consulte a geometria e o nível de circulação para distinguir superfícies sobrepostas.

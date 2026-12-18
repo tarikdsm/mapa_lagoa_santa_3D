@@ -26,7 +26,7 @@ const modes=['orbit','fly','walk'] as const
 const layers:[Layer|'contours',string,string][]=[
   ['buildings','building','Construções'],['roads','road','Ruas e calçadas'],['trees','tree','Vegetação'],
   ['lakes','water','Lagoas'],['details','detail','Fachadas e mobiliário'],['fair','market','Feira de domingo'],
-  ['contours','terrain','Curvas de nível · 5 e 20 m']
+  ['cars','car','Carros nas ruas'],['contours','terrain','Curvas de nível · 5 e 20 m']
 ]
 const quality={low:'Baixa',medium:'Média',high:'Alta',ultra:'Ultra'}
 const byAct:Record<string,string>={Digit1:'orbit',Digit2:'fly',Digit3:'walk',KeyV:'mode',KeyM:'map',KeyR:'home',
@@ -103,6 +103,7 @@ export class Explorer {
       const t=e.target as HTMLInputElement
       if(t.dataset.layer==='contours')city.setContours(t.checked)
       else if(t.dataset.layer==='fair')this.fair(t.checked)
+      else if(t.dataset.layer==='cars')this.cars(t.checked)
       else if(t.dataset.layer)city.setLayer(t.dataset.layer as Layer,t.checked)
     })
     const ride=el<HTMLSelectElement>('ride')
@@ -119,6 +120,7 @@ export class Explorer {
     const params=new URLSearchParams(location.search)
     const state=loadLocation(params,w)
     if(!state.fair)this.fair(false)
+    if(!state.cars)this.cars(false)
     const uid=params.get('fachada')
     if(uid&&!state.view&&!state.tour&&state.photo===undefined){
       const b=w.buildings.find(b=>b.uid===uid)
@@ -231,6 +233,12 @@ export class Explorer {
     if(r?.road.name)return clean(r.road.name)
     const n=w.districts.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b)
     return n?.name||'Lagoa Santa'
+  }
+  private cars(on:boolean){
+    const {city,nav}=this
+    nav.survey.cars=on
+    city.setLayer('cars',on)
+    if(on&&nav.mode==='walk'&&!nav.survey.canStand(nav.eye.x,nav.eye.z,.285,nav.level))nav.go(nav.view(),false)
   }
   private fair(on:boolean){
     const {city,nav}=this

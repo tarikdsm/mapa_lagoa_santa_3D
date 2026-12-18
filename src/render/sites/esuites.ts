@@ -254,7 +254,7 @@ function parking(b:Site,f:Frame){
       if((k*3+side+1)%7>1&&k!==1){
         const [a,,d]=f.at(x,0,-42.104)
         car(b,b.w,a,d,dx,dz,palette[(3*k+2+side)%7],k+21,.016,f.y+h)
-        b.wall(relative(f,x,0,-42.104,1),0,0,2.733,1.539)
+        b.solid(f,x,-42.104,1.68,(k+21)%3?4.39:3.77)
       }
     }
     for(let k=0;k<2;k++){

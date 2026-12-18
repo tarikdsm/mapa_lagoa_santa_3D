@@ -1,11 +1,13 @@
 /** Indexed glTF 2.0 writer. Geometry remains sectorized and in metre coordinates.
- * Uses core glTF without mandatory compression, instancing or custom shaders. */
+ * Reusable meshes only need core glTF nodes, with no required extensions. */
 import { openSync, writeSync, closeSync } from 'node:fs'
 import { Mat, type MeshData } from '../src/render/batch.ts'
 import { signRows } from '../src/render/lettering.ts'
 import type { Images } from './glb-textures.ts'
 import type { World } from '../src/world/data.ts'
 import { walkCamera, type Track } from './tracks.ts'
+import { carParts } from '../src/render/vehicles.ts'
+import { parkingId, type ParkedCar } from '../src/world/parking.ts'
 
 export const LAKE=80,TREE=81
 type Spec={name:string; image?:string; repeat?:[number,number]; gain?:number; rough?:number; metal?:number; cut?:boolean}
@@ -66,6 +68,9 @@ const specs:Record<number,Spec>={
   [Mat.Enamel]:{name:'Esmalte',rough:.312,metal:.12},
   [Mat.Airskin]:{name:'Alumínio pintado',rough:.476,metal:.28},
   [Mat.Aluminium]:{name:'Alumínio acetinado',rough:.379,metal:.407},
+  [Mat.AutoPaint]:{name:'Verniz automotivo',rough:.273,metal:.224},
+  [Mat.AutoGlass]:{name:'Vidro automotivo',rough:.162,metal:.427},
+  [Mat.Tire]:{name:'Pneu',rough:.867},
   [Mat.Gallery]:{name:'Galeria de Minas',image:'galeria',rough:.84},
   [Mat.Crystal]:{name:'Vitrines',rough:.075,metal:.037},
   [Mat.Exhibit]:{name:'Painéis educativos',image:'exhibit',rough:.712},
@@ -88,7 +93,8 @@ export class GLB {
   private materials:Json[]=[]
   private textures:Json[]=[]
   private images:Json[]=[]
-  private nodes:{name:string;mesh?:number;children?:number[];extras?:Json;camera?:number;translation?:number[];rotation?:number[]}[]=[]
+  private nodes:{name:string;mesh?:number;children?:number[];extras?:Json;camera?:number;translation?:number[];rotation?:number[];matrix?:number[]}[]=[]
+  private vehicleMeshes=new Map<MeshData,number>()
   private cameras:Json[]=[]
   private animations:Json[]=[]
   private meshes:Json[]=[]
@@ -153,7 +159,7 @@ export class GLB {
     this.colors.set(key,index)
     return index
   }
-  add(group:string,name:string,b:MeshData,override?:number,extras?:Json){
+  private mesh(group:string,name:string,b:MeshData,override?:number){
     if(!b.indices.length)return
     const {surface:c,positions:p,indices:t,uv}=b
     const perMaterial=new Map<number,number[]>()
@@ -225,13 +231,49 @@ export class GLB {
       this.kept+=indices.length/3
     }
     if(!prims.length)return
+    return this.meshes.push({name,primitives:prims})-1
+  }
+  private group(group:string){
     let parent=this.groups.get(group)
     if(parent===undefined){
       parent=this.nodes.push({name:group,children:[]})-1
       this.groups.set(group,parent);this.roots.push(parent)
     }
-    const mesh=this.meshes.push({name,primitives:prims})-1
+    return parent
+  }
+  add(group:string,name:string,b:MeshData,override?:number,extras?:Json){
+    const mesh=this.mesh(group,name,b,override)
+    if(mesh===undefined)return
+    const parent=this.group(group)
     this.nodes[parent].children!.push(this.nodes.push({name,mesh,extras})-1)
+  }
+  /** Reuse bodywork by finish and tyres by diameter. Each vehicle is one
+   * movable node. Four child wheels preserve independent suspension travel. */
+  parked(c:ParkedCar,sector:string){
+    const group='Carros de rua',parent=this.group(group)
+    const {forward:a,up:d,right:e,origin:p}=c
+    const parts=carParts(c,c.color)
+    const meshes=parts.map(({model},i)=>{
+      const hit=this.vehicleMeshes.get(model)
+      if(hit!==undefined)return hit
+      const key=i?'Roda':c.type+' · #'+c.color.toString(16).padStart(6,'0')
+      const mesh=this.mesh(group,key,model)
+      if(mesh===undefined)throw Error('Peça de veículo vazia')
+      this.vehicleMeshes.set(model,mesh)
+      return mesh
+    })
+    const id=parkingId(c),children:number[]=[]
+    const extras={id,sector,type:c.type,source:'procedural',road:c.road.name,station:c.station}
+    const matrix=[...a,0,...d,0,...e,0,...p,1]
+    const root=this.nodes.push({name:'LS_Car_'+id,mesh:meshes[0],matrix,extras,children})-1
+    this.nodes[parent].children!.push(root)
+    for(let i=1;i<parts.length;i++){
+      const {at:q,bank}=parts[i]
+      const translation=[a,d,e].map(v=>v[0]*(q[0]-p[0])+v[1]*(q[1]-p[1])+v[2]*(q[2]-p[2]))
+      const rotation=bank<0?[0,1,0,0]:undefined
+      const name=(i<3?'Traseira':'Dianteira')+(bank<0?' esquerda':' direita')
+      children.push(this.nodes.push({name,mesh:meshes[i],translation,rotation})-1)
+    }
   }
   view(name:string,translation:number[],rotation:number[],yfov:number,extras:Json){
     const camera=this.cameras.push({name,type:'perspective',perspective:{yfov,znear:.06,zfar:21000}})-1

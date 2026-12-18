@@ -1,15 +1,16 @@
 import { Batch, Frame, Mat, type V } from './batch.ts'
-import { bench, bin, bus, cables, car, iron, streetPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
+import { bench, bin, bus, cables, iron, streetPole, ochre, paint, palm, sign, stopSign, strip } from './furniture.ts'
 import type { Road,World } from '../world/data.ts'
 import { median, offset, streetLighting, type StreetLight } from '../world/lighting.ts'
 import { hitsShop } from '../world/frontage.ts'
-import { fairPlan, getulio } from '../world/fair.ts'
+import { parking, type ParkedCar } from '../world/parking.ts'
+import { drawCar } from './vehicles.ts'
 import { gardenLights } from './sites/biblia.ts'
 import { planeLights } from './sites/aviaozinho.ts'
 import { Spatial, along, closest, lengths, random, type XZ } from '../world/geo.ts'
 
 type Anchor = XZ & {dx:number,dz:number}
-type Drawable = XZ & {draw:(b:Batch)=>void;post?:StreetLight}
+type Drawable = XZ & {draw:(b:Batch)=>void;post?:StreetLight;car?:ParkedCar}
 export type Lamp = XZ & {r:number;direction?:number}
 
 export function place(b:Batch,w:World,a:Anchor){
@@ -75,17 +76,18 @@ function roadway(b:Batch,w:World,r:Road,start:number,end:number){
   }
 }
 
-const autoPaint=[0xe9e7dc,0x4c5b63,0xb7b6ad,0xdedfe1,0xb6362b,0x383f48,0xedece4,0x304c69,0x827b6b,0x373837]
+
 
 /** Deterministic fittings. Only OSM-tagged crossings/signals are placed as such. */
 export class StreetKit {
+  readonly parked
   readonly items=new Spatial<Drawable>(96)
   readonly poles=new Spatial<XZ>(8)
   readonly lamps:Lamp[]=[]
   readonly w:World
   constructor(w:World){
     this.w=w
-    const fair=fairPlan(w)
+
     this.lamps.push({x:110.4,z:-1510.5,r:11},{x:97.5,z:-1511.1,r:14})
     this.lamps.push(...gardenLights,{x:-963,z:-1603,r:11.3},...planeLights)
     const {fixtures,spans}=streetLighting(w)
@@ -111,23 +113,10 @@ export class StreetKit {
         }
       }
       if(r.kind===0&&(r.flags&1)&&!(r.flags&2)&&r.xy[1]>r.xy[r.xy.length-1])this.avenue(r)
-      if(r.id===30072216){
-        // Cars visible between the trees on Av. das Palmeiras. The individual bays are approximate.
-        for(const [s,c] of [[94,0xe4ded4],[101,0xbb3329],[116,0xcfd3da],[123,0xd7d4c2],[145,0x506070],[162,0x9eafb1],[183,0x31303a]]){
-          const a=offset(along(r.xy,r.distance,s),1.061-r.width*.5)
-          this.add(a,b=>car(b,w,a.x,a.z,-a.dx,-a.dz,c,s))
-        }
-      }
-      if(r.kind!==2||r.length<18||r.flags&2||r.width<6.25)continue
-      const count=Math.ceil((r.length-12)/38),rng=random(r.id)
-      for(let j=0;j<count;j++){
-        const s=r.length*(j+.5)/count-5.58
-        if(s<=4.42||rng()>=.24)continue
-        const pos=offset(along(r.xy,r.distance,s),r.width*.5-1.011)
-        const seed=Math.floor(rng()*65535)
-        if(r.id===getulio&&s>=fair.start&&s<=fair.end)continue
-        if(w.road(pos.x,pos.z,4,true)?.road===r)this.add(pos,b=>car(b,w,pos.x,pos.z,pos.dx,pos.dz,autoPaint[seed%10],seed))
-      }
+    }
+    this.parked=parking(w)
+    for(const car of this.parked.cars){
+      this.items.addPoint({x:car.x,z:car.z,car,draw:b=>drawCar(b,car,car.color)},car.x,car.z)
     }
     this.olhos()
     this.promenade()

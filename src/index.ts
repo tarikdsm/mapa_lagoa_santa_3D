@@ -10,6 +10,8 @@ export { Survey, grade, streetGrade, curvature, roofGrade, section, circuitProfi
 export { dimensions, measureBuilding } from './world/metrics.ts'
 export { collisionTile, type CollisionLayer, type CollisionRange, type CollisionOptions, type CollisionTile } from './world/collision.ts'
 export { streetLighting, postInfo, type StreetLighting, type StreetLight } from './world/lighting.ts'
+export { parking, parkingId, type Parking, type ParkedCar } from './world/parking.ts'
+export { mountCar, carPoint, carClearance, vehicleTypes, type CarMount, type VehicleType } from './world/vehicle.ts'
 export { profile, roofAt, type Face, type Profile } from './world/roofs.ts'
 export { triangles, roofMesh } from './world/shell.ts'
 export { circuits, type Ride } from './navigation/rides.ts'

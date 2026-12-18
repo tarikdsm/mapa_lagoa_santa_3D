@@ -140,7 +140,43 @@ try{
     }
     await click('home');await ready()
   }
-  if(mode==='lights'){
+  if(mode==='cars'){
+    const pose=async()=>page.evaluate(()=>{
+      const {nav}=window.lsTest
+      const c=nav.survey.parking.cars.find(c=>c.seed===45134)
+      nav.go({mode:'walk',x:c.x+3.77*c.dx+3.48*c.dz,z:c.z+3.77*c.dz-3.48*c.dx,
+        yaw:Math.atan2(c.dz,c.dx)*180/Math.PI-132,pitch:-11,distance:1.72,fov:46},false)
+      window.lsTest.setHour(11.4)
+    })
+    const state=async on=>{
+      // A layer change invalidates detail blocks on the next animation frame.
+      await page.waitForFunction(show=>window.lsTest.city.root.children.some(
+        m=>m.name==='Carros de rua'&&m.visible)===show,on,{timeout:6500})
+      return page.evaluate(()=>{
+      const {nav,city}=window.lsTest,c=nav.survey.parking.cars.find(c=>c.seed===45134)
+      const visible=city.root.children.some(m=>m.name==='Carros de rua'&&m.visible)
+      return [visible,nav.survey.cars,!nav.survey.canStand(c.x,c.z)]
+      })
+    }
+    for(const [width,height] of [[1512,888],[390,844]]){
+      await page.setViewportSize({width,height})
+      await pose()
+      await page.waitForFunction(()=>window.lsTest.city.u.uViewOrigin.value.distanceTo(window.lsTest.nav.eye)<.001)
+      await ready()
+      assert.deepEqual(await state(true),[true,true,true])
+      await snap('sao-joao-'+width)
+      await click('layers')
+      const input=page.locator('[data-layer="cars"]')
+      await input.uncheck()
+      await ready()
+      assert.deepEqual(await state(false),[false,false,false])
+      await input.check()
+      await ready()
+      assert.deepEqual(await state(true),[true,true,true])
+      await click('close')
+      console.log('Carros, camadas e colisão · Rua São João',width)
+    }
+  }else if(mode==='lights'){
     const angle=310.03
     await page.evaluate(yaw=>{
       const {nav}=window.lsTest

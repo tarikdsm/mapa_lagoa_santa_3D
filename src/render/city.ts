@@ -18,15 +18,16 @@ import { rigFlag } from './flag.ts'
 import { branches } from './crowns.ts'
 import { Passes } from './passes.ts'
 import { StreetKit } from './streets.ts'
+import { vehicleTypes } from '../world/vehicle.ts'
 import type { StreetLight } from '../world/lighting.ts'
 import { landmarks } from './landmarks.ts'
 import { sites } from './sites/index.ts'
 import { plannedGarden } from '../world/landmark-ids.ts'
 
-export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'|'fair'
+export type Layer='terrain'|'buildings'|'roads'|'trees'|'lakes'|'details'|'fair'|'cars'
 type Progress=(amount:number,step:string)=>void
 const next=()=>new Promise<void>(r=>setTimeout(r))
-const solidList=['terrain','buildings','roads','trees','lakes','details','fair'] as Layer[]
+const solidList=['terrain','buildings','roads','trees','lakes','details','fair','cars'] as Layer[]
 
 export interface Sector {
   x:number;z:number;width:number;depth:number
@@ -263,13 +264,16 @@ export class LagoaSanta {
         meshes.push(geo)
       }
       if(tier===1){
-        const roads=new Batch()
+        const roads=new Batch(),cars=new Batch()
         const posts:{start:number;end:number;post:StreetLight}[]=[]
         for(const p of this.streets.items.near(x+span*.5,z+span*.5,span*.5))if(inside(p)){
+          if(p.car){p.draw(cars);continue}
           const start=roads.indices.length/3
           p.draw(roads)
           if(p.post)posts.push({start,end:roads.indices.length/3,post:p.post})
         }
+        const vehicles=this.compile(cars,'Carros de rua')
+        if(vehicles)meshes.push(vehicles)
         const furniture=this.compile(roads,'Mobiliário')
         if(furniture){
           if(posts.length)furniture.userData.posts=posts
@@ -296,7 +300,8 @@ export class LagoaSanta {
     const set=(e:Detail)=>{
       e.used=this.serial
       for(const m of e.meshes){
-        m.visible=active&&(m.name==='Acabamento'?this.layers.buildings:this.layers.roads)
+        m.visible=active&&(m.name==='Acabamento'?this.layers.buildings:
+          this.layers.roads&&(m.name!=='Carros de rua'||this.layers.cars))
       }
     }
     if(active)for(const [tier,span,dist] of [
@@ -350,6 +355,14 @@ export class LagoaSanta {
     const alt=Math.max(0,y-this.world.terrain.y(x,z))
     if(!this.pending && cameraPosition.distanceToSquared(this.previous)<(alt>450?40:7)**2)return
     this.previous.copy(cameraPosition)
+    this.u.uCarCount.value=0
+    if(detail&&this.layers.roads&&this.layers.details&&this.layers.cars&&alt<38){
+      const d=(p:XZ)=>(p.x-x)**2+(p.z-z)**2
+      for(const c of this.streets.parked.index.near(x,z,42).sort((p,q)=>d(p)-d(q)).slice(0,8)){
+        const half=vehicleTypes[c.type].length*.5
+        this.u.uParked.value.set([c.x,c.z,half*c.dx,half*c.dz],4*this.u.uCarCount.value++)
+      }
+    }
     this.u.uTreeRadius.value=radius
     this.graphics.crowns.refresh(this.world,cameraPosition,radius)
     this.nearby.forEach((m,j)=>m.visible=this.graphics.crowns.parts[j].instanceCount>0)

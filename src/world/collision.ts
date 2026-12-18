@@ -1,6 +1,6 @@
 import { trunkRadius, type World } from './data.ts'
 import type { Sector } from '../render/city.ts'
-import { Batch, Mat } from '../render/batch.ts'
+import { Batch, Mat, type V } from '../render/batch.ts'
 import { house } from '../render/houses.ts'
 import { terrain, pavement, water } from '../render/surface.ts'
 import { extent } from './geo.ts'
@@ -8,10 +8,14 @@ import { sites } from '../render/sites/index.ts'
 import { frontage, shopPlan } from './frontage.ts'
 import { profile } from './roofs.ts'
 import { streetLighting } from './lighting.ts'
+import { parking, parkingId } from './parking.ts'
+import { carPoint, vehicleTypes, type CarMount } from './vehicle.ts'
 
-export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'post'|'water'
+export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'post'|'car'|'water'
 export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
 export type CollisionOptions={
+  /** Simplified solids of the removable street vehicles, indexed by parking(). */
+  cars?:boolean
   terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;trunks?:boolean;posts?:boolean;water?:boolean;fair?:boolean
   /** Store XZ relative to the centre of this sector before rounding to Float32. */
   relative?:boolean
@@ -20,6 +24,24 @@ export type CollisionTile={
   positions:Float32Array;indices:Uint32Array;ranges:CollisionRange[]
   x:number;z:number;width:number;depth:number
   offset:{x:number;z:number}
+}
+
+/** Three rectangular sections form a closed hull from the tyres to the roof.
+ * Consistent outward winding also works for single-sided physics meshes. */
+function vehicleHull(b:Batch,c:CarMount){
+  const {length,width,height}=vehicleTypes[c.type]
+  const section=(x0:number,x1:number,h:number,t:number):V[]=>[
+    carPoint(c,x0,h,-t),carPoint(c,x0,h,t),carPoint(c,x1,h,t),carPoint(c,x1,h,-t)]
+  const lower=section(-length/2,length/2,-.023,width*.5)
+  const top=section(-length/2,length/2,.793,width*.5)
+  const roof=section(c.type==='sedan'?-.891:c.type==='hatch'?-1.32:-1.467,.323,height-.032,width*.393)
+  b.quad(lower[3],lower[2],lower[1],lower[0],0)
+  b.quad(roof[0],roof[1],roof[2],roof[3],0)
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    b.quad(lower[i],lower[j],top[j],top[i],0)
+    b.quad(top[i],top[j],roof[j],roof[i],0)
+  }
 }
 
 /** Mesh collider, independent of GPU visibility and camera streaming.
@@ -88,6 +110,13 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
       }
     }
     end('landmark',site.key)
+  }
+  if(options.cars){
+    for(const c of parking(w).index.near(x+width*.5,z+depth*.5,Math.max(width,depth)*.5)){
+      if(c.x<x||c.x>=x+width||c.z<z||c.z>=z+depth)continue
+      vehicleHull(b,c)
+      end('car',parkingId(c))
+    }
   }
   if(options.posts){
     for(const p of streetLighting(w).supports.near(x+width*.5,z+depth*.5,Math.max(width,depth)*.5)){

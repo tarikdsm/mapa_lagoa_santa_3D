@@ -32,6 +32,8 @@ uniform highp sampler2DArray uTiles;
 uniform sampler2D uSoil, uPhoto, uOuter, uSign, uLights, uMural, uGallery, uExhibit, uBranches;
 uniform sampler2D uCover;
 uniform float uHasCover,uStreet;
+uniform vec4 uParked[8];
+uniform int uCarCount;
 uniform vec2 uSize;
 uniform float uPhotoMix, uContours, uDatum;
 ${atmosphere}
@@ -369,6 +371,23 @@ void main(){
     glow=c*(.071+.104*smoothstep(-.4,.83,r.y))*uDay;
     gloss=.386;
   }
+  if(m==60.||m==61.){
+    vec3 reflected=reflect(eye,n);
+    float f=pow(1.-abs(dot(eye,n)),3.);
+    float horizon=smoothstep(-.027,.25,reflected.y);
+    vec3 lightBand=mix(vec3(.106,.112,.099)*(.19+.81*uDay),sky(reflected),horizon);
+    float clearcoat=m==60.?.053+.17*f:.246+.462*f;
+    glow+=lightBand*clearcoat;
+    c*=1.-clearcoat;
+    gloss=m==60.?.342:.435;
+  }
+  if(m==62.){
+    float tread=1.-smoothstep(.067,.078,abs(vUv.x));
+    float cut=lines(vUv.x*31.,.078);
+    float block=lines(vUv.y*64.+.407*abs(sin(vUv.x*63.)),.094);
+    c*=1.-tread*max(.61*cut,.29*block);
+    gloss=.019;
+  }
   if(m==46.){
     vec2 q=vec2(dot(vPos.xz,vec2(.870936,-.491397)),vPos.y);
     float aged=noise(q*1.94)*.55+noise(q*vec2(12.,5.))*.28+noise(q*57.)*.17;
@@ -385,6 +404,23 @@ void main(){
   vec3 lit=light(n,shade);
   float spec=pow(max(dot(reflect(eye,n),uSun),0.),24.);
   vec3 outRgb=c*lit+glow+uKey*shade*spec*gloss;
+  if(m==9.&&dist<33.&&uCarCount>0){
+    // Ambient occlusion under parked cars is evaluated on the road itself.
+    // This also follows grading across diagonal triangle boundaries.
+    float dark=0.;
+    for(int i=0;i<8;i++){
+      if(i>=uCarCount)break;
+      vec4 car=uParked[i];
+      vec2 d=p-car.xy;
+      if(dot(d,d)>9.)continue;
+      float len=length(car.zw);
+      vec2 q=abs(vec2(dot(d,car.zw),dot(d,vec2(-car.w,car.z))))/len;
+      float box=(1.-smoothstep(len-.51,len+.19,q.x))*(1.-smoothstep(.47,1.127,q.y));
+      float tire=(1.-smoothstep(.07,.284,length(q-vec2(.614*len,.712))));
+      dark=max(dark,min(.91,.763*box+.62*tire));
+    }
+    outRgb*=1.-dark*(1.-smoothstep(19.,33.,dist));
+  }
   if(m!=2. && m!=45. && uDay<.997 && uStreet>.5){
     vec2 uv=vec2(p.x,-p.y)/uSize+.5;
     vec4 field=texture2D(uLights,uv);

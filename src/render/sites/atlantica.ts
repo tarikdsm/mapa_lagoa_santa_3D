@@ -138,7 +138,7 @@ function court(b:Site,f:Frame){
       if(i!==1&&i!==4){
         car(b,b.w,p[0],p[2],f.dz,-f.dx,
           [0xedece9,0x628489,0xc3c2c0,0x60636a,0x9b4241][(i+side+3)%5],i+17,.137)
-        b.solid(f,x,2.247,1.748,3.975)
+        b.solid(f,x,2.247,1.68,(i+17)%3?4.39:3.77)
       }
     }
   }

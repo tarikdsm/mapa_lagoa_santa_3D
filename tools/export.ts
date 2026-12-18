@@ -95,7 +95,10 @@ function exportSector(t:Sector,n:number){
     const groups=[{name:'Postes ajustados',batch:new Batch(),count:0},{name:'Postes estimados',batch:new Batch(),count:0}]
     for(const p of kit.items.near(x+width/2,z+depth/2,Math.max(width,depth)/2)){
       if(p.x<x||p.x>=x+width||p.z<z||p.z>=z+depth)continue
-      if(p.post){
+      if(p.car){
+        doc.parked(p.car,id)
+        local?.parked(p.car,id)
+      }else if(p.post){
         const g=groups[p.post.records?0:1]
         g.count++
         streetPole(place(g.batch,w,p.post),p.post,!nearLandmark(p))
@@ -140,5 +143,6 @@ writeFileSync(dir+'/cena'+suffix+'.json',JSON.stringify({
   ...w.meta,model:stats,axes:['east','up','south'],units:'m',sectors:items,
   detailCirclesXZRadius:compact?[]:keyAreas,split,cameras,walks:tracks.map(t=>t.info),
   lights:{posts:posts.length,adjusted:posts.filter(p=>p.records).length,records:posts.reduce((n,p)=>n+p.records,0)},
+  parking:{cars:kit?.parked.cars.length??0,group:'Carros de rua',source:'procedural'},
   source:'https://github.com/tarikdsm/mapa_lagoa_santa_3D'
 },null,2)+'\n')

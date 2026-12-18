@@ -75,6 +75,12 @@ O [cadastro de iluminação de abril de 2024](https://www.lagoasanta.mg.gov.br/a
 
 O tom quente se inspira na premissa de 3.000 K da seção 3.3.4 do [estudo de engenharia](https://projeto360.lagoasanta.mg.gov.br/storage/documentos/wVvrZf2YMCo4yx8jGQgBhsPm5U4EGake7WRKUuGJ.pdf). O efeito no [visualizador](https://tarikdsm.github.io/mapa_lagoa_santa_3D/?modo=caminhada&lat=-19.640640&lon=-43.888067&rumo=310.03&inclinacao=4&campo=62&hora=19.56) usa a tangente da via, a altura sobre o terreno, a direção da superfície e a distância aos pontos de luz. Formatos, braços, cores, alturas e fios são ilustrativos. A iluminação serve à exploração virtual e não expressa iluminância medida ou condições atuais de uma via.
 
+## Estacionamento
+
+As silhuetas são projetos originais. Para conferir a escala, usei as dimensões de compactos em [ficha técnica da Stellantis](https://www.media.stellantis.com/br-en/download-model-document/81#page=3) e no [manual do Polo](https://www.vw.com.br/idhub/content/dam/onehub_pkw/importers/br/literatura-de-bordo/manual-novo-polo/my25/polo_br_25B_5B1_POL_66.pdf#page=298). O hatch tem 3,77 m. O sedã e a perua têm 4,39 m. As posições são cenográficas. Não indicam vagas legais, placas ou veículos reais.
+
+O [posicionamento](../src/world/parking.ts) reserva cruzamentos, travessias, pontos de ônibus, passeios guiados e acessos. A [suspensão](../src/world/vehicle.ts) ajusta o plano do chassi à elevação dos dois eixos e dos dois lados. Cada roda compensa o restante no seu ponto de apoio. Em mudanças de inclinação bruscas, o algoritmo descarta o candidato se o deslocamento ultrapassar 4,2 cm. O [teste](../tests/parking.test.ts) confere os pneus e as extremidades no asfalto, os sólidos de colisão e o retorno por link.
+
 ## Cobertura do solo
 
 O [gerador](../tools/cobertura.py) combina a imagem colorida da cena de 23/07/2026 com as [bandas 3 e 4 da mesma passagem do CBERS-4A WPM](https://data.inpe.br/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items/CBERS_4A_WPM_20260723_200_138_L4). A [câmera WPM](https://data.inpe.br/dados/cbers-4a/) oferece dados multiespectrais a 8 m. A imagem RGB usada no mapa resulta da fusão com a banda pancromática a 2 m.
