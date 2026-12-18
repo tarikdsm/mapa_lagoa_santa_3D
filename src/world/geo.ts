@@ -103,6 +103,14 @@ export class Spatial<T> {
     if(bin) bin.push(t)
     else this.bins.set(k,[t])
   }
+  /** An object crossing many cells still appears only once. */
+  *unique(){
+    const seen=new Set<T>()
+    for(const bin of this.bins.values())for(const item of bin)if(!seen.has(item)){
+      seen.add(item)
+      yield item
+    }
+  }
   near(x:number,z:number,r=0):T[] {
     const s=this.step, i0=Math.floor((x-r)/s), i1=Math.floor((x+r)/s)
     const j0=Math.floor((z-r)/s), j1=Math.floor((z+r)/s)

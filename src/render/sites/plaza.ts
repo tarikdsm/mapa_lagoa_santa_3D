@@ -16,8 +16,7 @@ export function platform(b:Site,f:Frame,path:Pair[],level:number,depth:number,
     b.quad(p,q,d,a,rimColor,Mat.Plaster,Math.hypot(a[0]-d[0],a[2]-d[2]),depth)
   }
   for(const [i,j,k] of triangles(path.flat())){
-    b.triangle(pts[i],pts[j],pts[k],color,mat,[...path[i],...path[j],...path[k]])
-    b.access.triangle(pts[i],pts[j],pts[k])
+    b.tread(pts[i],pts[j],pts[k],color,mat,[...path[i],...path[j],...path[k]])
   }
 }
 
@@ -34,8 +33,8 @@ export function ringStep(b:Site,f:Frame,start:number,end:number,inner:number,out
     const [a,d,r]=face==='out'?[p,q,outer]:[u,v,inner]
     const l=(a+d)*.5
     const A=at(u,inner),B=at(v,inner),C=at(q,outer),D=at(p,outer)
-    b.quad(A,B,C,D,c,m,(d-a)*outer,outer-inner,a*outer,inner)
-    if(walk){b.access.triangle(A,B,C);b.access.triangle(A,C,D)}
+    if(walk)b.deck(A,B,C,D,c,m,(d-a)*outer,outer-inner,a*outer,inner)
+    else b.quad(A,B,C,D,c,m,(d-a)*outer,outer-inner,a*outer,inner)
     b.quad(at(a,r,y-rise),at(d,r,y-rise),at(d,r),at(a,r),tint(c,.865),m,(d-a)*r,rise,a*r,y-rise)
     if(m===Mat.Stone&&i%5===0&&outer>4){
       const q=face==='out'?.072:-.072
@@ -50,12 +49,16 @@ export function cover(b:Site,xy:Ring,lift:number,color:number,m:number=Mat.Paver
   const g=b.w.terrain
   function pieces(pts:Pair[],axis:number){
     if(axis===3){
-      const at=([x,z]:Pair):V=>[x,g.y(x,z)+lift,z]
+      // Intersections on opposite sides of a grid cut can be closer than
+      // one Float32 step. Use the actual rendered XZ before testing area.
+      const at=([u,v]:Pair):V=>{
+        const x=Math.fround(u),z=Math.fround(v)
+        return [x,g.y(x,z)+lift,z]
+      }
       for(let i=2;i<pts.length;i++){
         const a=at(pts[0]),d=at(pts[i-1]),e=at(pts[i])
         if(Math.abs((d[0]-a[0])*(e[2]-a[2])-(e[0]-a[0])*(d[2]-a[2]))<1e-5)continue
-        b.triangle(a,d,e,color,m)
-        if(walk)b.access.triangle(a,d,e)
+        b.tread(a,d,e,color,m,undefined,walk)
       }
       return
     }

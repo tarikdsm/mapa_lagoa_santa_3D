@@ -8,14 +8,19 @@ import { sites } from '../render/sites/index.ts'
 
 export type CollisionLayer='terrain'|'road'|'curb'|'building'|'landmark'|'trunk'|'water'
 export type CollisionRange={layer:CollisionLayer;start:number;count:number;id?:string}
-export type CollisionOptions={terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;trunks?:boolean;water?:boolean;fair?:boolean}
+export type CollisionOptions={
+  terrain?:boolean;roads?:boolean;curbs?:boolean;buildings?:boolean;landmarks?:boolean;trunks?:boolean;water?:boolean;fair?:boolean
+  /** Store XZ relative to the centre of this sector before rounding to Float32. */
+  relative?:boolean
+}
 export type CollisionTile={
   positions:Float32Array;indices:Uint32Array;ranges:CollisionRange[]
   x:number;z:number;width:number;depth:number
+  offset:{x:number;z:number}
 }
 
 /** Mesh collider, independent of GPU visibility and camera streaming.
- * Coordinate triples are in the common metre space. Each range addresses indices,
+ * Add offset to recover city coordinates (zero by default). Each range addresses indices,
  * never bytes. Tile ownership follows building centre or lake bounding-box centre.
  * Keep a neighbour margin for buildings spanning two tiles. Use world.lake for triggers. */
 export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):CollisionTile{
@@ -86,6 +91,11 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
       end('water',lake.id)
     }
   }
+  const offset=options.relative?{x:x+width/2,z:z+depth/2}:{x:0,z:0}
+  if(options.relative)for(let i=0;i<b.positions.length;i+=3){
+    b.positions[i]-=offset.x
+    b.positions[i+2]-=offset.z
+  }
   const positions=new Float32Array(b.positions)
   const indices=new Uint32Array(b.indices.length)
   let n=0
@@ -104,5 +114,5 @@ export function collisionTile(w:World,t:Sector,options:CollisionOptions={}):Coll
     }
     range.start=first;range.count=n-first
   }
-  return {x,z,width,depth,positions,indices:indices.subarray(0,n),ranges}
+  return {x,z,width,depth,offset,positions,indices:indices.subarray(0,n),ranges}
 }

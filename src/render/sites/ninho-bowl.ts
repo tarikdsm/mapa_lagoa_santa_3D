@@ -71,9 +71,28 @@ function cut(face:Cell[],limit:number,above:boolean){
  * only the last decimetres at the lip to resolve the nearly vertical curve. */
 export function bowl(b:Site,f:Frame){
   const edge=new Map<string,Cell>()
+  // The lip is shared by the curved mesh and the hole cut into the flat
+  // plaza. Round only this seam to the stored world XZ before triangulating.
+  // Otherwise almost collinear triples can invert when sent to the GPU.
+  const seam=(v:Cell)=>{
+    const [x,,z]=f.at(v.s,0,v.t)
+    const X=Math.fround(x),Z=Math.fround(z),key=X+'/'+Z
+    const found=edge.get(key)
+    if(found)return found
+    v.s=(X-f.x)*f.dx+(Z-f.z)*f.dz
+    v.t=(X-f.x)*f.dz-(Z-f.z)*f.dx
+    edge.set(key,v)
+    return v
+  }
   const vertex=(v:Cell)=>{
     if(v.idx===undefined){
       v.point=f.at(v.s,level(v),v.t)
+      // The steepest band rises by decimetres in millimetres of run.
+      // Use the same horizontal samples for walking and for the mesh.
+      if(v.d<=.12){
+        v.point[0]=Math.fround(v.point[0])
+        v.point[2]=Math.fround(v.point[2])
+      }
       v.idx=b.point(...v.point,cement,Mat.Slab,v.s,v.t)
     }
     return v.idx
@@ -82,8 +101,12 @@ export function bowl(b:Site,f:Frame){
     for(let i=2;i<face.length;i++){
       const a=face[0],d=face[i-1],e=face[i]
       if(Math.abs((d.s-a.s)*(e.t-a.t)-(e.s-a.s)*(d.t-a.t))<1e-10)continue
-      b.indices.push(vertex(a),vertex(d),vertex(e))
-      b.access.triangle(a.point!,d.point!,e.point!)
+      const i0=vertex(a),i1=vertex(d),i2=vertex(e)
+      const p=a.point!,q=d.point!,r=e.point!
+      const up=(q[2]-p[2])*(r[0]-p[0])-(q[0]-p[0])*(r[2]-p[2])
+      if(up===0)continue
+      b.indices.push(i0,up>0?i1:i2,up>0?i2:i1)
+      b.access.triangle(p,q,r)
     }
   }
   const triangle=(a:Cell,d:Cell,e:Cell)=>{
@@ -91,8 +114,7 @@ export function bowl(b:Site,f:Frame){
     if(high<0)return
     let face=[a,d,e]
     if(lo<0){
-      face=cut(face,0,true)
-      for(const q of face)if(q.d===0)edge.set(q.s.toFixed(6)+'/'+q.t.toFixed(6),q)
+      face=cut(face,0,true).map(q=>q.d===0?seam(q):q)
     }
     if(lo<.12)for(const mark of [.014,.052,.12])if(mark>lo&&mark<high){
       emit(cut(face,mark,false))
@@ -129,8 +151,7 @@ export function bowl(b:Site,f:Frame){
   const point=(i:number)=>f.at(coords[i][0],0,coords[i][1])
   for(const [a,d,e] of triangles(paving.flat(),[coords.slice(paving.length).flat()])){
     const p=point(a),q=point(d),r=point(e)
-    b.triangle(p,q,r,0xbcb7ab,Mat.Slab,[...coords[a],...coords[d],...coords[e]])
-    b.access.triangle(p,q,r)
+    b.tread(p,q,r,0xbcb7ab,Mat.Slab,[...coords[a],...coords[d],...coords[e]])
   }
   for(let i=0,j=paving.length-1;i<paving.length;j=i++){
     const p=point(j),q=point(i)

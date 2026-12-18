@@ -27,8 +27,7 @@ function apse(b:Site,g:Frame,r:number,rear=false){
     const floor=rear?.316:0
     const o=g.at(0,floor,0)
     p[1]+=floor;q[1]+=floor
-    b.triangle(o,p,q,0xf0ddbd,Mat.Marble,[0,0,-half,d,half,d])
-    b.access.triangle(o,p,q)
+    b.tread(o,p,q,0xf0ddbd,Mat.Marble,[0,0,-half,d,half,d])
     b.wall(f,0,-.131,2*half,.274)
     f.box(0,-.394,-.133,2*half,.79,.284,plinth,Mat.Stone)
     if(j||!rear){

@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { Ray, Vector3 } from 'three'
 import { localWorld } from '../tools/local.ts'
 import { collisionTile } from '../src/world/collision.ts'
 import { sectors } from '../src/render/city.ts'
@@ -31,6 +32,8 @@ import { mirrorLevel } from '../src/render/passes.ts'
 import { sanctuaryPoint } from '../src/render/sites/dome.ts'
 import { Mat } from '../src/render/batch.ts'
 import { Survey } from '../src/world/survey.ts'
+import { along, Spatial } from '../src/world/geo.ts'
+import { circuits } from '../src/navigation/rides.ts'
 import { transPoint } from '../src/render/sites/atlantica.ts'
 import { primePoint } from '../src/render/sites/lagoon.ts'
 import { Observer, neutral } from '../src/navigation/observer.ts'
@@ -574,6 +577,56 @@ test('o bowl mantém as duas profundidades, a passagem curva e o ressalto centra
     prev=y;max=Math.max(max,y-plazaHeight)
   }
   assert.ok(Math.abs(max-1.548-1.7)<.002)
+})
+
+for(const relative of [false,true])test('colisores de uma face sustentam os pisos e as caminhadas · '+
+    (relative?'por setor':'origem da cidade'),()=>{
+  // Probe the Float32 game mesh with back-face culling. Include sectors
+  // owning the model centre, even if the walk crosses the sector boundary.
+  const probes:{x:number;z:number;y:number;name:string}[]=[]
+  for(const channel of [s.access,...s.access.levels.values()]){
+    for(const [a,b,c] of channel.floors()){
+      assert.ok((b[2]-a[2])*(c[0]-a[0])>(b[0]-a[0])*(c[2]-a[2]))
+      probes.push({x:(a[0]+b[0]+c[0])/3,y:(a[1]+b[1]+c[1])/3,z:(a[2]+b[2]+c[2])/3,name:'piso'})
+    }
+  }
+  for(const r of circuits(w))if(r.walk){
+    const steps=Math.ceil(r.length*10)
+    for(let i=0;i<=steps;i++){
+      const d=r.length*i/steps,{x,z}=along(r.path,r.distance,d)
+      probes.push({x,z,y:s.floor(x,z,r.walk.level),name:r.id+' '+d.toFixed(2)})
+    }
+  }
+  for(const [start,end,t] of [[-32.94,-30.92,11.34],[27.43,28.9,6.82],[26.74,28.95,10.38],[26.44,28.95,15.76]]){
+    for(let i=0;i<=26;i++){
+      const [x,,z]=skatePoint(start+(end-start)*i/26,t)
+      probes.push({x,z,y:s.floor(x,z),name:'quarter '+t+' '+i})
+    }
+  }
+  const cells=new Spatial<{p:Float32Array|Float64Array;a:number;b:number;c:number}>(1)
+  const key=({x,z}:{x:number;z:number})=>Math.floor((x+w.meta.width/2)/256)+8192*Math.floor((z+w.meta.depth/2)/256)
+  const occupied=new Set(probes.map(key))
+  for(const t of sectors(w,256)){
+    const inside=({x,z}:{x:number;z:number})=>t.x<=x&&x<t.x+t.width&&t.z<=z&&z<t.z+t.depth
+    if(!sites(w).models.some(inside)&&!occupied.has(key(t)))continue
+    const {positions,indices,offset}=collisionTile(w,t,{buildings:false,landmarks:true,relative})
+    assert.deepEqual(offset,relative?{x:t.x+t.width/2,z:t.z+t.depth/2}:{x:0,z:0})
+    const p=relative?Float64Array.from(positions,(v,i)=>v+(i%3===0?offset.x:i%3===2?offset.z:0)):positions
+    for(let i=0;i<indices.length;i+=3){
+      const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+      if((p[b+2]-p[a+2])*(p[c]-p[a])<=(p[b]-p[a])*(p[c+2]-p[a+2]))continue
+      cells.add({p,a,b,c},{minX:Math.min(p[a],p[b],p[c]),maxX:Math.max(p[a],p[b],p[c]),
+        minZ:Math.min(p[a+2],p[b+2],p[c+2]),maxZ:Math.max(p[a+2],p[b+2],p[c+2])})
+    }
+  }
+  const ray=new Ray(new Vector3(),new Vector3(0,-1,0)),hit=new Vector3()
+  const A=new Vector3(),B=new Vector3(),C=new Vector3()
+  for(const {x,y,z,name} of probes){
+    ray.origin.set(x,y+.02,z)
+    assert.ok(cells.near(x,z).some(({p,a,b,c})=>
+      ray.intersectTriangle(A.fromArray(p,a),B.fromArray(p,b),C.fromArray(p,c),true,hit)&&Math.abs(y-hit.y)<.001
+    ),`Sem apoio em ${name} (${x}, ${y}, ${z})`)
+  }
 })
 
 test('as malhas dos marcos têm nomes, materiais e origem únicos e colidem com o jogo',()=>{

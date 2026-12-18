@@ -107,8 +107,7 @@ export function plunge(b:Site,f:Frame,court:Pair[],outline:Pair[],depth=1.34,til
   const deck=triangles(court.flat(),[outline.flat()])
   for(const [i,j,k] of deck){
     const p=point(i,0),q=point(j,0),r=point(k,0)
-    b.triangle(p,q,r,0xe1d7c7,Mat.Stone,[...pts[i],...pts[j],...pts[k]])
-    b.access.triangle(p,q,r)
+    b.tread(p,q,r,0xe1d7c7,Mat.Stone,[...pts[i],...pts[j],...pts[k]])
   }
   const corner=(i:number,h:number)=>f.at(outline[i][0],h,outline[i][1])
   for(const [i,j,k] of triangles(outline.flat())){

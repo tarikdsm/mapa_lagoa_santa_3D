@@ -4,6 +4,7 @@ import { Batch, Frame, Mat, type V } from '../batch.ts'
 
 type Face = {a:V;b:V;c:V;inv:number}
 type Barrier = {x:number;z:number;dx:number;dz:number;scale:number;width:number}
+const determinant=(a:V,b:V,c:V)=>(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
 const bounds=(...p:V[]):Bounds=>({
   minX:Math.min(...p.map(q=>q[0])),maxX:Math.max(...p.map(q=>q[0])),
   minZ:Math.min(...p.map(q=>q[2])),maxZ:Math.max(...p.map(q=>q[2]))
@@ -22,15 +23,22 @@ export class Access {
   lift(x:number,z:number,level:string){
     return this.lifts.find(({from:p})=>level===p.level&&Math.hypot(x-p.at[0],z-p.at[2])<(p.radius??2.15))?.to
   }
-  private readonly decks=new Spatial<Face>(8)
+  // A terrain cell can contain thousands of small faces in a curved ramp.
+  // Use finer bins only for floors, queried repeatedly to smooth each step.
+  private readonly decks=new Spatial<Face>(2)
   private readonly fences=new Spatial<Barrier>(8)
   private readonly closed=new Spatial<number[]>(12)
   exclude(ring:V[]){
     this.closed.add(ring.flatMap(a=>[a[0],a[2]]),bounds(...ring))
   }
   triangle(a:V,b:V,c:V) {
-    const det=(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0])
+    const det=determinant(a,b,c)
     if(Math.abs(det)>1e-8)this.decks.add({a,b,c,inv:1/det},bounds(a,b,c),.006)
+  }
+  /** Additional floor surfaces for this storey, without terrain or roads.
+   * Each triangle faces up. Obstacles and head clearance are separate. */
+  *floors():Generator<readonly [Readonly<V>,Readonly<V>,Readonly<V>]>{
+    for(const {a,b,c,inv} of this.decks.unique())yield inv<0?[a,b,c]:[a,c,b]
   }
   fence(a:V,b:V,width=.06) {
     const dx=b[0]-a[0],dz=b[2]-a[2]
@@ -72,8 +80,23 @@ export class Site extends Batch {
   }
   constructor(readonly w:World,private readonly main:Access,readonly key:string,readonly label:string,
     readonly x:number,readonly z:number){ super() }
-  deck(a:V,b:V,c:V,d:V,color:number,mat:number=Mat.Paver,u?:number,v?:number){
-    this.quad(a,b,c,d,color,mat,u??Math.hypot(a[0]-b[0],a[2]-b[2]),v??Math.hypot(a[0]-d[0],a[2]-d[2]))
+  /** Floors can come from either winding, including mirrored ramps. Keep the
+   * authored diagonal and UVs but give each face a positive Y normal so a
+   * one-sided mesh collider supports a player approaching from above. */
+  private faceUp(k:number,a:V,b:V,c:V){
+    if(determinant(a,b,c)>0){
+      const i=this.indices[k+1]
+      this.indices[k+1]=this.indices[k+2];this.indices[k+2]=i
+    }
+  }
+  tread(a:V,b:V,c:V,color:number,mat:number,tex?:number[],walk=true){
+    this.triangle(a,b,c,color,mat,tex)
+    this.faceUp(this.indices.length-3,a,b,c)
+    if(walk)this.access.triangle(a,b,c)
+  }
+  deck(a:V,b:V,c:V,d:V,color:number,mat:number=Mat.Paver,u?:number,v?:number,s=0,t=0){
+    this.quad(a,b,c,d,color,mat,u??Math.hypot(a[0]-b[0],a[2]-b[2]),v??Math.hypot(a[0]-d[0],a[2]-d[2]),s,t)
+    this.faceUp(this.indices.length-6,a,b,c);this.faceUp(this.indices.length-3,a,c,d)
     this.access.triangle(a,b,c);this.access.triangle(a,c,d)
   }
   slab(f:Frame,s:number,y:number,t:number,l:number,d:number,h:number,color:number,mat:number=Mat.Plaster){
